@@ -62,3 +62,5 @@ export const SAMPLE_LANGUAGES = ["fr", "he", "en"];
 // ── Contract v2: the style sliders and the call languages ──────────────
 // Tenant-safe data and helpers (no supplier name): see ./style.ts.
 export * from "./style.js";
+// The languages a call can start in (no supplier data: language codes only).
+export { CALL_START_LANGUAGES, isCallStartLanguage } from "../catalogue/call-start-languages.js";

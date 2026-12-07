@@ -78,3 +78,5 @@ export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
 // ── Contract v2: the style sliders and the call languages ──────────────
 // Tenant-safe data and helpers (no supplier name): see ./style.ts.
 export * from "./style.js";
+// The languages a call can start in (no supplier data: language codes only).
+export { CALL_START_LANGUAGES, isCallStartLanguage, type CallStartLanguage } from "../catalogue/call-start-languages.js";
