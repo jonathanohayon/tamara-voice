@@ -47,9 +47,10 @@ export const VOICE_ORDER = [
 export const DEFAULT_VOICE_ID = "marin";
 
 // ── Pace: 5 notches ─────────────────────────────────────────────────────
+// VOICE_PACES / VoicePace live in ./presets.ts (no import), re-exported here.
 
-export const VOICE_PACES = ["very_slow", "slow", "normal", "fast", "very_fast"] as const;
-export type VoicePace = (typeof VOICE_PACES)[number];
+export { VOICE_PACES, type VoicePace } from "./presets.js";
+import type { VoicePace } from "./presets.js";
 
 /**
  * Speed factor of each pace (engines without a speed setting get the pace in
@@ -61,10 +62,9 @@ export const PACE_SPEED: Record<VoicePace, number> = { very_slow: 0.8, slow: 0.9
 
 // ── Styles ──────────────────────────────────────────────────────────────
 
-export const VOICE_STYLES = ["warm", "professional", "dynamic", "calm"] as const;
-export type VoiceStyle = (typeof VOICE_STYLES)[number];
-/** "warm" = today's behaviour, exactly. */
-export const DEFAULT_VOICE_STYLE: VoiceStyle = "warm";
+// VOICE_STYLES / VoiceStyle / DEFAULT_VOICE_STYLE live in ./presets.ts (no
+// import), re-exported here.
+export { DEFAULT_VOICE_STYLE, VOICE_STYLES, type VoiceStyle } from "./presets.js";
 /** Tenants can't pick a style until the styles are tuned and heard. Admins can. */
 export const STYLE_SELECTOR_TENANT_VISIBLE = false;
 

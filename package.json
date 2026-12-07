@@ -1,6 +1,6 @@
 {
   "name": "tamara-voice",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "One voice-and-style module for the Tamara apps: the voice contract, catalogue, engine mapping and headless UI logic.",
   "type": "module",
   "exports": {
@@ -33,6 +33,11 @@
       "types": "./dist/ui-core/voice-style.d.ts",
       "import": "./dist/ui-core/voice-style.js",
       "default": "./dist/ui-core/voice-style.js"
+    },
+    "./ui-core/scale": {
+      "types": "./dist/ui-core/scale.d.ts",
+      "import": "./dist/ui-core/scale.js",
+      "default": "./dist/ui-core/scale.js"
     },
     "./contract.json": {
       "default": "./dist/profile/contract.json"

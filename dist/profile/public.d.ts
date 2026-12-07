@@ -9,8 +9,8 @@ export declare const VOICE_IDS: string[];
  */
 export declare const VOICE_ORDER: readonly ["marin", "cedar", "coral", "sage", "shimmer", "nova", "ballad", "verse", "alloy", "echo", "ash", "fable", "onyx"];
 export declare const DEFAULT_VOICE_ID = "marin";
-export declare const VOICE_PACES: readonly ["very_slow", "slow", "normal", "fast", "very_fast"];
-export type VoicePace = (typeof VOICE_PACES)[number];
+export { VOICE_PACES, type VoicePace } from "./presets.js";
+import type { VoicePace } from "./presets.js";
 /**
  * Speed factor of each pace (engines without a speed setting get the pace in
  * words). slow / normal / fast = TODAY's values (applied by the voice agent);
@@ -18,10 +18,7 @@ export type VoicePace = (typeof VOICE_PACES)[number];
  * The two ends are PROVISIONAL until heard: tune them here only.
  */
 export declare const PACE_SPEED: Record<VoicePace, number>;
-export declare const VOICE_STYLES: readonly ["warm", "professional", "dynamic", "calm"];
-export type VoiceStyle = (typeof VOICE_STYLES)[number];
-/** "warm" = today's behaviour, exactly. */
-export declare const DEFAULT_VOICE_STYLE: VoiceStyle;
+export { DEFAULT_VOICE_STYLE, VOICE_STYLES, type VoiceStyle } from "./presets.js";
 /** Tenants can't pick a style until the styles are tuned and heard. Admins can. */
 export declare const STYLE_SELECTOR_TENANT_VISIBLE = false;
 /** Recommended voices, 3 female + 3 male, interleaved (picker and samples). */
