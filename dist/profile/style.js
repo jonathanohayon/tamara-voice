@@ -1,0 +1,67 @@
+// Voice contract v2: the style sliders and the call languages, as plain
+// data. Tenant-safe (no supplier name, no zod): re-exported by
+// tamara-voice/public so a dashboard screen can draw the sliders.
+import { DEFAULT_VOICE_STYLE } from "./public.js";
+// ── Style: three sliders, five stops each ──────────────────────────────
+/** The five stops of every style slider. */
+export const STYLE_STOPS = [0, 1, 2, 3, 4];
+/** The middle stop: today's behaviour. Stored ABSENT (a write of 2 removes the key). */
+export const STYLE_MIDDLE_STOP = 2;
+export const STYLE_SETTINGS = ["speed", "warmth", "emotion"];
+/**
+ * v1 pace <-> v2 speed stop. slow / normal / fast = stops 1 / 2 / 3; the two
+ * ends of the five-notch pace are the two end stops.
+ */
+export const PACE_TO_SPEED_STOP = {
+    very_slow: 0,
+    slow: 1,
+    normal: 2,
+    fast: 3,
+    very_fast: 4,
+};
+export const SPEED_STOP_TO_PACE = {
+    0: "very_slow",
+    1: "slow",
+    2: "normal",
+    3: "fast",
+    4: "very_fast",
+};
+/**
+ * The stops each old style preset SHOWS on the three sliders, and what the
+ * first edit of any slider writes for the two it does not name. While an
+ * account keeps its preset, the instruction text is the preset's own text,
+ * byte-identical. "warm" is the default (an empty text = today): all three
+ * middle stops, and never in preset mode. dynamic and calm carry a pace, so
+ * their speed is off the middle.
+ */
+export const STYLE_PRESET_STOPS = {
+    warm: { speed: 2, warmth: 2, emotion: 2 },
+    professional: { speed: 2, warmth: 1, emotion: 1 },
+    dynamic: { speed: 3, warmth: 3, emotion: 3 },
+    calm: { speed: 1, warmth: 3, emotion: 1 },
+};
+/**
+ * Preset mode: an old preset (not the default) and neither warmth nor emotion
+ * set. The instruction text is then the preset's, exactly as today. A speed
+ * may be set: it is a v1 pace read as a stop, not a slider edit.
+ */
+export function isPresetMode(v) {
+    return v.sampleStyle !== DEFAULT_VOICE_STYLE && v.style?.warmth === undefined && v.style?.emotion === undefined;
+}
+/**
+ * The stops the three sliders show. The speed: the stored stop, else a kept
+ * v1 pace's stop, else (in preset mode) the preset's speed. In preset mode
+ * warmth and emotion are the preset's stops.
+ */
+export function displayedStyle(v) {
+    const preset = isPresetMode(v) ? STYLE_PRESET_STOPS[v.sampleStyle] : undefined;
+    const speed = v.style?.speed ?? (v.pace ? PACE_TO_SPEED_STOP[v.pace] : (preset?.speed ?? STYLE_MIDDLE_STOP));
+    return {
+        speed,
+        warmth: preset ? preset.warmth : (v.style?.warmth ?? STYLE_MIDDLE_STOP),
+        emotion: preset ? preset.emotion : (v.style?.emotion ?? STYLE_MIDDLE_STOP),
+    };
+}
+// ── Languages of the call ──────────────────────────────────────────────
+/** The preferred language a profile may name. Absent = "auto" (no preferred language). */
+export const CALL_LANGUAGES = ["fr", "en", "he", "es", "ar", "ru"];

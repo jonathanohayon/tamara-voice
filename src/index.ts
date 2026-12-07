@@ -29,3 +29,5 @@ export {
   type OpenaiTurnMode,
   type VoiceProfile,
 } from "./profile/voice-profile.js";
+export * from "./profile/contract-v2.js";
+export * from "./profile/style.js";

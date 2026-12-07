@@ -6,8 +6,8 @@ A versioned **library**, not a service: pure functions, plain TypeScript types a
 
 ## What is in it today
 
-- `src/profile/`: the **voice contract v1** (`VOICE_CONTRACT_VERSION = 1`), moved verbatim from the web app: the voice ids and genders, styles, paces, engines, `DEFAULT_VOICE`, `parseVoice`, `mergeVoice`, `paceMode`, `VOICE_STYLE_PRESETS`, `voiceContractRules()` and the `contract.json` it produces.
-- `tamara-voice/public`: the tenant-safe subset (voice ids, genders, order, paces, styles), with no supplier name in it.
+- `src/profile/`: the **voice contract v1** (`VOICE_CONTRACT_VERSION = 1`), moved verbatim from the web app: the voice ids and genders, styles, paces, engines, `DEFAULT_VOICE`, `parseVoice`, `mergeVoice`, `paceMode`, `VOICE_STYLE_PRESETS`, `voiceContractRules()` and the `contract.json` it produces; and the **voice contract v2** (style sliders, `sampleStyle`, language, the tenant validator: see below).
+- `tamara-voice/public`: the tenant-safe subset (voice ids, genders, order, paces, styles, and v2's slider stops, preset pairs, call languages, `isPresetMode`, `displayedStyle`), with no supplier name in it.
 - `tamara-voice/contract.json`: the shared rules as plain JSON.
 - `tamara-voice/catalogue` (`src/catalogue/`): the engines' voice and model constants, moved verbatim from the call worker (`DEFAULT_GEMINI_LIVE_MODEL`, `DEFAULT_GEMINI_VOICE`, `DEFAULT_GEMINI_MALE_VOICE`, `GEMINI_VOICES`, `OPENAI_TO_GEMINI_VOICE`, `OPENAI_MALE_VOICES`, `DEFAULT_GROK_VOICE_MODEL`, `OPENAI_TO_GROK_VOICE`, `GROK_VOICES`, the `RealtimeProvider` type), and the web app's default engine languages as data (`ANY_MODEL`, `DEFAULT_ENGINE_LANGUAGES`). Server / admin side: it holds the engines' real voice names, so tenant-facing code imports `tamara-voice/public` instead.
 - `tamara-voice/engine` (`src/engine/`): the call worker's pure engine maps, moved verbatim: `resolveVoiceProfile`, `mapOpenAI`, `mapGemini`, `mapGrok`, `mapSession`, `profileInstructions` (incl. the `- Style: …` line), `VAD_BY_LEVEL`, `PACE_FACTOR`, `clampSpeed`, the worker's `VoiceProfile` and `DEFAULT_VOICE_PROFILE` mirror, and `resolveRealtimeProvider`, `withKeyFallback`, `openaiReasoning`, `geminiLiveOptions`, `grokOptions`, `providerLanguageWarning`.
@@ -38,6 +38,51 @@ if (r.ok) use(r.value);
 else console.warn(r.error); // e.g. "voice.patience: Too big: expected number to be <=5"
 ```
 
+## Contract v2: style and language
+
+v1 is unchanged (its golden still passes byte for byte).
+
+**THE rule of v2: a setting changes on a call only when its own control was edited.** Storing a v1 voice as v2 (any save) changes nothing a caller hears. A save that touches only the voice id, the language, the engine or the model changes nothing else a caller hears. A v1 pace keeps today's words and factor until the speed slider itself is edited. A preset keeps its text until one of its sliders is edited. A test checks it as a matrix: every stored shape (v1 with every pace × every preset, v2 shapes incl. preset mode) × every single-field tenant edit × every engine. Every other line of the instructions, and the speed factor, are byte-identical before and after.
+
+v2 (`VOICE_CONTRACT_VERSION_V2 = 2`, `VoiceV2`, `DEFAULT_VOICE_V2`) adds, all **optional**, absent = today's behaviour:
+
+- `style: { speed?, warmth?, emotion? }`: three sliders, integer stops `0`-`4`. The middle stop `2` is today's behaviour and is stored **absent**: a write of `2` removes the key, and an empty `style` is dropped. `style.speed` and v1's `pace` are one setting: `very_slow` / `slow` / `normal` / `fast` / `very_fast` = stops `0` / `1` / `2` / `3` / `4` (`PACE_TO_SPEED_STOP`, `SPEED_STOP_TO_PACE`).
+- `pace`: a v1 pace (never `normal`) **kept** from a v1 voice until the speed slider is edited. While it is there, the call keeps today's pace words and factor, and the speed slider shows its stop. It is read-only (no write names it) and never stored together with `style.speed`. Editing the speed slider (to a value other than the one shown) replaces it with `style.speed`.
+- `sampleStyle`: v1's `style` preset enum, renamed. Read-only for tenants.
+- `language: { preferred?, adapt? }`: `preferred` is one of `fr`, `en`, `he`, `es`, `ar`, `ru` (`CALL_LANGUAGES`); absent = "auto" (no preferred language). `adapt` is admin-only (adapt = `!languageLock`) and has no effect on the text in v0.3.0: the admin's `languageLock` is the only thing that stops the adaptation.
+
+Every other key is v1's, with v1's meaning and validation.
+
+- `parseVoiceV2(raw)`: strict read of a stored voice, **v1 or v2**, as v2 (unknown keys refused; the result is canonical). A v1 shape reads as v2 with `sampleStyle` = its `style`, its pace kept as `pace`, and no style stop or language (`voiceV1ToV2`).
+- `toVoiceV1(v2)`: the v1-compatible reading for a consumer that knows only v1 (`style` = `sampleStyle`, `pace` = the kept pace, else from `style.speed`; warmth, emotion and language have no v1 form and reach a call only through the instruction builder). `toVoiceV1(voiceV1ToV2(v))` equals `v` for every v1 voice.
+- `mergeVoiceV2(stored, patch)`: an **admin** write. `style`, `language` and `advanced` merge key by key; a stop of `2` removes its key; `language.preferred: "auto"` removes the preferred language; every key the write does not name is kept. As v1's pace rule, writing `style.speed` clears `advanced.speed` unless the same write sets one. Picking an old preset (`sampleStyle` other than the default) clears the three stops (back to preset mode).
+
+### The tenant validator
+
+`applyTenantVoiceEdit(stored, tenantBody, options?)`: the server re-reads `stored` (v1 or v2) and **overlays only** the tenant keys (`TENANT_VOICE_KEYS`): `voiceId`, `style` (speed / warmth / emotion), `language.preferred`, `engine`, `model` (= `advanced.model`). Every admin key (`VOICE_V2_ADMIN_KEYS`: patience, barge-in, key terms, pronunciations, noise reduction, language lock, and every `advanced` key but the model, incl. `speakingStyle` and `advanced.speed`) comes from `stored`.
+
+- A body carrying **any other key** (an admin key, `language.adapt`, `sampleStyle`, `version`, an unknown key) is **refused as a whole**, even when the value equals the stored one: nothing is written, the stored voice stands. One rule, no silent partial save.
+- No free text from a tenant: `voiceId` must be a voice of the table; `model` must be `null` (the default) or a model offered for the effective engine (`options.models`, plus the engine's catalogue default); a language or a stop outside its list is refused.
+- An engine change without a model resets the model to the new engine's default. A tenant's speed never clears the admin's `advanced.speed`.
+- A final check refuses the result if any admin key differs from `stored`.
+
+### The preset rule
+
+An account still on an old preset (`sampleStyle` other than the default `"warm"`, and neither warmth nor emotion set) is in **preset mode** (`isPresetMode`):
+
+- the sliders **show** the preset's stops (`displayedStyle`, `STYLE_PRESET_STOPS`, as speed / warmth / emotion): professional = 2 / 1 / 1, dynamic = 3 / 3 / 3, calm = 1 / 3 / 1 (dynamic and calm carry a pace). A stored v1 pace shows in place of the preset's speed. The default `"warm"` has an empty text: all three stops absent, never preset mode;
+- the instruction text and the speed factor are the preset's, **byte-identical** to `VOICE_STYLE_PRESETS`;
+- the **first edit of any slider** (a value different from what the sliders show) writes **all three** stops (the edited ones, and the shown values for the others) and **drops** the preset (`sampleStyle` back to `"warm"`): from then on the text is the stop sentences, and the stop's speed factor replaces the preset's. A write equal to what the sliders show keeps the preset. A kept v1 pace stays (today's words) unless the speed slider is the one edited.
+
+### The instruction builder (`tamara-voice/engine`)
+
+- `styleInstructions(profile, engine)`: the diction text, one fixed sentence per set setting (`STYLE_SENTENCES`), in the order speed, warmth, emotion, joined by a space. It is the text today's preset holds, i.e. what goes before the speaking-style line. Speed is a sentence only for engines without a native speed (gemini, xai). In preset mode the warmth / emotion part is the preset's text. Nothing set = `""` (today).
+- `styleSpeedFactor(profile, engine)`: on openai, the speed stop's factor (`SPEED_STOP_FACTOR`: 0.8 / 0.9 / 1 / 1.15 / 1.3; stops 1 / 2 / 3 = today's `PACE_FACTOR`), times the preset's factor in preset mode; 1 on the other engines.
+- `languageInstructions(profile)`: with a preferred language, ONE sentence: "Start the call in <Language> and keep to it. If the caller speaks another language, switch to the caller's language." No preferred language = `""` (today). With `languageLock` on (admin), `""`: the admin's lock line stays the only language rule.
+- `callStyle(stored, engine)`: the style of a call from a **stored** voice, with **one speed form only**: `styleInstructions`, `styleSpeedFactor`, and the pace to serve. A v1 voice, or a v2 voice that still keeps its v1 pace, gets today's text and factor, with that pace served as is (today's pace words and factors; the web folds the two ends as today). Once the speed slider was edited, the pace served is `"normal"`, and the v2 speed sentence (gemini / xai) or factor (openai) applies instead. Unreadable = today's default (fail-open). A test builds the worker's prompt with `profileInstructions` and checks that no prompt holds both forms.
+
+The v2 golden (`test/fixtures/v2-golden.json`, from `scripts/capture-v2-golden.mjs`) pins every stop × setting × engine, the presets (untouched, and the first edit writing all three stops), the tenant-validator cases, the languages and `callStyle` for v1, the same voice stored as v2, and after a speed edit; `test/voice-contract-v2.test.ts` checks the properties it must hold.
+
 ## The contract version rule
 
 - `version` in a stored voice is the contract's major version. Version 1 is frozen: no key ever changes meaning.
@@ -56,7 +101,7 @@ Install it as a git-tag dependency, pinned to an exact version:
 
 ```json
 "dependencies": {
-  "tamara-voice": "github:jonathanohayon/tamara-voice#v0.2.0"
+  "tamara-voice": "github:jonathanohayon/tamara-voice#v0.3.0"
 }
 ```
 
@@ -77,7 +122,7 @@ npm run build                     # clean dist/ from tsc + contract.json; commit
 
 CI runs the type check, the tests under `TZ=Asia/Jerusalem` and `TZ=UTC`, and the dist check (a fresh build must equal the committed `dist/`).
 
-The golden fixtures are captured from the apps' own code: `test/fixtures/golden.json` from the web app with `scripts/capture-golden.mjs`, `test/fixtures/engine-golden.json` from the call worker (and the web app's default engine languages) with `scripts/capture-engine-golden.mjs` (see their headers). The engine capture also checks that the voice lists the worker mirrors agree with the web app's voice catalogue. All data in this repository is mock data.
+The v2 golden is captured from this module (`npx tsx scripts/capture-v2-golden.mjs > test/fixtures/v2-golden.json`). The v1 and engine golden fixtures are captured from the apps' own code: `test/fixtures/golden.json` from the web app with `scripts/capture-golden.mjs`, `test/fixtures/engine-golden.json` from the call worker (and the web app's default engine languages) with `scripts/capture-engine-golden.mjs` (see their headers). The engine capture also checks that the voice lists the worker mirrors agree with the web app's voice catalogue. All data in this repository is mock data.
 
 ## License
 

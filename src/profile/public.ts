@@ -74,3 +74,7 @@ export const STYLE_SELECTOR_TENANT_VISIBLE = false;
 export const RECOMMENDED_VOICE_IDS = ["marin", "cedar", "coral", "ballad", "sage", "ash"] as const;
 export const SAMPLE_LANGUAGES = ["fr", "he", "en"] as const;
 export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
+
+// ── Contract v2: the style sliders and the call languages ──────────────
+// Tenant-safe data and helpers (no supplier name): see ./style.ts.
+export * from "./style.js";

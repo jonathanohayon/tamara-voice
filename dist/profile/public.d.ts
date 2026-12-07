@@ -28,3 +28,4 @@ export declare const STYLE_SELECTOR_TENANT_VISIBLE = false;
 export declare const RECOMMENDED_VOICE_IDS: readonly ["marin", "cedar", "coral", "ballad", "sage", "ash"];
 export declare const SAMPLE_LANGUAGES: readonly ["fr", "he", "en"];
 export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
+export * from "./style.js";
