@@ -55,19 +55,27 @@ export function isPresetMode(v) {
  */
 export const SPEED_PRESETS = Object.keys(STYLE_PRESET_STOPS).filter((s) => STYLE_PRESET_STOPS[s].speed !== STYLE_MIDDLE_STOP);
 /**
+ * The old presets that carry a tone of their own (warmth or emotion off the
+ * middle stop: professional, dynamic, calm). Only these can leave a kept
+ * preset tone (`presetTone`) when the preset is dropped while the warmth /
+ * emotion controls are hidden (the rollout gate).
+ */
+export const TONE_PRESETS = Object.keys(STYLE_PRESET_STOPS).filter((s) => STYLE_PRESET_STOPS[s].warmth !== STYLE_MIDDLE_STOP || STYLE_PRESET_STOPS[s].emotion !== STYLE_MIDDLE_STOP);
+/**
  * The stops the three sliders show. The speed: the stored stop, else a kept
  * v1 pace's stop, else a kept preset speed's stop (`presetSpeed`), else (in
- * preset mode) the preset's speed. In preset mode warmth and emotion are the
- * preset's stops.
+ * preset mode) the preset's speed. In preset mode, or with a kept preset
+ * tone (`presetTone`), warmth and emotion are the preset's stops.
  */
 export function displayedStyle(v) {
     const preset = isPresetMode(v) ? STYLE_PRESET_STOPS[v.sampleStyle] : undefined;
+    const tone = preset ?? (v.presetTone ? STYLE_PRESET_STOPS[v.presetTone] : undefined);
     const kept = v.presetSpeed ? STYLE_PRESET_STOPS[v.presetSpeed]?.speed : undefined;
     const speed = v.style?.speed ?? (v.pace ? PACE_TO_SPEED_STOP[v.pace] : (kept ?? preset?.speed ?? STYLE_MIDDLE_STOP));
     return {
         speed,
-        warmth: preset ? preset.warmth : (v.style?.warmth ?? STYLE_MIDDLE_STOP),
-        emotion: preset ? preset.emotion : (v.style?.emotion ?? STYLE_MIDDLE_STOP),
+        warmth: tone ? tone.warmth : (v.style?.warmth ?? STYLE_MIDDLE_STOP),
+        emotion: tone ? tone.emotion : (v.style?.emotion ?? STYLE_MIDDLE_STOP),
     };
 }
 // ── Languages of the call ──────────────────────────────────────────────

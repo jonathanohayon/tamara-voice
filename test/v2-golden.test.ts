@@ -27,6 +27,15 @@ test("v2 golden: the capture covers every stop, setting, engine, preset and lang
       if ("presetSpeed" in e) assert.equal(e.stored?.speed, undefined, `${p.preset} ${JSON.stringify(e.edit)}: a hidden speed stays absent`);
     }
   }
+  for (const p of g.presets) {
+    assert.equal(p.tenantEditsToneHidden.length, p.tenantEdits.length, `${p.preset}: the hidden-tone edits`);
+    for (const e of p.tenantEditsToneHidden) {
+      if ("presetTone" in e) {
+        assert.equal(e.stored?.warmth, undefined, `${p.preset} ${JSON.stringify(e.edit)}: a hidden warmth stays absent`);
+        assert.equal(e.stored?.emotion, undefined, `${p.preset} ${JSON.stringify(e.edit)}: a hidden emotion stays absent`);
+      }
+    }
+  }
   assert.ok(g.tenant.cases.length >= 40);
   assert.ok(g.readings.length >= 3 && g.readings.every((r) => r.backToV1), "v1 -> v2 -> v1 is the identity");
 });

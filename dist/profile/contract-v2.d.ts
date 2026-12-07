@@ -25,6 +25,15 @@ export type VoiceV2 = {
      * until the speed slider itself is edited. Read-only: no write names it.
      */
     presetSpeed?: VoiceStyle | undefined;
+    /**
+     * An old preset whose TONE (its warmth / emotion words, one text) is kept
+     * (professional, dynamic or calm; sampleStyle is then "warm", and warmth /
+     * emotion are not stored): written when the preset was dropped by a speed
+     * edit while the warmth / emotion controls were hidden. The call keeps that
+     * preset's tone text until the warmth or emotion slider is edited.
+     * Read-only: no write names it.
+     */
+    presetTone?: VoiceStyle | undefined;
     /** Absent, or only the keys set. */
     language?: VoiceLanguage | undefined;
     patience: number;
@@ -57,7 +66,7 @@ export declare function voiceV1ToV2(v1: Voice): VoiceV2;
  * The v1-compatible reading (for a consumer that knows only v1, e.g. the
  * worker before it reads v2): style = sampleStyle, pace = the kept v1 pace,
  * else the speed stop's pace (a kept preset speed reads as its stop's pace).
- * warmth, emotion and language have no v1 form and are left out: they
+ * warmth, emotion, a kept preset tone and language have no v1 form and are left out: they
  * reach a call only through the instruction builder (tamara-voice/engine).
  * toVoiceV1(voiceV1ToV2(v)) equals v for every v1 voice.
  */
@@ -99,11 +108,12 @@ export interface StyleEditOptions {
     /**
      * The style controls shown on the edit's engine: pass the keys of
      * ui-core's styleControls(engine, viewer, opened) (the one per-engine
-     * source). Absent = all three shown (the rule as released in v0.3.0).
-     * Today only the SPEED's absence changes a write (no native speed on
-     * gemini / xai): a speed edit is refused, and an edit of another slider
-     * that drops a preset leaves the speed stop absent and keeps the preset's
-     * own speed (`presetSpeed`). warmth / emotion are always written on a drop.
+     * source: an engine without a native speed hides the speed; the rollout
+     * gate hides warmth / emotion until opened). Absent = all three shown (the
+     * rule as released in v0.3.0). An edit of a hidden control is refused. An
+     * edit that drops a preset leaves every hidden stop absent and keeps the
+     * preset's own words for it: `presetSpeed` for a hidden speed,
+     * `presetTone` for a hidden warmth / emotion.
      */
     visibleControls?: readonly StyleSetting[] | undefined;
 }
@@ -127,7 +137,7 @@ export interface TenantVoiceEditOptions extends StyleEditOptions {
  * never accepted. Changing the engine without naming a model resets the model
  * to the new engine's default. The preset rule applies (see mergeVoiceV2).
  * `options.visibleControls`: the controls the tenant's screen shows on the
- * edit's engine; a hidden speed is never written by this edit (see
+ * edit's engine; a hidden control is never written by this edit (see
  * StyleEditOptions).
  */
 export declare function applyTenantVoiceEdit(stored: unknown, tenantBody: unknown, options?: TenantVoiceEditOptions): VoiceV2Parse;

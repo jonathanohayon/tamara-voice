@@ -156,6 +156,22 @@ export function v2GoldenCases() {
           engines: styleOut(r.value),
         };
       }),
+      // The same edits made while warmth / emotion are HIDDEN (the rollout
+      // gate closed, openai): a speed edit writes the speed only and the
+      // preset's tone is kept (presetTone); a tone edit is refused.
+      tenantEditsToneHidden: edits.map((edit) => {
+        const r = applyTenantVoiceEdit(stored, { style: edit }, { visibleControls: ["speed"] });
+        if (!r.ok) return { edit, output: r };
+        return {
+          edit,
+          presetDropped: r.value.sampleStyle !== stored.sampleStyle,
+          sampleStyle: r.value.sampleStyle,
+          stored: r.value.style ?? null,
+          presetTone: r.value.presetTone ?? null,
+          displayed: displayedStyle(r.value),
+          engines: styleOut(r.value),
+        };
+      }),
     };
   });
 
