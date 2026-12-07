@@ -49,18 +49,17 @@ export function isPresetMode(v) {
     return v.sampleStyle !== DEFAULT_VOICE_STYLE && v.style?.warmth === undefined && v.style?.emotion === undefined;
 }
 /**
- * The stops the three sliders show. In preset mode: the preset's stops, with
- * the stored speed (a v1 pace) in place of the preset's when there is one.
+ * The stops the three sliders show. The speed: the stored stop, else a kept
+ * v1 pace's stop, else (in preset mode) the preset's speed. In preset mode
+ * warmth and emotion are the preset's stops.
  */
 export function displayedStyle(v) {
-    if (isPresetMode(v)) {
-        const p = STYLE_PRESET_STOPS[v.sampleStyle];
-        return { speed: v.style?.speed ?? p.speed, warmth: p.warmth, emotion: p.emotion };
-    }
+    const preset = isPresetMode(v) ? STYLE_PRESET_STOPS[v.sampleStyle] : undefined;
+    const speed = v.style?.speed ?? (v.pace ? PACE_TO_SPEED_STOP[v.pace] : (preset?.speed ?? STYLE_MIDDLE_STOP));
     return {
-        speed: v.style?.speed ?? STYLE_MIDDLE_STOP,
-        warmth: v.style?.warmth ?? STYLE_MIDDLE_STOP,
-        emotion: v.style?.emotion ?? STYLE_MIDDLE_STOP,
+        speed,
+        warmth: preset ? preset.warmth : (v.style?.warmth ?? STYLE_MIDDLE_STOP),
+        emotion: preset ? preset.emotion : (v.style?.emotion ?? STYLE_MIDDLE_STOP),
     };
 }
 // ── Languages of the call ──────────────────────────────────────────────

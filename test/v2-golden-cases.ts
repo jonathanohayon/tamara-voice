@@ -184,7 +184,9 @@ export function v2GoldenCases() {
   );
 
   // One speed form per prompt: a stored v1 voice keeps today's pace and
-  // text; the same voice stored as v2 gets the v2 forms and pace "normal".
+  // text, and so does the same voice stored as v2 (it keeps the v1 pace);
+  // only once the speed slider is edited (here to stop 0, or 4 when 0 is
+  // shown) do the v2 speed forms apply, with pace "normal".
   const callStyles = VOICE_STYLES.flatMap((style) =>
     (["very_slow", "slow", "normal", "fast", "very_fast"] as const).map((pace) => {
       const v1 = { ...DEFAULT_VOICE, style, pace };
@@ -193,6 +195,11 @@ export function v2GoldenCases() {
         pace,
         v1: Object.fromEntries(ENGINES.map((e) => [e, callStyle(v1, e)])),
         v2: Object.fromEntries(ENGINES.map((e) => [e, callStyle(voiceV1ToV2(v1), e)])),
+        v2SpeedEdited: (() => {
+          const v2 = voiceV1ToV2(v1);
+          const r = applyTenantVoiceEdit(v2, { style: { speed: displayedStyle(v2).speed === 0 ? 4 : 0 } });
+          return r.ok ? Object.fromEntries(ENGINES.map((e) => [e, callStyle(r.value, e)])) : r;
+        })(),
       };
     }),
   );

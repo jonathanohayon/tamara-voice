@@ -65,18 +65,19 @@ export interface CallStyle {
     /** Factor on the engine's native speed (1 on an engine without one). */
     speedFactor: number;
     /**
-     * The pace to serve in the worker's voice profile. A v1 voice: its own pace,
-     * so today's pace words / factors apply exactly as today. A v2 voice:
-     * always "normal", since its speed is already in `instruction` (gemini /
-     * xai) or in `speedFactor` (openai). So the two speed forms never meet.
+     * The pace to serve in the worker's voice profile: a v1 pace (a v1 voice's,
+     * or the one a v2 voice kept), so today's pace words and factor apply
+     * exactly as today; "normal" once the speed slider was edited, since that
+     * speed is then in `instruction` (gemini / xai) or `speedFactor` (openai).
+     * So the two speed forms never meet.
      */
     pace: VoicePace;
 }
 /**
  * The style of a call from a STORED voice (v1 or v2), fail-open: an
- * unreadable voice gives today's default. A v1 voice keeps today's text,
- * factor and pace words (its pace is served as is); the v2 speed sentence
- * and factor apply to v2 voices only.
+ * unreadable voice gives today's default. A v1 voice, and a v2 voice that
+ * still keeps its v1 pace, keep today's pace words and factor; the v2 speed
+ * sentence and factor apply only once the speed slider was edited.
  */
 export declare function callStyle(stored: unknown, engine: RealtimeProvider): CallStyle;
 export {};

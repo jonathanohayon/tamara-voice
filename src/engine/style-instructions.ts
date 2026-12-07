@@ -10,7 +10,7 @@
  */
 import type { RealtimeProvider } from '../catalogue/engines.js';
 import { VOICE_STYLE_PRESETS } from '../profile/contract.js';
-import { parseVoiceV2, toVoiceV1, type VoiceV2 } from '../profile/contract-v2.js';
+import { parseVoiceV2, type VoiceV2 } from '../profile/contract-v2.js';
 import type { VoicePace } from '../profile/public.js';
 import { isPresetMode, STYLE_MIDDLE_STOP, type CallLanguage, type StyleSetting, type StyleStop } from '../profile/style.js';
 
@@ -137,32 +137,29 @@ export interface CallStyle {
   /** Factor on the engine's native speed (1 on an engine without one). */
   speedFactor: number;
   /**
-   * The pace to serve in the worker's voice profile. A v1 voice: its own pace,
-   * so today's pace words / factors apply exactly as today. A v2 voice:
-   * always "normal", since its speed is already in `instruction` (gemini /
-   * xai) or in `speedFactor` (openai). So the two speed forms never meet.
+   * The pace to serve in the worker's voice profile: a v1 pace (a v1 voice's,
+   * or the one a v2 voice kept), so today's pace words and factor apply
+   * exactly as today; "normal" once the speed slider was edited, since that
+   * speed is then in `instruction` (gemini / xai) or `speedFactor` (openai).
+   * So the two speed forms never meet.
    */
   pace: VoicePace;
 }
 
 /**
  * The style of a call from a STORED voice (v1 or v2), fail-open: an
- * unreadable voice gives today's default. A v1 voice keeps today's text,
- * factor and pace words (its pace is served as is); the v2 speed sentence
- * and factor apply to v2 voices only.
+ * unreadable voice gives today's default. A v1 voice, and a v2 voice that
+ * still keeps its v1 pace, keep today's pace words and factor; the v2 speed
+ * sentence and factor apply only once the speed slider was edited.
  */
 export function callStyle(stored: unknown, engine: RealtimeProvider): CallStyle {
   const r = parseVoiceV2(stored);
   if (!r.ok) return { version: 0, instruction: '', speedFactor: 1, pace: 'normal' };
-  if ((stored as { version?: unknown }).version === 1) {
-    const v1 = toVoiceV1(r.value);
-    const preset = VOICE_STYLE_PRESETS[v1.style][engine];
-    return { version: 1, instruction: preset.instruction, speedFactor: preset.speedFactor, pace: v1.pace };
-  }
+  const v = r.value;
   return {
-    version: 2,
-    instruction: styleInstructions(r.value, engine),
-    speedFactor: styleSpeedFactor(r.value, engine),
-    pace: 'normal',
+    version: (stored as { version?: unknown }).version === 1 ? 1 : 2,
+    instruction: styleInstructions(v, engine),
+    speedFactor: styleSpeedFactor(v, engine),
+    pace: v.pace ?? 'normal',
   };
 }

@@ -1,6 +1,6 @@
 import { type RealtimeProvider } from "../catalogue/engines.js";
 import { type Voice, type VoiceEngine } from "./contract.js";
-import { type VoiceStyle } from "./public.js";
+import { type VoicePace, type VoiceStyle } from "./public.js";
 import { type VoiceLanguage, type VoiceStyleStops } from "./style.js";
 export declare const VOICE_CONTRACT_VERSION_V2: 2;
 /** A full v2 voice (what is stored). Key order is the canonical order. */
@@ -11,6 +11,12 @@ export type VoiceV2 = {
     sampleStyle: VoiceStyle;
     /** Absent, or only the keys off the middle stop. */
     style?: VoiceStyleStops | undefined;
+    /**
+     * A v1 pace kept from a v1 voice (never "normal"), until the speed slider
+     * is edited: the call keeps today's pace words and factor. Never stored
+     * with style.speed. Read-only: no write names it.
+     */
+    pace?: Exclude<VoicePace, "normal"> | undefined;
     /** Absent, or only the keys set. */
     language?: VoiceLanguage | undefined;
     patience: number;
@@ -34,14 +40,15 @@ export type VoiceV2Parse = {
 };
 /**
  * The v1 -> v2 reading: a v1 voice reads as v2 with sampleStyle = its style,
- * style.speed = its pace's stop (normal = absent), and no warmth, emotion or
- * language. Every other key is kept as is.
+ * its pace KEPT as `pace` (normal = absent; the speed slider shows its stop,
+ * PACE_TO_SPEED_STOP), and no style stop, no language. Every other key is
+ * kept as is. Nothing a caller hears changes.
  */
 export declare function voiceV1ToV2(v1: Voice): VoiceV2;
 /**
  * The v1-compatible reading (for a consumer that knows only v1, e.g. the
- * worker before it reads v2): style = sampleStyle, pace = the speed stop's
- * pace. warmth, emotion and language have no v1 form and are left out: they
+ * worker before it reads v2): style = sampleStyle, pace = the kept v1 pace,
+ * else the speed stop's pace. warmth, emotion and language have no v1 form and are left out: they
  * reach a call only through the instruction builder (tamara-voice/engine).
  * toVoiceV1(voiceV1ToV2(v)) equals v for every v1 voice.
  */

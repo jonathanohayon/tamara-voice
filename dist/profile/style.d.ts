@@ -43,12 +43,14 @@ export declare function isPresetMode(v: {
     style?: VoiceStyleStops | undefined;
 }): boolean;
 /**
- * The stops the three sliders show. In preset mode: the preset's stops, with
- * the stored speed (a v1 pace) in place of the preset's when there is one.
+ * The stops the three sliders show. The speed: the stored stop, else a kept
+ * v1 pace's stop, else (in preset mode) the preset's speed. In preset mode
+ * warmth and emotion are the preset's stops.
  */
 export declare function displayedStyle(v: {
     sampleStyle: VoiceStyle;
     style?: VoiceStyleStops | undefined;
+    pace?: VoicePace | undefined;
 }): DisplayedStyle;
 /** The preferred language a profile may name. Absent = "auto" (no preferred language). */
 export declare const CALL_LANGUAGES: readonly ["fr", "en", "he", "es", "ar", "ru"];

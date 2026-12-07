@@ -2,11 +2,19 @@
 // all OPTIONAL (absent = today's behaviour):
 //   - `style: { speed?, warmth?, emotion? }`: three sliders, integer stops
 //     0-4; the middle stop 2 is stored ABSENT (a write of 2 removes the key).
-//     `style.speed` replaces v1's `pace` (one meaning, see PACE_TO_SPEED_STOP).
+//     `style.speed` and v1's `pace` are one setting (PACE_TO_SPEED_STOP).
+//   - `pace`: a v1 pace (never "normal") KEPT from a v1 voice until the speed
+//     slider itself is edited. While it is there, the call keeps today's pace
+//     words and factor; `style.speed` and `pace` are never both stored.
 //   - `sampleStyle`: v1's `style` preset enum, renamed. Read-only for tenants.
 //   - `language: { preferred?, adapt? }`: preferred absent = "auto" (no
 //     preferred language). `adapt` is admin-only and has no effect on the
 //     text in v0.3.0: only the admin's languageLock stops the adaptation.
+//
+// THE rule of v2: a setting changes on a call only when its own control was
+// edited. Converting a v1 voice to v2 (any save) changes nothing a caller
+// hears; a preset keeps its text until one of its sliders is edited.
+//
 // Every other key is v1's, with v1's meaning and v1's validation (a v2 shape
 // is validated by reading it as the v1 shape it extends).
 //
@@ -14,8 +22,8 @@
 import { z } from "zod";
 import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL } from "../catalogue/engines.js";
 import { DEFAULT_VOICE, parseVoice, VOICE_ENGINES } from "./contract.js";
-import { DEFAULT_VOICE_STYLE, VOICE_GENDER, VOICE_STYLES } from "./public.js";
-import { CALL_LANGUAGES, displayedStyle, isPresetMode, PACE_TO_SPEED_STOP, SPEED_STOP_TO_PACE, STYLE_MIDDLE_STOP, STYLE_SETTINGS, STYLE_STOPS, } from "./style.js";
+import { DEFAULT_VOICE_STYLE, VOICE_GENDER, VOICE_PACES, VOICE_STYLES } from "./public.js";
+import { CALL_LANGUAGES, displayedStyle, isPresetMode, SPEED_STOP_TO_PACE, STYLE_MIDDLE_STOP, STYLE_SETTINGS, STYLE_STOPS, } from "./style.js";
 export const VOICE_CONTRACT_VERSION_V2 = 2;
 // ── Schema of the keys v2 adds (the v1 keys are checked by parseVoice) ──
 const stopSchema = z.literal([...STYLE_STOPS]);
@@ -28,6 +36,7 @@ const v2Schema = z
         .object({ speed: stopSchema.optional(), warmth: stopSchema.optional(), emotion: stopSchema.optional() })
         .strict()
         .optional(),
+    pace: z.enum(VOICE_PACES).optional(),
     language: z
         .object({ preferred: z.enum(CALL_LANGUAGES).optional(), adapt: z.boolean().optional() })
         .strict()
@@ -69,14 +78,16 @@ function canonLanguage(l) {
         out.adapt = l.adapt;
     return Object.keys(out).length ? out : undefined;
 }
-function build(v1, sampleStyle, style, language) {
+function build(v1, sampleStyle, style, pace, language) {
     const s = canonStyle(style);
     const l = canonLanguage(language);
+    const kept = pace && pace !== "normal" ? pace : undefined;
     return {
         version: VOICE_CONTRACT_VERSION_V2,
         voiceId: v1.voiceId,
         sampleStyle,
         ...(s ? { style: s } : {}),
+        ...(kept ? { pace: kept } : {}),
         ...(l ? { language: l } : {}),
         patience: v1.patience,
         bargeIn: v1.bargeIn,
@@ -91,16 +102,17 @@ function build(v1, sampleStyle, style, language) {
 // ── v1 <-> v2 ───────────────────────────────────────────────────────────
 /**
  * The v1 -> v2 reading: a v1 voice reads as v2 with sampleStyle = its style,
- * style.speed = its pace's stop (normal = absent), and no warmth, emotion or
- * language. Every other key is kept as is.
+ * its pace KEPT as `pace` (normal = absent; the speed slider shows its stop,
+ * PACE_TO_SPEED_STOP), and no style stop, no language. Every other key is
+ * kept as is. Nothing a caller hears changes.
  */
 export function voiceV1ToV2(v1) {
-    return build(v1, v1.style, { speed: PACE_TO_SPEED_STOP[v1.pace] }, undefined);
+    return build(v1, v1.style, undefined, v1.pace, undefined);
 }
 /**
  * The v1-compatible reading (for a consumer that knows only v1, e.g. the
- * worker before it reads v2): style = sampleStyle, pace = the speed stop's
- * pace. warmth, emotion and language have no v1 form and are left out: they
+ * worker before it reads v2): style = sampleStyle, pace = the kept v1 pace,
+ * else the speed stop's pace. warmth, emotion and language have no v1 form and are left out: they
  * reach a call only through the instruction builder (tamara-voice/engine).
  * toVoiceV1(voiceV1ToV2(v)) equals v for every v1 voice.
  */
@@ -109,7 +121,7 @@ export function toVoiceV1(v) {
         version: 1,
         voiceId: v.voiceId,
         style: v.sampleStyle,
-        pace: SPEED_STOP_TO_PACE[v.style?.speed ?? STYLE_MIDDLE_STOP],
+        pace: v.pace ?? SPEED_STOP_TO_PACE[v.style?.speed ?? STYLE_MIDDLE_STOP],
         patience: v.patience,
         bargeIn: v.bargeIn,
         keyTerms: v.keyTerms,
@@ -137,16 +149,20 @@ export function parseVoiceV2(raw) {
     const r = v2Schema.safeParse(raw);
     if (!r.success)
         return fail(r.error.issues[0]);
-    const { sampleStyle, style, language, version: _version, ...shared } = r.data;
+    const { sampleStyle, style, pace, language, version: _version, ...shared } = r.data;
+    const speed = style?.speed ?? STYLE_MIDDLE_STOP;
+    if (pace && pace !== "normal" && speed !== STYLE_MIDDLE_STOP) {
+        return { ok: false, error: "voice.pace: a kept v1 pace and style.speed are never stored together" };
+    }
     const v1 = parseVoice({
         ...shared,
         version: 1,
         style: sampleStyle,
-        pace: SPEED_STOP_TO_PACE[style?.speed ?? STYLE_MIDDLE_STOP],
+        pace: pace ?? SPEED_STOP_TO_PACE[speed],
     });
     if (!v1.ok)
         return v1;
-    return { ok: true, value: build(v1.value, sampleStyle, style, language) };
+    return { ok: true, value: build(v1.value, sampleStyle, style, pace, language) };
 }
 const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 /** Applies the style / language / advanced parts of a write; the rest is overlaid. */
@@ -159,30 +175,31 @@ function mergeInto(stored, p, clearCustomSpeed) {
             next.style = p.style; // refused by the parse below
         }
         else {
-            const sp = p.style;
+            const sp = { ...p.style };
+            const shown = displayedStyle(stored);
+            // A write equal to what a slider shows is not an edit of it.
+            for (const k of STYLE_SETTINGS)
+                if (k in sp && sp[k] === shown[k])
+                    delete sp[k];
+            const speedEdited = "speed" in sp;
             let style = { ...stored.style, ...sp };
-            let speedWritten = "speed" in sp;
             // The preset rule: the first edit of ANY slider on an account still on
             // an old preset writes ALL THREE stops (the edited ones, and what the
             // sliders showed for the others: the preset's stops) and drops the
-            // preset. A write equal to what the sliders show is not an edit.
-            if (isPresetMode(stored) && !("sampleStyle" in p)) {
-                const shown = displayedStyle(stored);
-                const edited = STYLE_SETTINGS.some((k) => k in sp && sp[k] !== shown[k]);
-                if (edited) {
-                    style = Object.fromEntries(STYLE_SETTINGS.map((k) => [k, k in sp ? sp[k] : shown[k]]));
-                    next.sampleStyle = DEFAULT_VOICE_STYLE;
-                    speedWritten = "speed" in sp && sp.speed !== shown.speed;
-                }
-                else {
-                    style = { ...stored.style };
-                    speedWritten = false;
-                }
+            // preset. A kept v1 pace stays as it is unless the speed is edited.
+            if (isPresetMode(stored) && !("sampleStyle" in p) && Object.keys(sp).length) {
+                style = Object.fromEntries(STYLE_SETTINGS.map((k) => [k, k in sp ? sp[k] : shown[k]]));
+                if (!speedEdited && stored.pace)
+                    delete style.speed;
+                next.sampleStyle = DEFAULT_VOICE_STYLE;
             }
             next.style = style;
+            // Editing the speed slider replaces a kept v1 pace.
+            if (speedEdited)
+                delete next.pace;
             // As v1's pace: a write of the speed clears the admin's custom speed,
             // unless the same write sets one.
-            if (clearCustomSpeed && speedWritten && !("speed" in advancedPatch)) {
+            if (clearCustomSpeed && speedEdited && !("speed" in advancedPatch)) {
                 next.advanced.speed = null;
             }
         }
@@ -222,6 +239,8 @@ function mergeInto(stored, p, clearCustomSpeed) {
 export function mergeVoiceV2(stored, patch) {
     if (!isObj(patch))
         return { ok: false, error: "voice: invalid" };
+    if ("pace" in patch)
+        return { ok: false, error: "voice.pace: read-only (write style.speed)" };
     if ("version" in patch && patch.version !== VOICE_CONTRACT_VERSION_V2) {
         return { ok: false, error: "voice.version: a write must be a v2 shape" };
     }

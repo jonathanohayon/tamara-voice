@@ -1,5 +1,5 @@
 import { VOICE_STYLE_PRESETS } from '../profile/contract.js';
-import { parseVoiceV2, toVoiceV1 } from '../profile/contract-v2.js';
+import { parseVoiceV2 } from '../profile/contract-v2.js';
 import { isPresetMode, STYLE_MIDDLE_STOP } from '../profile/style.js';
 /**
  * The fixed sentence of each stop (English, about diction only). The middle
@@ -109,23 +109,19 @@ export function languageInstructions(p) {
 }
 /**
  * The style of a call from a STORED voice (v1 or v2), fail-open: an
- * unreadable voice gives today's default. A v1 voice keeps today's text,
- * factor and pace words (its pace is served as is); the v2 speed sentence
- * and factor apply to v2 voices only.
+ * unreadable voice gives today's default. A v1 voice, and a v2 voice that
+ * still keeps its v1 pace, keep today's pace words and factor; the v2 speed
+ * sentence and factor apply only once the speed slider was edited.
  */
 export function callStyle(stored, engine) {
     const r = parseVoiceV2(stored);
     if (!r.ok)
         return { version: 0, instruction: '', speedFactor: 1, pace: 'normal' };
-    if (stored.version === 1) {
-        const v1 = toVoiceV1(r.value);
-        const preset = VOICE_STYLE_PRESETS[v1.style][engine];
-        return { version: 1, instruction: preset.instruction, speedFactor: preset.speedFactor, pace: v1.pace };
-    }
+    const v = r.value;
     return {
-        version: 2,
-        instruction: styleInstructions(r.value, engine),
-        speedFactor: styleSpeedFactor(r.value, engine),
-        pace: 'normal',
+        version: stored.version === 1 ? 1 : 2,
+        instruction: styleInstructions(v, engine),
+        speedFactor: styleSpeedFactor(v, engine),
+        pace: v.pace ?? 'normal',
     };
 }
