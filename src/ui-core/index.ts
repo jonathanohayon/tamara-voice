@@ -18,22 +18,3 @@ export {
   type MicPhase,
   type MicState,
 } from "./mic.js";
-
-export {
-  STYLE_SCALE_KEYS,
-  VOICE_STYLE_MESSAGE_KEYS,
-  callLanguages,
-  editScale,
-  scaleState,
-  styleControls,
-  type CallLanguageChoice,
-  type OpenedStyles,
-  type ScaleState,
-  type StyleControl,
-  type StyleEngine,
-  type StyleKey,
-  type StyleScaleKeys,
-  type StyleViewer,
-  type VoiceLanguageCatalogue,
-  type VoiceStyleMessageKey,
-} from "./voice-style.js";
