@@ -1,0 +1,61 @@
+// Tenant-safe part of the voice contract: what a dashboard screen needs, with
+// NO supplier name in code or strings (it may ship in a tenant bundle). The
+// full contract (./contract.ts: schema, engine-specific fields, presets)
+// re-exports these. Moved verbatim from the web app's lib/voice/public.ts.
+/** Gender of each voice — the ONE table. */
+export const VOICE_GENDER = {
+    marin: "f",
+    cedar: "m",
+    ballad: "m",
+    sage: "f",
+    verse: "m",
+    alloy: "m",
+    shimmer: "f",
+    echo: "m",
+    fable: "m",
+    onyx: "m",
+    nova: "f",
+    coral: "f",
+    ash: "m",
+};
+export const VOICE_IDS = Object.keys(VOICE_GENDER);
+/**
+ * Customer-facing voice numbers ("Voice 1"…): each voice's position here.
+ * Supplier voice ids never reach the UI. APPEND ONLY — reordering would
+ * rename every customer's voice.
+ */
+export const VOICE_ORDER = [
+    "marin",
+    "cedar",
+    "coral",
+    "sage",
+    "shimmer",
+    "nova",
+    "ballad",
+    "verse",
+    "alloy",
+    "echo",
+    "ash",
+    "fable",
+    "onyx",
+];
+export const DEFAULT_VOICE_ID = "marin";
+// ── Pace: 5 notches ─────────────────────────────────────────────────────
+export const VOICE_PACES = ["very_slow", "slow", "normal", "fast", "very_fast"];
+/**
+ * Speed factor of each pace (engines without a speed setting get the pace in
+ * words). slow / normal / fast = TODAY's values (applied by the voice agent);
+ * the two ends are folded in when serving.
+ * The two ends are PROVISIONAL until heard: tune them here only.
+ */
+export const PACE_SPEED = { very_slow: 0.8, slow: 0.9, normal: 1, fast: 1.15, very_fast: 1.3 };
+// ── Styles ──────────────────────────────────────────────────────────────
+export const VOICE_STYLES = ["warm", "professional", "dynamic", "calm"];
+/** "warm" = today's behaviour, exactly. */
+export const DEFAULT_VOICE_STYLE = "warm";
+/** Tenants can't pick a style until the styles are tuned and heard. Admins can. */
+export const STYLE_SELECTOR_TENANT_VISIBLE = false;
+// ── Samples ─────────────────────────────────────────────────────────────
+/** Recommended voices, 3 female + 3 male, interleaved (picker and samples). */
+export const RECOMMENDED_VOICE_IDS = ["marin", "cedar", "coral", "ballad", "sage", "ash"];
+export const SAMPLE_LANGUAGES = ["fr", "he", "en"];

@@ -1,0 +1,2383 @@
+{
+  "capturedFrom": "web 5b0fd16af09026787e5da8b3d5f6c0b4929e4837",
+  "constants": {
+    "VOICE_CONTRACT_VERSION": 1,
+    "VOICE_IDS": [
+      "marin",
+      "cedar",
+      "ballad",
+      "sage",
+      "verse",
+      "alloy",
+      "shimmer",
+      "echo",
+      "fable",
+      "onyx",
+      "nova",
+      "coral",
+      "ash"
+    ],
+    "VOICE_GENDER": {
+      "marin": "f",
+      "cedar": "m",
+      "ballad": "m",
+      "sage": "f",
+      "verse": "m",
+      "alloy": "m",
+      "shimmer": "f",
+      "echo": "m",
+      "fable": "m",
+      "onyx": "m",
+      "nova": "f",
+      "coral": "f",
+      "ash": "m"
+    },
+    "VOICE_ORDER": [
+      "marin",
+      "cedar",
+      "coral",
+      "sage",
+      "shimmer",
+      "nova",
+      "ballad",
+      "verse",
+      "alloy",
+      "echo",
+      "ash",
+      "fable",
+      "onyx"
+    ],
+    "VOICE_PACES": [
+      "very_slow",
+      "slow",
+      "normal",
+      "fast",
+      "very_fast"
+    ],
+    "PACE_SPEED": {
+      "very_slow": 0.8,
+      "slow": 0.9,
+      "normal": 1,
+      "fast": 1.15,
+      "very_fast": 1.3
+    },
+    "VOICE_STYLES": [
+      "warm",
+      "professional",
+      "dynamic",
+      "calm"
+    ],
+    "DEFAULT_VOICE_ID": "marin",
+    "DEFAULT_VOICE_STYLE": "warm",
+    "STYLE_SELECTOR_TENANT_VISIBLE": false,
+    "RECOMMENDED_VOICE_IDS": [
+      "marin",
+      "cedar",
+      "coral",
+      "ballad",
+      "sage",
+      "ash"
+    ],
+    "SAMPLE_LANGUAGES": [
+      "fr",
+      "he",
+      "en"
+    ],
+    "VOICE_ENGINES": [
+      "auto",
+      "openai",
+      "gemini",
+      "xai"
+    ],
+    "VOICE_FIELD_LEVEL": {
+      "voiceId": 1,
+      "style": 1,
+      "pace": 2,
+      "patience": 2,
+      "bargeIn": 2,
+      "keyTerms": 2,
+      "pronunciations": 2,
+      "noiseReduction": 2,
+      "languageLock": 2,
+      "engine": 3,
+      "advanced": 3
+    },
+    "VOICE_ADMIN_ONLY_FIELDS": [
+      "engine"
+    ],
+    "VOICE_STYLE_PRESETS": {
+      "warm": {
+        "openai": {
+          "instruction": "",
+          "speedFactor": 1
+        },
+        "gemini": {
+          "instruction": "",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "",
+          "speedFactor": 1
+        }
+      },
+      "professional": {
+        "openai": {
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1
+        },
+        "gemini": {
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1
+        }
+      },
+      "dynamic": {
+        "openai": {
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08
+        },
+        "gemini": {
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1
+        }
+      },
+      "calm": {
+        "openai": {
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92
+        },
+        "gemini": {
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1
+        }
+      }
+    },
+    "PACES": [
+      "very_slow",
+      "slow",
+      "normal",
+      "fast",
+      "very_fast"
+    ],
+    "LANGUAGE_HINTS": [
+      "auto",
+      "fr",
+      "he",
+      "en"
+    ],
+    "OPENAI_TURN_MODES": [
+      "server_vad",
+      "semantic_vad"
+    ],
+    "OPENAI_EAGERNESS": [
+      "auto",
+      "low",
+      "medium",
+      "high"
+    ],
+    "OPENAI_NOISE": [
+      "off",
+      "near_field",
+      "far_field"
+    ],
+    "OPENAI_REASONING": [
+      "default",
+      "none",
+      "low",
+      "medium",
+      "high"
+    ],
+    "GROK_REASONING": [
+      "high",
+      "none"
+    ],
+    "DEFAULT_VOICE_PROFILE": {
+      "turnSensitivity": 3,
+      "bargeIn": true,
+      "keyTerms": [],
+      "languageHint": "auto",
+      "voiceOverrides": {},
+      "minInterruptionMs": 500,
+      "idleHangupSec": 30,
+      "maxDurationMin": 30,
+      "pace": "normal",
+      "pronunciations": [],
+      "fillers": true,
+      "speakingStyle": "",
+      "languageLock": false,
+      "openaiTurnMode": "server_vad",
+      "openaiEagerness": "auto",
+      "openaiNoiseReduction": "off",
+      "openaiReasoning": "default",
+      "grokReasoning": "high"
+    }
+  },
+  "DEFAULT_VOICE": {
+    "version": 1,
+    "voiceId": "marin",
+    "style": "warm",
+    "pace": "normal",
+    "patience": 3,
+    "bargeIn": true,
+    "keyTerms": [],
+    "pronunciations": [],
+    "noiseReduction": 8,
+    "languageLock": false,
+    "engine": "auto",
+    "advanced": {
+      "speed": null,
+      "model": null,
+      "languageHint": "auto",
+      "voiceOverrides": {},
+      "minInterruptionMs": 500,
+      "idleHangupSec": 30,
+      "maxDurationMin": 30,
+      "fillers": true,
+      "speakingStyle": "",
+      "openaiTurnMode": "server_vad",
+      "openaiEagerness": "auto",
+      "openaiNoiseReduction": "off",
+      "openaiReasoning": "default",
+      "grokReasoning": "high"
+    }
+  },
+  "voiceContractRules": {
+    "version": 1,
+    "voiceGender": {
+      "marin": "f",
+      "cedar": "m",
+      "ballad": "m",
+      "sage": "f",
+      "verse": "m",
+      "alloy": "m",
+      "shimmer": "f",
+      "echo": "m",
+      "fable": "m",
+      "onyx": "m",
+      "nova": "f",
+      "coral": "f",
+      "ash": "m"
+    },
+    "defaultVoiceId": "marin",
+    "styles": [
+      "warm",
+      "professional",
+      "dynamic",
+      "calm"
+    ],
+    "defaultStyle": "warm",
+    "engines": [
+      "auto",
+      "openai",
+      "gemini",
+      "xai"
+    ],
+    "fieldLevel": {
+      "voiceId": 1,
+      "style": 1,
+      "pace": 2,
+      "patience": 2,
+      "bargeIn": 2,
+      "keyTerms": 2,
+      "pronunciations": 2,
+      "noiseReduction": 2,
+      "languageLock": 2,
+      "engine": 3,
+      "advanced": 3
+    },
+    "defaultVoice": {
+      "version": 1,
+      "voiceId": "marin",
+      "style": "warm",
+      "pace": "normal",
+      "patience": 3,
+      "bargeIn": true,
+      "keyTerms": [],
+      "pronunciations": [],
+      "noiseReduction": 8,
+      "languageLock": false,
+      "engine": "auto",
+      "advanced": {
+        "speed": null,
+        "model": null,
+        "languageHint": "auto",
+        "voiceOverrides": {},
+        "minInterruptionMs": 500,
+        "idleHangupSec": 30,
+        "maxDurationMin": 30,
+        "fillers": true,
+        "speakingStyle": "",
+        "openaiTurnMode": "server_vad",
+        "openaiEagerness": "auto",
+        "openaiNoiseReduction": "off",
+        "openaiReasoning": "default",
+        "grokReasoning": "high"
+      }
+    },
+    "stylePresets": {
+      "warm": {
+        "openai": {
+          "instruction": "",
+          "speedFactor": 1
+        },
+        "gemini": {
+          "instruction": "",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "",
+          "speedFactor": 1
+        }
+      },
+      "professional": {
+        "openai": {
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1
+        },
+        "gemini": {
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1
+        }
+      },
+      "dynamic": {
+        "openai": {
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08
+        },
+        "gemini": {
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1
+        }
+      },
+      "calm": {
+        "openai": {
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92
+        },
+        "gemini": {
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1
+        },
+        "xai": {
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1
+        }
+      }
+    }
+  },
+  "paceMode": [
+    {
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": "preset"
+    },
+    {
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": 1.13,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": "custom"
+    }
+  ],
+  "parseVoice": [
+    {
+      "name": "default voice",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "every voice field moved",
+      "input": {
+        "version": 1,
+        "voiceId": "cedar",
+        "style": "calm",
+        "pace": "very_fast",
+        "patience": 5,
+        "bargeIn": false,
+        "keyTerms": [
+          "Mock Salon",
+          "Example"
+        ],
+        "pronunciations": [
+          {
+            "term": "Mock",
+            "sayAs": "mok"
+          }
+        ],
+        "noiseReduction": 1,
+        "languageLock": true,
+        "engine": "xai",
+        "advanced": {
+          "speed": 1.13,
+          "model": "mock-model-1",
+          "languageHint": "he",
+          "voiceOverrides": {
+            "openai": "ash",
+            "gemini": "Kore",
+            "xai": "Mock"
+          },
+          "minInterruptionMs": 2000,
+          "idleHangupSec": 120,
+          "maxDurationMin": 60,
+          "fillers": false,
+          "speakingStyle": "Mock line.",
+          "openaiTurnMode": "semantic_vad",
+          "openaiEagerness": "high",
+          "openaiNoiseReduction": "far_field",
+          "openaiReasoning": "none",
+          "grokReasoning": "none"
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "cedar",
+          "style": "calm",
+          "pace": "very_fast",
+          "patience": 5,
+          "bargeIn": false,
+          "keyTerms": [
+            "Mock Salon",
+            "Example"
+          ],
+          "pronunciations": [
+            {
+              "term": "Mock",
+              "sayAs": "mok"
+            }
+          ],
+          "noiseReduction": 1,
+          "languageLock": true,
+          "engine": "xai",
+          "advanced": {
+            "speed": 1.13,
+            "model": "mock-model-1",
+            "languageHint": "he",
+            "voiceOverrides": {
+              "openai": "ash",
+              "gemini": "Kore",
+              "xai": "Mock"
+            },
+            "minInterruptionMs": 2000,
+            "idleHangupSec": 120,
+            "maxDurationMin": 60,
+            "fillers": false,
+            "speakingStyle": "Mock line.",
+            "openaiTurnMode": "semantic_vad",
+            "openaiEagerness": "high",
+            "openaiNoiseReduction": "far_field",
+            "openaiReasoning": "none",
+            "grokReasoning": "none"
+          }
+        }
+      }
+    },
+    {
+      "name": "strings are trimmed",
+      "input": {
+        "version": 1,
+        "voiceId": "  coral  ",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [
+          "  Mock  "
+        ],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": "  mock-model-2 ",
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "coral",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [
+            "Mock"
+          ],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": "mock-model-2",
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "speed at the low edge",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": 0.25,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": 0.25,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "speed above the range",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": 4.01,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced.speed: Too big: expected number to be <=4"
+      }
+    },
+    {
+      "name": "patience too high",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 6,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.patience: Too big: expected number to be <=5"
+      }
+    },
+    {
+      "name": "patience zero",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 0,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.patience: Too small: expected number to be >=1"
+      }
+    },
+    {
+      "name": "patience not an integer",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 2.5,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.patience: Invalid input: expected int, received number"
+      }
+    },
+    {
+      "name": "unknown style",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "loud",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.style: Invalid option: expected one of \"warm\"|\"professional\"|\"dynamic\"|\"calm\""
+      }
+    },
+    {
+      "name": "unknown engine",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "gpt",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.engine: Invalid option: expected one of \"auto\"|\"openai\"|\"gemini\"|\"xai\""
+      }
+    },
+    {
+      "name": "version 2",
+      "input": {
+        "version": 2,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.version: Invalid input: expected 1"
+      }
+    },
+    {
+      "name": "unknown top-level key",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        },
+        "extra": 1
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.: Unrecognized key: \"extra\""
+      }
+    },
+    {
+      "name": "unknown advanced key",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high",
+          "extra": true
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced: Unrecognized key: \"extra\""
+      }
+    },
+    {
+      "name": "unknown voice override engine",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {
+            "mock": "x"
+          },
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced.voiceOverrides: Unrecognized key: \"mock\""
+      }
+    },
+    {
+      "name": "noise reduction zero",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 0,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.noiseReduction: Too small: expected number to be >=1"
+      }
+    },
+    {
+      "name": "empty voice id",
+      "input": {
+        "version": 1,
+        "voiceId": "   ",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.voiceId: Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "voice id too long",
+      "input": {
+        "version": 1,
+        "voiceId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.voiceId: Too big: expected string to have <=40 characters"
+      }
+    },
+    {
+      "name": "speaking style too long",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced.speakingStyle: Too big: expected string to have <=300 characters"
+      }
+    },
+    {
+      "name": "too many key terms",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [
+          "t0",
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8",
+          "t9",
+          "t10",
+          "t11",
+          "t12",
+          "t13",
+          "t14",
+          "t15",
+          "t16",
+          "t17",
+          "t18",
+          "t19",
+          "t20",
+          "t21",
+          "t22",
+          "t23",
+          "t24",
+          "t25",
+          "t26",
+          "t27",
+          "t28",
+          "t29",
+          "t30",
+          "t31",
+          "t32",
+          "t33",
+          "t34",
+          "t35",
+          "t36",
+          "t37",
+          "t38",
+          "t39",
+          "t40",
+          "t41",
+          "t42",
+          "t43",
+          "t44",
+          "t45",
+          "t46",
+          "t47",
+          "t48",
+          "t49",
+          "t50"
+        ],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.keyTerms: Too big: expected array to have <=50 items"
+      }
+    },
+    {
+      "name": "pronunciation with an extra key",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [
+          {
+            "term": "a",
+            "sayAs": "b",
+            "x": 1
+          }
+        ],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.pronunciations.0: Unrecognized key: \"x\""
+      }
+    },
+    {
+      "name": "language hint outside the list",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "es",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced.languageHint: Invalid option: expected one of \"auto\"|\"fr\"|\"he\"|\"en\""
+      }
+    },
+    {
+      "name": "missing advanced",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto"
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced: Invalid input: expected object, received undefined"
+      }
+    },
+    {
+      "name": "idle hangup below 10",
+      "input": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 5,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced.idleHangupSec: Too small: expected number to be >=10"
+      }
+    },
+    {
+      "name": "null",
+      "input": null,
+      "output": {
+        "ok": false,
+        "error": "voice.: Invalid input: expected object, received null"
+      }
+    },
+    {
+      "name": "a string",
+      "input": "voice",
+      "output": {
+        "ok": false,
+        "error": "voice.: Invalid input: expected object, received string"
+      }
+    },
+    {
+      "name": "a number",
+      "input": 42,
+      "output": {
+        "ok": false,
+        "error": "voice.: Invalid input: expected object, received number"
+      }
+    },
+    {
+      "name": "an array",
+      "input": [],
+      "output": {
+        "ok": false,
+        "error": "voice.: Invalid input: expected object, received array"
+      }
+    },
+    {
+      "name": "empty object",
+      "input": {},
+      "output": {
+        "ok": false,
+        "error": "voice.version: Invalid input: expected 1"
+      }
+    }
+  ],
+  "mergeVoice": [
+    {
+      "name": "pace clears the custom speed",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": 1.13,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "pace": "normal"
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "pace with a speed keeps that speed",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": 1.13,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "pace": "slow",
+        "advanced": {
+          "speed": 1.2
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "slow",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": 1.2,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "another write keeps the custom speed",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": 1.13,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "bargeIn": true
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": 1.13,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "advanced merges key by key",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "advanced": {
+          "idleHangupSec": 60
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 60,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "advanced value out of range",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "advanced": {
+          "idleHangupSec": 5
+        }
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.advanced.idleHangupSec: Too small: expected number to be >=10"
+      }
+    },
+    {
+      "name": "version in the patch is forced to 1",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "version": 2,
+        "voiceId": "sage"
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "sage",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown key in the patch",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "extra": 1
+      },
+      "output": {
+        "ok": false,
+        "error": "voice.: Unrecognized key: \"extra\""
+      }
+    },
+    {
+      "name": "advanced not an object is ignored",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "advanced": "x",
+        "style": "dynamic"
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "dynamic",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "advanced replaced by null is ignored",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "advanced": null
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "voice overrides replaced whole",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {
+            "gemini": "Kore"
+          },
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {
+        "advanced": {
+          "voiceOverrides": {
+            "xai": "Mock"
+          }
+        }
+      },
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {
+              "xai": "Mock"
+            },
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "empty patch",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": {},
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    },
+    {
+      "name": "null patch",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": null,
+      "output": {
+        "ok": false,
+        "error": "voice: invalid"
+      }
+    },
+    {
+      "name": "string patch",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": "x",
+      "output": {
+        "ok": false,
+        "error": "voice: invalid"
+      }
+    },
+    {
+      "name": "number patch",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": 7,
+      "output": {
+        "ok": false,
+        "error": "voice: invalid"
+      }
+    },
+    {
+      "name": "array patch",
+      "stored": {
+        "version": 1,
+        "voiceId": "marin",
+        "style": "warm",
+        "pace": "normal",
+        "patience": 3,
+        "bargeIn": true,
+        "keyTerms": [],
+        "pronunciations": [],
+        "noiseReduction": 8,
+        "languageLock": false,
+        "engine": "auto",
+        "advanced": {
+          "speed": null,
+          "model": null,
+          "languageHint": "auto",
+          "voiceOverrides": {},
+          "minInterruptionMs": 500,
+          "idleHangupSec": 30,
+          "maxDurationMin": 30,
+          "fillers": true,
+          "speakingStyle": "",
+          "openaiTurnMode": "server_vad",
+          "openaiEagerness": "auto",
+          "openaiNoiseReduction": "off",
+          "openaiReasoning": "default",
+          "grokReasoning": "high"
+        }
+      },
+      "patch": [],
+      "output": {
+        "ok": true,
+        "value": {
+          "version": 1,
+          "voiceId": "marin",
+          "style": "warm",
+          "pace": "normal",
+          "patience": 3,
+          "bargeIn": true,
+          "keyTerms": [],
+          "pronunciations": [],
+          "noiseReduction": 8,
+          "languageLock": false,
+          "engine": "auto",
+          "advanced": {
+            "speed": null,
+            "model": null,
+            "languageHint": "auto",
+            "voiceOverrides": {},
+            "minInterruptionMs": 500,
+            "idleHangupSec": 30,
+            "maxDurationMin": 30,
+            "fillers": true,
+            "speakingStyle": "",
+            "openaiTurnMode": "server_vad",
+            "openaiEagerness": "auto",
+            "openaiNoiseReduction": "off",
+            "openaiReasoning": "default",
+            "grokReasoning": "high"
+          }
+        }
+      }
+    }
+  ]
+}
