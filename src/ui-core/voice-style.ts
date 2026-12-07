@@ -11,17 +11,8 @@
 import { isCallStartLanguage } from "../catalogue/call-start-languages.js";
 import type { RealtimeProvider } from "../catalogue/engines.js";
 import { applyTenantVoiceEdit, mergeVoiceV2, parseVoiceV2, type VoiceV2 } from "../profile/contract-v2.js";
-import {
-  CALL_LANGUAGES,
-  displayedStyle,
-  isPresetMode,
-  STYLE_MIDDLE_STOP,
-  STYLE_SETTINGS,
-  STYLE_STOPS,
-  type CallLanguage,
-  type StyleSetting,
-  type StyleStop,
-} from "../profile/style.js";
+import { CALL_LANGUAGES, STYLE_SETTINGS, STYLE_STOPS, type CallLanguage, type StyleSetting } from "../profile/style.js";
+import { isStyleKey, scaleStateOf, STYLE_SCALE_KEYS, type ScaleState, type StyleControl } from "./scale.js";
 
 /**
  * The engine a control set is drawn for: a RESOLVED engine, the one the calls
@@ -36,31 +27,16 @@ export type StyleKey = StyleSetting;
 export type OpenedStyles = Partial<Record<StyleEngine, readonly StyleKey[]>>;
 
 // ── Message keys ─────────────────────────────────────────────────────────
+// Defined in ./scale.ts (the supplier-free browser entry), re-exported here.
 
-export const VOICE_STYLE_MESSAGE_KEYS = [
-  "voiceStyle.speed",
-  "voiceStyle.speedLow",
-  "voiceStyle.speedHigh",
-  "voiceStyle.warmth",
-  "voiceStyle.warmthLow",
-  "voiceStyle.warmthHigh",
-  "voiceStyle.emotion",
-  "voiceStyle.emotionLow",
-  "voiceStyle.emotionHigh",
-  "voiceStyle.default",
-  "voiceStyle.inTest",
-  "voiceStyle.language",
-] as const;
-export type VoiceStyleMessageKey = (typeof VOICE_STYLE_MESSAGE_KEYS)[number];
-
-/** A scale's three keys: its name, its low end, its high end. */
-export type StyleScaleKeys = { readonly label: VoiceStyleMessageKey; readonly low: VoiceStyleMessageKey; readonly high: VoiceStyleMessageKey };
-
-export const STYLE_SCALE_KEYS: Readonly<Record<StyleKey, StyleScaleKeys>> = {
-  speed: { label: "voiceStyle.speed", low: "voiceStyle.speedLow", high: "voiceStyle.speedHigh" },
-  warmth: { label: "voiceStyle.warmth", low: "voiceStyle.warmthLow", high: "voiceStyle.warmthHigh" },
-  emotion: { label: "voiceStyle.emotion", low: "voiceStyle.emotionLow", high: "voiceStyle.emotionHigh" },
-};
+export {
+  STYLE_SCALE_KEYS,
+  VOICE_STYLE_MESSAGE_KEYS,
+  type ScaleState,
+  type StyleControl,
+  type StyleScaleKeys,
+  type VoiceStyleMessageKey,
+} from "./scale.js";
 
 // ── Which controls show ──────────────────────────────────────────────────
 
@@ -77,17 +53,11 @@ function readEngine(engine: unknown): StyleEngine | null {
   return typeof engine === "string" && (ENGINES as readonly string[]).includes(engine) ? (engine as StyleEngine) : null;
 }
 
-function isStyleKey(key: unknown): key is StyleKey {
-  return typeof key === "string" && (STYLE_SETTINGS as readonly string[]).includes(key);
-}
-
 function isOpened(opened: unknown, engine: StyleEngine, key: StyleKey): boolean {
   if (!opened || typeof opened !== "object" || !own(opened, engine)) return false;
   const list = (opened as Record<string, unknown>)[engine];
   return Array.isArray(list) && list.includes(key);
 }
-
-export type StyleControl = { readonly key: StyleKey; readonly inTest: boolean; readonly messages: StyleScaleKeys };
 
 /**
  * The style controls to draw, in the order speed, warmth, emotion.
@@ -116,31 +86,6 @@ export function styleControls(engine: unknown, viewer: unknown, opened: OpenedSt
 
 // ── A scale's state ──────────────────────────────────────────────────────
 
-export type ScaleState = {
-  /** The stop the scale shows, 0..4 (the contract's displayedStyle). */
-  readonly stop: StyleStop;
-  /** « par défaut »: the middle stop, stored absent, and no preset. */
-  readonly isDefault: boolean;
-  /**
-   * The stop is an old preset's: the account is still on it, or the call
-   * takes this setting from it through a kept marker (`presetSpeed` /
-   * `presetTone`).
-   */
-  readonly fromPreset: boolean;
-};
-
-/**
- * Whether the CALL takes this setting from a kept preset marker: the setting
- * itself absent, and `presetSpeed` (for speed) or `presetTone` (for warmth /
- * emotion) carrying the preset's words. A kept v1 pace is the speed the call
- * keeps before any marker, so the speed is then not the marker's.
- */
-function fromMarker(v: VoiceV2, key: StyleKey): boolean {
-  if (v.style?.[key] !== undefined) return false;
-  if (key === "speed") return v.presetSpeed !== undefined && v.pace === undefined;
-  return v.presetTone !== undefined;
-}
-
 /**
  * What a scale shows for a STORED voice (v1 or v2): what the call does. A
  * preset account shows the preset's stops and is never « par défaut »; so is
@@ -151,11 +96,8 @@ function fromMarker(v: VoiceV2, key: StyleKey): boolean {
 export function scaleState(stored: unknown, key: unknown): ScaleState | null {
   if (!isStyleKey(key)) return null;
   const r = parseVoiceV2(stored);
-  if (!r.ok) return null;
-  const preset = isPresetMode(r.value);
-  const stop = displayedStyle(r.value)[key];
-  if (!preset && fromMarker(r.value, key)) return { stop, isDefault: false, fromPreset: true };
-  return { stop, isDefault: !preset && stop === STYLE_MIDDLE_STOP, fromPreset: preset };
+  // The full read here; the state itself is the browser entry's (./scale.ts).
+  return r.ok ? scaleStateOf(r.value, key) : null;
 }
 
 // ── An edit ──────────────────────────────────────────────────────────────

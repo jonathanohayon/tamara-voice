@@ -2,7 +2,7 @@
 // data. Tenant-safe (no supplier name, no zod): re-exported by
 // tamara-voice/public so a dashboard screen can draw the sliders.
 
-import { DEFAULT_VOICE_STYLE, type VoicePace, type VoiceStyle } from "./public.js";
+import { DEFAULT_VOICE_STYLE, type VoicePace, type VoiceStyle } from "./presets.js";
 
 // ── Style: three sliders, five stops each ──────────────────────────────
 

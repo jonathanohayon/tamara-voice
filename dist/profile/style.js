@@ -1,7 +1,7 @@
 // Voice contract v2: the style sliders and the call languages, as plain
 // data. Tenant-safe (no supplier name, no zod): re-exported by
 // tamara-voice/public so a dashboard screen can draw the sliders.
-import { DEFAULT_VOICE_STYLE } from "./public.js";
+import { DEFAULT_VOICE_STYLE } from "./presets.js";
 // ── Style: three sliders, five stops each ──────────────────────────────
 /** The five stops of every style slider. */
 export const STYLE_STOPS = [0, 1, 2, 3, 4];

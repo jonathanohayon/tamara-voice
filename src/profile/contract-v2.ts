@@ -37,11 +37,7 @@ import { DEFAULT_VOICE, parseVoice, VOICE_ENGINES, type Voice, type VoiceEngine 
 import { DEFAULT_VOICE_STYLE, VOICE_GENDER, VOICE_PACES, VOICE_STYLES, type VoicePace, type VoiceStyle } from "./public.js";
 import {
   CALL_LANGUAGES,
-  displayedStyle,
-  isPresetMode,
-  SPEED_PRESETS,
   SPEED_STOP_TO_PACE,
-  TONE_PRESETS,
   STYLE_MIDDLE_STOP,
   STYLE_PRESET_STOPS,
   STYLE_SETTINGS,
@@ -50,6 +46,7 @@ import {
   type VoiceLanguage,
   type VoiceStyleStops,
 } from "./style.js";
+import { applyStyleEdit, buildStyleVoice, hiddenStyleControls, styleVoiceError } from "./style-edit.js";
 
 export const VOICE_CONTRACT_VERSION_V2 = 2 as const;
 
@@ -133,16 +130,6 @@ const fail = (issue: { path: PropertyKey[]; message: string } | undefined): Voic
   error: `voice.${issue?.path.map(String).join(".") ?? ""}: ${issue?.message ?? "invalid"}`,
 });
 
-/** Only the keys off the middle stop; undefined when none is left. */
-function canonStyle(s: VoiceStyleStops | undefined): VoiceStyleStops | undefined {
-  if (!s) return undefined;
-  const out: VoiceStyleStops = {};
-  if (s.speed !== undefined && s.speed !== STYLE_MIDDLE_STOP) out.speed = s.speed;
-  if (s.warmth !== undefined && s.warmth !== STYLE_MIDDLE_STOP) out.warmth = s.warmth;
-  if (s.emotion !== undefined && s.emotion !== STYLE_MIDDLE_STOP) out.emotion = s.emotion;
-  return Object.keys(out).length ? out : undefined;
-}
-
 function canonLanguage(l: VoiceLanguage | undefined): VoiceLanguage | undefined {
   if (!l) return undefined;
   const out: VoiceLanguage = {};
@@ -160,17 +147,12 @@ function build(
   presetTone: VoiceStyle | undefined,
   language: VoiceLanguage | undefined,
 ): VoiceV2 {
-  const s = canonStyle(style);
+  // The style keys: the one canonical form (./style-edit.ts).
   const l = canonLanguage(language);
-  const kept = pace && pace !== "normal" ? pace : undefined;
   return {
     version: VOICE_CONTRACT_VERSION_V2,
     voiceId: v1.voiceId,
-    sampleStyle,
-    ...(s ? { style: s } : {}),
-    ...(kept ? { pace: kept } : {}),
-    ...(presetSpeed ? { presetSpeed } : {}),
-    ...(presetTone ? { presetTone } : {}),
+    ...buildStyleVoice(sampleStyle, style, pace, presetSpeed, presetTone),
     ...(l ? { language: l } : {}),
     patience: v1.patience,
     bargeIn: v1.bargeIn,
@@ -241,25 +223,10 @@ export function parseVoiceV2(raw: unknown): VoiceV2Parse {
   const r = v2Schema.safeParse(raw);
   if (!r.success) return fail(r.error.issues[0]);
   const { sampleStyle, style, pace, presetSpeed, presetTone, language, version: _version, ...shared } = r.data;
+  // The rules between the style keys: ./style-edit.ts (shared with the browser entry).
+  const styleError = styleVoiceError({ sampleStyle, style, pace, presetSpeed, presetTone });
+  if (styleError) return { ok: false, error: styleError };
   const speed = style?.speed ?? STYLE_MIDDLE_STOP;
-  if (pace && pace !== "normal" && speed !== STYLE_MIDDLE_STOP) {
-    return { ok: false, error: "voice.pace: a kept v1 pace and style.speed are never stored together" };
-  }
-  if (presetSpeed !== undefined && !SPEED_PRESETS.includes(presetSpeed)) {
-    return { ok: false, error: "voice.presetSpeed: only a preset with a speed of its own (dynamic, calm)" };
-  }
-  if (presetSpeed !== undefined && sampleStyle !== DEFAULT_VOICE_STYLE) {
-    return { ok: false, error: "voice.presetSpeed: never stored with an old preset (sampleStyle)" };
-  }
-  if (presetTone !== undefined && !TONE_PRESETS.includes(presetTone)) {
-    return { ok: false, error: "voice.presetTone: only a preset with a tone of its own (professional, dynamic, calm)" };
-  }
-  if (presetTone !== undefined && sampleStyle !== DEFAULT_VOICE_STYLE) {
-    return { ok: false, error: "voice.presetTone: never stored with an old preset (sampleStyle)" };
-  }
-  if (presetTone !== undefined && ((style?.warmth ?? STYLE_MIDDLE_STOP) !== STYLE_MIDDLE_STOP || (style?.emotion ?? STYLE_MIDDLE_STOP) !== STYLE_MIDDLE_STOP)) {
-    return { ok: false, error: "voice.presetTone: never stored with style.warmth / style.emotion" };
-  }
   const v1 = parseVoice({
     ...shared,
     version: 1,
@@ -287,60 +254,12 @@ function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean, hidden: R
     if (!isObj(p.style)) {
       next.style = p.style; // refused by the parse below
     } else {
-      const sp: Obj = { ...p.style };
-      const shown = displayedStyle(stored);
-      // A write equal to what a slider shows is not an edit of it.
-      for (const k of STYLE_SETTINGS) if (k in sp && sp[k] === shown[k]) delete sp[k];
-      // A control the customer cannot see is never edited by them.
-      for (const k of STYLE_SETTINGS) {
-        if (k in sp && hidden.has(k)) return { ok: false, error: `voice.style.${k}: the ${k} control is not shown on this engine` };
-      }
-      const speedEdited = "speed" in sp;
-      const toneEdited = "warmth" in sp || "emotion" in sp;
-      let style: Obj = { ...stored.style, ...sp };
-      // The preset rule: the first edit of ANY slider on an account still on
-      // an old preset writes ALL THREE stops (the edited ones, and what the
-      // sliders showed for the others: the preset's stops) and drops the
-      // preset. A kept v1 pace stays as it is unless the speed is edited.
-      // A HIDDEN control is not written (a control the customer cannot see
-      // was not edited by them): a hidden speed keeps its stored value
-      // (usually absent) and the preset's own speed is kept as `presetSpeed`;
-      // hidden warmth / emotion stay absent and the preset's tone text is
-      // kept as `presetTone`. The tone is ONE text for warmth and emotion, so
-      // it is kept only while neither is edited: a warmth / emotion edit
-      // writes both tone stops (the edited one and the shown value).
-      if (isPresetMode(stored) && !("sampleStyle" in p) && Object.keys(sp).length) {
-        const keepTone = !toneEdited && (hidden.has("warmth") || hidden.has("emotion"));
-        style = {};
-        for (const k of STYLE_SETTINGS) {
-          if (k in sp) style[k] = sp[k];
-          else if (k === "speed") {
-            if (hidden.has("speed")) {
-              if (stored.style?.speed !== undefined) style.speed = stored.style.speed;
-            } else if (!stored.pace) style.speed = shown.speed;
-          } else if (!keepTone) style[k] = shown[k];
-        }
-        if (!speedEdited && hidden.has("speed") && SPEED_PRESETS.includes(stored.sampleStyle)) next.presetSpeed = stored.sampleStyle;
-        if (keepTone && TONE_PRESETS.includes(stored.sampleStyle)) next.presetTone = stored.sampleStyle;
-        next.sampleStyle = DEFAULT_VOICE_STYLE;
-      } else if (stored.presetTone && toneEdited) {
-        // The kept tone ends at the first warmth / emotion edit: both tone
-        // stops are written (the edited one, and what the other showed).
-        // The customer did edit the tone: the second stop is written at the
-        // value they were SHOWN. Keeping the preset's sentence beside the new
-        // one would give the model two contradictory sentences, which is worse.
-        for (const k of ["warmth", "emotion"] as const) if (!(k in sp)) style[k] = shown[k];
-        delete next.presetTone;
-      }
-      next.style = style;
-      // Editing the speed slider replaces a kept v1 pace and a kept preset speed.
-      if (speedEdited) {
-        delete next.pace;
-        delete next.presetSpeed;
-      }
+      // The slider edit rule: ./style-edit.ts (shared with the browser entry).
+      const r = applyStyleEdit(stored, next, p.style, "sampleStyle" in p, hidden);
+      if (!r.ok) return r;
       // As v1's pace: a write of the speed clears the admin's custom speed,
       // unless the same write sets one.
-      if (clearCustomSpeed && speedEdited && !("speed" in advancedPatch)) {
+      if (clearCustomSpeed && r.speedEdited && !("speed" in advancedPatch)) {
         (next.advanced as Obj).speed = null;
       }
     }
@@ -446,8 +365,7 @@ export interface StyleEditOptions {
   visibleControls?: readonly StyleSetting[] | undefined;
 }
 
-const hiddenControls = (o: StyleEditOptions): ReadonlySet<StyleSetting> =>
-  new Set(o.visibleControls ? STYLE_SETTINGS.filter((k) => !o.visibleControls!.includes(k)) : []);
+const hiddenControls = (o: StyleEditOptions): ReadonlySet<StyleSetting> => hiddenStyleControls(o.visibleControls);
 
 export interface TenantVoiceEditOptions extends StyleEditOptions {
   /**

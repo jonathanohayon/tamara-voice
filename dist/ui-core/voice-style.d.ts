@@ -1,6 +1,7 @@
 import type { RealtimeProvider } from "../catalogue/engines.js";
 import { type VoiceV2 } from "../profile/contract-v2.js";
-import { type CallLanguage, type StyleSetting, type StyleStop } from "../profile/style.js";
+import { type CallLanguage, type StyleSetting } from "../profile/style.js";
+import { type ScaleState, type StyleControl } from "./scale.js";
 /**
  * The engine a control set is drawn for: a RESOLVED engine, the one the calls
  * run on. "auto" is never resolved here: the caller resolves it. Every ui-core
@@ -12,20 +13,7 @@ export type StyleViewer = "tenant" | "admin";
 export type StyleKey = StyleSetting;
 /** Per engine, the style settings opened to tenants after the by-ear test (empty today). */
 export type OpenedStyles = Partial<Record<StyleEngine, readonly StyleKey[]>>;
-export declare const VOICE_STYLE_MESSAGE_KEYS: readonly ["voiceStyle.speed", "voiceStyle.speedLow", "voiceStyle.speedHigh", "voiceStyle.warmth", "voiceStyle.warmthLow", "voiceStyle.warmthHigh", "voiceStyle.emotion", "voiceStyle.emotionLow", "voiceStyle.emotionHigh", "voiceStyle.default", "voiceStyle.inTest", "voiceStyle.language"];
-export type VoiceStyleMessageKey = (typeof VOICE_STYLE_MESSAGE_KEYS)[number];
-/** A scale's three keys: its name, its low end, its high end. */
-export type StyleScaleKeys = {
-    readonly label: VoiceStyleMessageKey;
-    readonly low: VoiceStyleMessageKey;
-    readonly high: VoiceStyleMessageKey;
-};
-export declare const STYLE_SCALE_KEYS: Readonly<Record<StyleKey, StyleScaleKeys>>;
-export type StyleControl = {
-    readonly key: StyleKey;
-    readonly inTest: boolean;
-    readonly messages: StyleScaleKeys;
-};
+export { STYLE_SCALE_KEYS, VOICE_STYLE_MESSAGE_KEYS, type ScaleState, type StyleControl, type StyleScaleKeys, type VoiceStyleMessageKey, } from "./scale.js";
 /**
  * The style controls to draw, in the order speed, warmth, emotion.
  * - speed: only on an engine that honours it, for every viewer;
@@ -36,18 +24,6 @@ export type StyleControl = {
  * "auto" must be resolved by the caller ("auto" → nothing shown).
  */
 export declare function styleControls(engine: unknown, viewer: unknown, opened?: OpenedStyles): readonly StyleControl[];
-export type ScaleState = {
-    /** The stop the scale shows, 0..4 (the contract's displayedStyle). */
-    readonly stop: StyleStop;
-    /** « par défaut »: the middle stop, stored absent, and no preset. */
-    readonly isDefault: boolean;
-    /**
-     * The stop is an old preset's: the account is still on it, or the call
-     * takes this setting from it through a kept marker (`presetSpeed` /
-     * `presetTone`).
-     */
-    readonly fromPreset: boolean;
-};
 /**
  * What a scale shows for a STORED voice (v1 or v2): what the call does. A
  * preset account shows the preset's stops and is never « par défaut »; so is

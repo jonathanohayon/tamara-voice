@@ -1,4 +1,4 @@
-import { type VoicePace, type VoiceStyle } from "./public.js";
+import { type VoicePace, type VoiceStyle } from "./presets.js";
 /** The five stops of every style slider. */
 export declare const STYLE_STOPS: readonly [0, 1, 2, 3, 4];
 export type StyleStop = (typeof STYLE_STOPS)[number];
