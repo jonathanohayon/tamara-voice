@@ -20,6 +20,10 @@
       "types": "./dist/engine/index.d.ts",
       "import": "./dist/engine/index.js"
     },
+    "./ui-core": {
+      "types": "./dist/ui-core/index.d.ts",
+      "import": "./dist/ui-core/index.js"
+    },
     "./contract.json": "./dist/profile/contract.json",
     "./package.json": "./package.json"
   },
