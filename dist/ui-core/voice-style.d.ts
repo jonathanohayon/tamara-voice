@@ -41,12 +41,18 @@ export type ScaleState = {
     readonly stop: StyleStop;
     /** « par défaut »: the middle stop, stored absent, and no preset. */
     readonly isDefault: boolean;
-    /** The account is still on an old preset: the stop is the preset's. */
+    /**
+     * The stop is an old preset's: the account is still on it, or the call
+     * takes this setting from it through a kept marker (`presetSpeed` /
+     * `presetTone`).
+     */
     readonly fromPreset: boolean;
 };
 /**
- * What a scale shows for a STORED voice (v1 or v2). A preset account shows
- * the preset's stops and is never « par défaut ». Unreadable voice or
+ * What a scale shows for a STORED voice (v1 or v2): what the call does. A
+ * preset account shows the preset's stops and is never « par défaut »; so is
+ * a setting the call takes from a kept preset marker (the preset's stop,
+ * `fromPreset`). A setting with its own stop shows it. Unreadable voice or
  * unknown key → null (show nothing).
  */
 export declare function scaleState(stored: unknown, key: unknown): ScaleState | null;

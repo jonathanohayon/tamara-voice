@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { DEFAULT_VOICE, type Voice } from "../src/profile/contract.js";
 import { DEFAULT_VOICE_V2, applyTenantVoiceEdit, mergeVoiceV2, parseVoiceV2, type VoiceV2 } from "../src/profile/contract-v2.js";
 import { STYLE_PRESET_STOPS, VOICE_STYLES, type VoicePace, type VoiceStyle } from "../src/profile/public.js";
+import { displayedStyle, isPresetMode } from "../src/profile/style.js";
 import {
   STYLE_SCALE_KEYS,
   VOICE_STYLE_MESSAGE_KEYS,
@@ -95,6 +96,85 @@ test("stored stops and a kept v1 pace show as stored", () => {
   assert.deepEqual(scaleState(s, "emotion"), { stop: 2, isDefault: true, fromPreset: false });
   assert.deepEqual(scaleState(v1("warm", "slow"), "speed"), { stop: 1, isDefault: false, fromPreset: false });
   assert.deepEqual(scaleState(v1("calm", "very_fast"), "speed"), { stop: 4, isDefault: false, fromPreset: true });
+});
+
+test("a marker: a dynamic / calm / professional preset dropped by a SPEED edit on openai (tone hidden) shows the preset's tone", () => {
+  for (const style of ["professional", "dynamic", "calm"] as const) {
+    const r = editScale(v1(style), "speed", 0, "tenant", "openai");
+    assert.ok(r, style);
+    assert.equal(r.presetTone, style, `${style}: the tone is kept as a marker`);
+    // What the call does: the preset's tone words, so the scales show its stops (admin « en test » view).
+    for (const k of ["warmth", "emotion"] as const) {
+      assert.deepEqual(scaleState(r, k), { stop: STYLE_PRESET_STOPS[style][k], isDefault: false, fromPreset: true }, `${style} ${k}`);
+    }
+    // The speed has its own edited stop: shown as stored.
+    assert.deepEqual(scaleState(r, "speed"), { stop: 0, isDefault: false, fromPreset: false });
+  }
+});
+
+test("a marker: a dynamic / calm preset dropped by a WARMTH edit on gemini (speed hidden) shows the preset's speed", () => {
+  for (const viewer of ["tenant", "admin"] as const) {
+    for (const style of ["dynamic", "calm"] as const) {
+      const stop = STYLE_PRESET_STOPS[style].warmth === 4 ? 0 : 4;
+      const r = editScale(v1(style), "warmth", stop, viewer, "gemini", { gemini: ["warmth", "emotion"] });
+      assert.ok(r, `${style} ${viewer}`);
+      assert.equal(r.presetSpeed, style);
+      assert.equal(r.presetTone, undefined);
+      assert.deepEqual(scaleState(r, "speed"), { stop: STYLE_PRESET_STOPS[style].speed, isDefault: false, fromPreset: true }, `${style} speed`);
+      assert.deepEqual(scaleState(r, "warmth"), { stop, isDefault: false, fromPreset: false });
+      // The tone rule: a warmth edit writes both tone stops, so the emotion has its own (the value it showed).
+      const emotion = STYLE_PRESET_STOPS[style].emotion;
+      assert.deepEqual(scaleState(r, "emotion"), { stop: emotion, isDefault: emotion === 2, fromPreset: false });
+    }
+  }
+});
+
+test("a marker never overrides a setting's own stop; a kept v1 pace stays the speed shown", () => {
+  // Own speed beside a kept tone: the speed is its own.
+  assert.deepEqual(scaleState(v2({ presetTone: "calm", style: { speed: 4 } }), "speed"), { stop: 4, isDefault: false, fromPreset: false });
+  // Own tone stops beside a kept speed: warmth / emotion are their own.
+  const s = v2({ presetSpeed: "dynamic", style: { warmth: 4, emotion: 2 } });
+  assert.deepEqual(scaleState(s, "warmth"), { stop: 4, isDefault: false, fromPreset: false });
+  assert.deepEqual(scaleState(s, "emotion"), { stop: 2, isDefault: true, fromPreset: false });
+  assert.deepEqual(scaleState(s, "speed"), { stop: 3, isDefault: false, fromPreset: true });
+  // A kept v1 pace beside a kept speed: the pace's stop, as before.
+  assert.deepEqual(scaleState(v2({ presetSpeed: "calm", pace: "fast", style: { warmth: 3 } }), "speed"), { stop: 3, isDefault: false, fromPreset: false });
+  // Both markers: every scale from the preset.
+  const both = v2({ presetSpeed: "calm", presetTone: "calm" });
+  for (const k of KEYS) assert.deepEqual(scaleState(both, k), { stop: STYLE_PRESET_STOPS.calm[k], isDefault: false, fromPreset: true }, k);
+});
+
+test("no marker: scaleState is byte-identical to before for every existing shape", () => {
+  // The rule before markers were read, kept here as the reference.
+  const before = (stored: unknown, key: StyleKey) => {
+    const r = parseVoiceV2(stored);
+    if (!r.ok) return null;
+    const preset = isPresetMode(r.value);
+    const stop = displayedStyle(r.value)[key];
+    return { stop, isDefault: !preset && stop === 2, fromPreset: preset };
+  };
+  const shapes: unknown[] = [DEFAULT_VOICE, DEFAULT_VOICE_V2, null, { version: 2, junk: true }];
+  const paces: VoicePace[] = ["very_slow", "slow", "normal", "fast", "very_fast"];
+  for (const style of VOICE_STYLES) {
+    for (const pace of paces) {
+      shapes.push(v1(style, pace));
+      for (const stop of [0, 1, 2, 3, 4] as const) {
+        shapes.push({ ...DEFAULT_VOICE_V2, sampleStyle: style, pace, style: { speed: stop } });
+        shapes.push({ ...DEFAULT_VOICE_V2, sampleStyle: style, pace, style: { warmth: stop } });
+        shapes.push({ ...DEFAULT_VOICE_V2, sampleStyle: style, style: { speed: stop, warmth: stop, emotion: 4 - stop } });
+      }
+    }
+  }
+  let checked = 0;
+  for (const stored of shapes) {
+    const p = parseVoiceV2(stored);
+    if (p.ok) assert.ok(p.value.presetSpeed === undefined && p.value.presetTone === undefined);
+    for (const k of KEYS) {
+      assert.equal(JSON.stringify(scaleState(stored, k)), JSON.stringify(before(stored, k)), `${JSON.stringify(stored)} ${k}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 600);
 });
 
 test("fail-closed for display: an unknown key or an unreadable voice → null", () => {
