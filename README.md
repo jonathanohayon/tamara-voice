@@ -131,6 +131,7 @@ Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a 
 - **The module's own style sentences are never cut.** `resolveVoiceProfile` used to keep only 300 characters of the served `speakingStyle`, which the web builds as [`styleInstructions`, `languageInstructions`, the admin's text] joined by a space: on gemini / xai, three sliders off the middle plus a language already pass 300, so the cut chopped the module's sentences. The cap is now `SPEAKING_STYLE_MAX` = `ADMIN_STYLE_MAX` + 1 + `MAX_MODULE_STYLE_LENGTH` (678 with today's sentences; `maxStyleInstructionsLength(engine)`: openai 160, gemini / xai 263; `MAX_LANGUAGE_INSTRUCTIONS_LENGTH` 113). The 300 cap is the admin's text only: the web caps it with `ADMIN_STYLE_MAX`.
 - A value of at most 300 characters (every value stored before) reads byte-identically to v0.4.0. The engine golden's one 310-character row is now kept whole (the test documents that single divergence from the worker's capture).
 - **Rollout:** the worker must run ≥ v0.4.1 before any tenant can set three sliders and a language.
+- **`CALL_START_LANGUAGES` (`fr`, `he`, `en`)**, exported by `tamara-voice/catalogue` and `tamara-voice/public`, with `isCallStartLanguage`: the languages a call can start in. ui-core's `callLanguages` now offers only these (`es` / `ar` / `ru` are no longer offered); `defaultLanguage` is one of the offered or null. The v2 contract is unchanged: a stored `es` / `ar` / `ru` still parses.
 
 ## Changes in v0.4.0
 
@@ -139,10 +140,6 @@ Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a 
 - **A resolved engine only (ui-core).** `editScale(stored, key, stop, viewer, engine, opened?)` requires `viewer` and `engine`; `"auto"`, a missing or an unknown engine → `editScale` null, `styleControls` `[]`, `callLanguages` `{ offered: [], defaultLanguage: null }`. Pass the engine the calls run on.
 - **`scaleState()`** shows the value the call uses when a marker carries it: `{ stop: <the preset's>, isDefault: false, fromPreset: true }`.
 - **Exports:** every entry has a `default` condition (the same ESM file as `import`), so standard resolvers need no shim.
-
-## Changes in v0.4.1
-
-- **`CALL_START_LANGUAGES` (`fr`, `he`, `en`)**, exported by `tamara-voice/catalogue` and `tamara-voice/public`, with `isCallStartLanguage`: the languages a call can start in. ui-core's `callLanguages` now offers only these (`es` / `ar` / `ru` are no longer offered); `defaultLanguage` is one of the offered or null. The v2 contract is unchanged: a stored `es` / `ar` / `ru` still parses.
 
 ## Development
 
