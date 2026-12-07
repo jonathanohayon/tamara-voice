@@ -326,6 +326,9 @@ function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean, hidden: R
       } else if (stored.presetTone && toneEdited) {
         // The kept tone ends at the first warmth / emotion edit: both tone
         // stops are written (the edited one, and what the other showed).
+        // The customer did edit the tone: the second stop is written at the
+        // value they were SHOWN. Keeping the preset's sentence beside the new
+        // one would give the model two contradictory sentences, which is worse.
         for (const k of ["warmth", "emotion"] as const) if (!(k in sp)) style[k] = shown[k];
         delete next.presetTone;
       }
