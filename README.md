@@ -103,17 +103,25 @@ Validation error texts (`voice.<path>: <message>`) are zod's messages for the lo
 
 ## Consuming it
 
-Install it as a git-tag dependency, pinned to an exact version:
+Depend on the **release asset** of an exact version (never the `github:` shorthand or `git+https`: npm writes those as `git+ssh` in the lock, which fails a build with no SSH key):
 
 ```json
 "dependencies": {
-  "tamara-voice": "github:jonathanohayon/tamara-voice#v0.3.0"
+  "tamara-voice": "https://github.com/jonathanohayon/tamara-voice/releases/download/vX.Y.Z/tamara-voice-X.Y.Z.tgz"
 }
 ```
 
-The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
+The lock then pins the asset's `integrity`. The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
 
-Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch.
+Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch; each release attaches `npm pack`'s output at the tag, and a released asset is never replaced (a fix is a new version).
+
+## Changes in v0.4.0
+
+- **A hidden control stays absent.** `applyTenantVoiceEdit` / `mergeVoiceV2` take `options.visibleControls` (the keys of ui-core's `styleControls(engine, viewer, opened)`): an edit of a hidden control is refused; dropping a preset leaves every hidden stop absent, and read-only markers keep the preset's words for them: `presetSpeed` (speed hidden by the engine) and `presetTone` (warmth / emotion hidden by the rollout gate). The first tone edit writes both tone stops (the second at the value shown).
+- **⚠️ Rollout order:** `presetSpeed` / `presetTone` are new keys that a v0.3.0 reader refuses (it falls back to the default voice). **No v2 voice may be written until every reader (web and worker) runs ≥ v0.4.0.**
+- **A resolved engine only (ui-core).** `editScale(stored, key, stop, viewer, engine, opened?)` requires `viewer` and `engine`; `"auto"`, a missing or an unknown engine → `editScale` null, `styleControls` `[]`, `callLanguages` `{ offered: [], defaultLanguage: null }`. Pass the engine the calls run on.
+- **`scaleState()`** shows the value the call uses when a marker carries it: `{ stop: <the preset's>, isDefault: false, fromPreset: true }`.
+- **Exports:** every entry has a `default` condition (the same ESM file as `import`), so standard resolvers need no shim.
 
 ## Development
 
