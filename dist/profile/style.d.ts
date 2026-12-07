@@ -25,24 +25,27 @@ export type DisplayedStyle = {
 export declare const PACE_TO_SPEED_STOP: Record<VoicePace, StyleStop>;
 export declare const SPEED_STOP_TO_PACE: Record<StyleStop, VoicePace>;
 /**
- * The (warmth, emotion) pair each old style preset SHOWS on the sliders.
- * Display only: while an account keeps its preset, the instruction text is
- * the preset's own text, byte-identical. "warm" is the default (an empty
- * text = today), so it is never in preset mode and shows the middle stops.
+ * The stops each old style preset SHOWS on the three sliders, and what the
+ * first edit of any slider writes for the two it does not name. While an
+ * account keeps its preset, the instruction text is the preset's own text,
+ * byte-identical. "warm" is the default (an empty text = today): all three
+ * middle stops, and never in preset mode. dynamic and calm carry a pace, so
+ * their speed is off the middle.
  */
-export declare const STYLE_PRESET_PAIRS: Record<VoiceStyle, {
-    warmth: StyleStop;
-    emotion: StyleStop;
-}>;
+export declare const STYLE_PRESET_STOPS: Record<VoiceStyle, DisplayedStyle>;
 /**
  * Preset mode: an old preset (not the default) and neither warmth nor emotion
- * set. The instruction text is then the preset's, exactly as today.
+ * set. The instruction text is then the preset's, exactly as today. A speed
+ * may be set: it is a v1 pace read as a stop, not a slider edit.
  */
 export declare function isPresetMode(v: {
     sampleStyle: VoiceStyle;
     style?: VoiceStyleStops | undefined;
 }): boolean;
-/** The stops the three sliders show; in preset mode, the preset's pair. */
+/**
+ * The stops the three sliders show. In preset mode: the preset's stops, with
+ * the stored speed (a v1 pace) in place of the preset's when there is one.
+ */
 export declare function displayedStyle(v: {
     sampleStyle: VoiceStyle;
     style?: VoiceStyleStops | undefined;
@@ -50,7 +53,11 @@ export declare function displayedStyle(v: {
 /** The preferred language a profile may name. Absent = "auto" (no preferred language). */
 export declare const CALL_LANGUAGES: readonly ["fr", "en", "he", "es", "ar", "ru"];
 export type CallLanguage = (typeof CALL_LANGUAGES)[number];
-/** The stored `language` object. adapt absent = !languageLock. */
+/**
+ * The stored `language` object. A tenant sets only `preferred`. `adapt` is
+ * admin-only and, in v0.3.0, has no effect on the instruction text: the
+ * adaptation is stopped only by the admin's languageLock (adapt = !languageLock).
+ */
 export type VoiceLanguage = {
     preferred?: CallLanguage | undefined;
     adapt?: boolean | undefined;

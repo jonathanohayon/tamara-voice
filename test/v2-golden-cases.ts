@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 
 import {
   applyTenantVoiceEdit,
+  DEFAULT_VOICE,
   DEFAULT_VOICE_V2,
   displayedStyle,
   parseVoiceV2,
@@ -14,9 +15,10 @@ import {
   STYLE_STOPS,
   toVoiceV1,
   VOICE_STYLES,
+  voiceV1ToV2,
   type VoiceV2,
 } from "../src/index.js";
-import { languageInstructions, styleInstructions, styleSpeedFactor } from "../src/engine/index.js";
+import { callStyle, languageInstructions, styleInstructions, styleSpeedFactor } from "../src/engine/index.js";
 
 export const ENGINES = ["openai", "gemini", "xai"] as const;
 
@@ -121,7 +123,8 @@ export function v2GoldenCases() {
   // The old presets: untouched (today's text), then the first slider edit.
   const presets = VOICE_STYLES.map((preset) => {
     const stored = ok({ ...DEFAULT_VOICE_V2, sampleStyle: preset });
-    const edits = [{ warmth: 4 }, { emotion: 0 }, { warmth: 0, emotion: 4 }, displayedStyle(stored), { speed: 4 }];
+    // The first edit of any slider writes all three stops (shown as "stored").
+    const edits = [{ warmth: 4 }, { emotion: 0 }, { speed: 4 }, { warmth: 0, emotion: 4 }, displayedStyle(stored)];
     return {
       preset,
       untouched: { displayed: displayedStyle(stored), engines: styleOut(stored) },
@@ -130,6 +133,7 @@ export function v2GoldenCases() {
         if (!r.ok) return { edit, output: r };
         return {
           edit,
+          presetDropped: r.value.sampleStyle !== stored.sampleStyle,
           sampleStyle: r.value.sampleStyle,
           stored: r.value.style ?? null,
           displayed: displayedStyle(r.value),
@@ -153,7 +157,8 @@ export function v2GoldenCases() {
     ["style out of range", { style: { warmth: 5 } }],
     ["style not an integer", { style: { warmth: 1.5 } }],
     ["style unknown key", { style: { tone: 3 } }],
-    ["language preferred + adapt off", { language: { preferred: "ar", adapt: false } }],
+    ["language preferred", { language: { preferred: "ar" } }],
+    ["language adapt is not a tenant key", { language: { preferred: "ar", adapt: false } }],
     ["language back to auto", { language: { preferred: "auto" } }],
     ["language outside the list", { language: { preferred: "de" } }],
     ["language unknown key", { language: { lock: true } }],
@@ -176,6 +181,20 @@ export function v2GoldenCases() {
         return { language: v.language ?? null, languageLock, output: languageInstructions(v) };
       }),
     ),
+  );
+
+  // One speed form per prompt: a stored v1 voice keeps today's pace and
+  // text; the same voice stored as v2 gets the v2 forms and pace "normal".
+  const callStyles = VOICE_STYLES.flatMap((style) =>
+    (["very_slow", "slow", "normal", "fast", "very_fast"] as const).map((pace) => {
+      const v1 = { ...DEFAULT_VOICE, style, pace };
+      return {
+        style,
+        pace,
+        v1: Object.fromEntries(ENGINES.map((e) => [e, callStyle(v1, e)])),
+        v2: Object.fromEntries(ENGINES.map((e) => [e, callStyle(voiceV1ToV2(v1), e)])),
+      };
+    }),
   );
 
   // Every valid v1 shape of the v1 golden, read as v2.
@@ -202,6 +221,7 @@ export function v2GoldenCases() {
     presets,
     tenant: { stored: MOVED, cases: tenant },
     languages,
+    callStyles,
     readings,
   };
 }

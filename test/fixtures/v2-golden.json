@@ -544,6 +544,7 @@
           "edit": {
             "warmth": 4
           },
+          "presetDropped": false,
           "sampleStyle": "warm",
           "stored": {
             "warmth": 4
@@ -572,6 +573,7 @@
           "edit": {
             "emotion": 0
           },
+          "presetDropped": false,
           "sampleStyle": "warm",
           "stored": {
             "emotion": 0
@@ -592,64 +594,6 @@
             },
             "xai": {
               "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
-              "speedFactor": 1
-            }
-          }
-        },
-        {
-          "edit": {
-            "warmth": 0,
-            "emotion": 4
-          },
-          "sampleStyle": "warm",
-          "stored": {
-            "warmth": 0,
-            "emotion": 4
-          },
-          "displayed": {
-            "speed": 2,
-            "warmth": 0,
-            "emotion": 4
-          },
-          "engines": {
-            "openai": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            },
-            "gemini": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            }
-          }
-        },
-        {
-          "edit": {
-            "speed": 2,
-            "warmth": 2,
-            "emotion": 2
-          },
-          "sampleStyle": "warm",
-          "stored": null,
-          "displayed": {
-            "speed": 2,
-            "warmth": 2,
-            "emotion": 2
-          },
-          "engines": {
-            "openai": {
-              "instruction": "",
-              "speedFactor": 1
-            },
-            "gemini": {
-              "instruction": "",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "",
               "speedFactor": 1
             }
           }
@@ -658,6 +602,7 @@
           "edit": {
             "speed": 4
           },
+          "presetDropped": false,
           "sampleStyle": "warm",
           "stored": {
             "speed": 4
@@ -678,6 +623,66 @@
             },
             "xai": {
               "instruction": "Speak at a brisk, energetic pace, without rushing the words together.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "displayed": {
+            "speed": 2,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "engines": {
+            "openai": {
+              "instruction": "",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "",
               "speedFactor": 1
             }
           }
@@ -712,6 +717,7 @@
           "edit": {
             "warmth": 4
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
             "warmth": 4,
@@ -741,6 +747,7 @@
           "edit": {
             "emotion": 0
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
             "warmth": 1,
@@ -768,9 +775,41 @@
         },
         {
           "edit": {
+            "speed": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 4,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "displayed": {
+            "speed": 4,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a calm, courteous tone with only light friendliness. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Keep a calm, courteous tone with only light friendliness. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Keep a calm, courteous tone with only light friendliness. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
             "warmth": 0,
             "emotion": 4
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
             "warmth": 0,
@@ -802,6 +841,7 @@
             "warmth": 1,
             "emotion": 1
           },
+          "presetDropped": false,
           "sampleStyle": "professional",
           "stored": null,
           "displayed": {
@@ -823,34 +863,6 @@
               "speedFactor": 1
             }
           }
-        },
-        {
-          "edit": {
-            "speed": 4
-          },
-          "sampleStyle": "professional",
-          "stored": {
-            "speed": 4
-          },
-          "displayed": {
-            "speed": 4,
-            "warmth": 1,
-            "emotion": 1
-          },
-          "engines": {
-            "openai": {
-              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
-              "speedFactor": 1.3
-            },
-            "gemini": {
-              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
-              "speedFactor": 1
-            }
-          }
         }
       ]
     },
@@ -858,8 +870,8 @@
       "preset": "dynamic",
       "untouched": {
         "displayed": {
-          "speed": 2,
-          "warmth": 2,
+          "speed": 3,
+          "warmth": 3,
           "emotion": 3
         },
         "engines": {
@@ -882,27 +894,29 @@
           "edit": {
             "warmth": 4
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
+            "speed": 3,
             "warmth": 4,
             "emotion": 3
           },
           "displayed": {
-            "speed": 2,
+            "speed": 3,
             "warmth": 4,
             "emotion": 3
           },
           "engines": {
             "openai": {
               "instruction": "Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
-              "speedFactor": 1
+              "speedFactor": 1.15
             },
             "gemini": {
-              "instruction": "Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
               "speedFactor": 1
             },
             "xai": {
-              "instruction": "Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
               "speedFactor": 1
             }
           }
@@ -911,71 +925,108 @@
           "edit": {
             "emotion": 0
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
+            "speed": 3,
+            "warmth": 3,
             "emotion": 0
           },
           "displayed": {
-            "speed": 2,
-            "warmth": 2,
+            "speed": 3,
+            "warmth": 3,
             "emotion": 0
           },
           "engines": {
             "openai": {
-              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
-              "speedFactor": 1
+              "instruction": "Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1.15
             },
             "gemini": {
-              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
               "speedFactor": 1
             },
             "xai": {
-              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
               "speedFactor": 1
             }
           }
         },
         {
           "edit": {
-            "warmth": 0,
-            "emotion": 4
+            "speed": 4
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
-            "warmth": 0,
-            "emotion": 4
-          },
-          "displayed": {
-            "speed": 2,
-            "warmth": 0,
-            "emotion": 4
-          },
-          "engines": {
-            "openai": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            },
-            "gemini": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            }
-          }
-        },
-        {
-          "edit": {
-            "speed": 2,
-            "warmth": 2,
+            "speed": 4,
+            "warmth": 3,
             "emotion": 3
           },
+          "displayed": {
+            "speed": 4,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound warm and welcoming, like someone glad to help. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound warm and welcoming, like someone glad to help. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound warm and welcoming, like someone glad to help. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 3,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "displayed": {
+            "speed": 3,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1.15
+            },
+            "gemini": {
+              "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 3,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "presetDropped": false,
           "sampleStyle": "dynamic",
           "stored": null,
           "displayed": {
-            "speed": 2,
-            "warmth": 2,
+            "speed": 3,
+            "warmth": 3,
             "emotion": 3
           },
           "engines": {
@@ -992,34 +1043,6 @@
               "speedFactor": 1
             }
           }
-        },
-        {
-          "edit": {
-            "speed": 4
-          },
-          "sampleStyle": "dynamic",
-          "stored": {
-            "speed": 4
-          },
-          "displayed": {
-            "speed": 4,
-            "warmth": 2,
-            "emotion": 3
-          },
-          "engines": {
-            "openai": {
-              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
-              "speedFactor": 1.404
-            },
-            "gemini": {
-              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
-              "speedFactor": 1
-            }
-          }
         }
       ]
     },
@@ -1027,8 +1050,8 @@
       "preset": "calm",
       "untouched": {
         "displayed": {
-          "speed": 2,
-          "warmth": 2,
+          "speed": 1,
+          "warmth": 3,
           "emotion": 1
         },
         "engines": {
@@ -1051,27 +1074,29 @@
           "edit": {
             "warmth": 4
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
+            "speed": 1,
             "warmth": 4,
             "emotion": 1
           },
           "displayed": {
-            "speed": 2,
+            "speed": 1,
             "warmth": 4,
             "emotion": 1
           },
           "engines": {
             "openai": {
               "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
-              "speedFactor": 1
+              "speedFactor": 0.9
             },
             "gemini": {
-              "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "instruction": "Speak a little slower than a normal conversation. Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
               "speedFactor": 1
             },
             "xai": {
-              "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "instruction": "Speak a little slower than a normal conversation. Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
               "speedFactor": 1
             }
           }
@@ -1080,71 +1105,108 @@
           "edit": {
             "emotion": 0
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
+            "speed": 1,
+            "warmth": 3,
             "emotion": 0
           },
           "displayed": {
-            "speed": 2,
-            "warmth": 2,
+            "speed": 1,
+            "warmth": 3,
             "emotion": 0
           },
           "engines": {
             "openai": {
-              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
-              "speedFactor": 1
+              "instruction": "Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 0.9
             },
             "gemini": {
-              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "instruction": "Speak a little slower than a normal conversation. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
               "speedFactor": 1
             },
             "xai": {
-              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "instruction": "Speak a little slower than a normal conversation. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
               "speedFactor": 1
             }
           }
         },
         {
           "edit": {
-            "warmth": 0,
-            "emotion": 4
+            "speed": 4
           },
+          "presetDropped": true,
           "sampleStyle": "warm",
           "stored": {
-            "warmth": 0,
-            "emotion": 4
-          },
-          "displayed": {
-            "speed": 2,
-            "warmth": 0,
-            "emotion": 4
-          },
-          "engines": {
-            "openai": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            },
-            "gemini": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
-              "speedFactor": 1
-            }
-          }
-        },
-        {
-          "edit": {
-            "speed": 2,
-            "warmth": 2,
+            "speed": 4,
+            "warmth": 3,
             "emotion": 1
           },
+          "displayed": {
+            "speed": 4,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound warm and welcoming, like someone glad to help. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound warm and welcoming, like someone glad to help. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound warm and welcoming, like someone glad to help. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 1,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "displayed": {
+            "speed": 1,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 0.9
+            },
+            "gemini": {
+              "instruction": "Speak a little slower than a normal conversation. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak a little slower than a normal conversation. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 1,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "presetDropped": false,
           "sampleStyle": "calm",
           "stored": null,
           "displayed": {
-            "speed": 2,
-            "warmth": 2,
+            "speed": 1,
+            "warmth": 3,
             "emotion": 1
           },
           "engines": {
@@ -1158,34 +1220,6 @@
             },
             "xai": {
               "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
-              "speedFactor": 1
-            }
-          }
-        },
-        {
-          "edit": {
-            "speed": 4
-          },
-          "sampleStyle": "calm",
-          "stored": {
-            "speed": 4
-          },
-          "displayed": {
-            "speed": 4,
-            "warmth": 2,
-            "emotion": 1
-          },
-          "engines": {
-            "openai": {
-              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
-              "speedFactor": 1.196
-            },
-            "gemini": {
-              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
-              "speedFactor": 1
-            },
-            "xai": {
-              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
               "speedFactor": 1
             }
           }
@@ -1714,7 +1748,11 @@
           "value": {
             "version": 2,
             "voiceId": "cedar",
-            "sampleStyle": "professional",
+            "sampleStyle": "warm",
+            "style": {
+              "warmth": 1,
+              "emotion": 1
+            },
             "language": {
               "preferred": "es"
             },
@@ -1788,19 +1826,6 @@
           }
         },
         "output": {
-          "ok": false,
-          "error": "voice.style: Unrecognized key: \"tone\""
-        }
-      },
-      {
-        "name": "language preferred + adapt off",
-        "body": {
-          "language": {
-            "preferred": "ar",
-            "adapt": false
-          }
-        },
-        "output": {
           "ok": true,
           "value": {
             "version": 2,
@@ -1810,8 +1835,7 @@
               "speed": 3
             },
             "language": {
-              "preferred": "ar",
-              "adapt": false
+              "preferred": "es"
             },
             "patience": 5,
             "bargeIn": false,
@@ -1849,6 +1873,76 @@
               "grokReasoning": "none"
             }
           }
+        }
+      },
+      {
+        "name": "language preferred",
+        "body": {
+          "language": {
+            "preferred": "ar"
+          }
+        },
+        "output": {
+          "ok": true,
+          "value": {
+            "version": 2,
+            "voiceId": "cedar",
+            "sampleStyle": "professional",
+            "style": {
+              "speed": 3
+            },
+            "language": {
+              "preferred": "ar"
+            },
+            "patience": 5,
+            "bargeIn": false,
+            "keyTerms": [
+              "Mock Salon",
+              "Example"
+            ],
+            "pronunciations": [
+              {
+                "term": "Mock",
+                "sayAs": "mok"
+              }
+            ],
+            "noiseReduction": 1,
+            "languageLock": true,
+            "engine": "xai",
+            "advanced": {
+              "speed": 1.13,
+              "model": "grok-voice-3.0",
+              "languageHint": "he",
+              "voiceOverrides": {
+                "openai": "ash",
+                "gemini": "Kore",
+                "xai": "Mock"
+              },
+              "minInterruptionMs": 2000,
+              "idleHangupSec": 120,
+              "maxDurationMin": 60,
+              "fillers": false,
+              "speakingStyle": "Mock line.",
+              "openaiTurnMode": "semantic_vad",
+              "openaiEagerness": "high",
+              "openaiNoiseReduction": "far_field",
+              "openaiReasoning": "none",
+              "grokReasoning": "none"
+            }
+          }
+        }
+      },
+      {
+        "name": "language adapt is not a tenant key",
+        "body": {
+          "language": {
+            "preferred": "ar",
+            "adapt": false
+          }
+        },
+        "output": {
+          "ok": false,
+          "error": "voice.language.adapt: not editable by a tenant"
         }
       },
       {
@@ -2222,7 +2316,7 @@
         "preferred": "fr"
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in French. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in French and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2237,7 +2331,7 @@
         "adapt": true
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in French. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in French and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2253,7 +2347,7 @@
         "adapt": false
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in French. Keep answering in French, even if the caller speaks another language."
+      "output": "Start the call in French and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2268,7 +2362,7 @@
         "preferred": "en"
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in English. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in English and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2283,7 +2377,7 @@
         "adapt": true
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in English. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in English and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2299,7 +2393,7 @@
         "adapt": false
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in English. Keep answering in English, even if the caller speaks another language."
+      "output": "Start the call in English and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2314,7 +2408,7 @@
         "preferred": "he"
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Hebrew. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Hebrew and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2329,7 +2423,7 @@
         "adapt": true
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Hebrew. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Hebrew and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2345,7 +2439,7 @@
         "adapt": false
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Hebrew. Keep answering in Hebrew, even if the caller speaks another language."
+      "output": "Start the call in Hebrew and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2360,7 +2454,7 @@
         "preferred": "es"
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Spanish. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Spanish and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2375,7 +2469,7 @@
         "adapt": true
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Spanish. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Spanish and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2391,7 +2485,7 @@
         "adapt": false
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Spanish. Keep answering in Spanish, even if the caller speaks another language."
+      "output": "Start the call in Spanish and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2406,7 +2500,7 @@
         "preferred": "ar"
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Arabic. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Arabic and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2421,7 +2515,7 @@
         "adapt": true
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Arabic. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Arabic and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2437,7 +2531,7 @@
         "adapt": false
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Arabic. Keep answering in Arabic, even if the caller speaks another language."
+      "output": "Start the call in Arabic and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2452,7 +2546,7 @@
         "preferred": "ru"
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Russian. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Russian and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2467,7 +2561,7 @@
         "adapt": true
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Russian. If the caller speaks another language, answer in the caller's language."
+      "output": "Start the call in Russian and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2483,7 +2577,7 @@
         "adapt": false
       },
       "languageLock": false,
-      "output": "Say the greeting and your first turn in Russian. Keep answering in Russian, even if the caller speaks another language."
+      "output": "Start the call in Russian and keep to it. If the caller speaks another language, switch to the caller's language."
     },
     {
       "language": {
@@ -2492,6 +2586,888 @@
       },
       "languageLock": true,
       "output": ""
+    }
+  ],
+  "callStyles": [
+    {
+      "style": "warm",
+      "pace": "very_slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 0.8,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "warm",
+      "pace": "slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 0.9,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "warm",
+      "pace": "normal",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "warm",
+      "pace": "fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 1.15,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "warm",
+      "pace": "very_fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "",
+          "speedFactor": 1.3,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "professional",
+      "pace": "very_slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 0.8,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "professional",
+      "pace": "slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 0.9,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "professional",
+      "pace": "normal",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "professional",
+      "pace": "fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1.15,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "professional",
+      "pace": "very_fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1.3,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "dynamic",
+      "pace": "very_slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08,
+          "pace": "very_slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 0.864,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "dynamic",
+      "pace": "slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08,
+          "pace": "slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 0.972,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "dynamic",
+      "pace": "normal",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "dynamic",
+      "pace": "fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08,
+          "pace": "fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.242,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "dynamic",
+      "pace": "very_fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.08,
+          "pace": "very_fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+          "speedFactor": 1.404,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "calm",
+      "pace": "very_slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92,
+          "pace": "very_slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "very_slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.736,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak slowly and unhurried, leaving a clear pause between sentences. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "calm",
+      "pace": "slow",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92,
+          "pace": "slow"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "slow"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "slow"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.828,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little slower than a normal conversation. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "calm",
+      "pace": "normal",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "calm",
+      "pace": "fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92,
+          "pace": "fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 1.058,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak a little faster than a normal conversation, while staying easy to follow. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
+    },
+    {
+      "style": "calm",
+      "pace": "very_fast",
+      "v1": {
+        "openai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 0.92,
+          "pace": "very_fast"
+        },
+        "gemini": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        },
+        "xai": {
+          "version": 1,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "very_fast"
+        }
+      },
+      "v2": {
+        "openai": {
+          "version": 2,
+          "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+          "speedFactor": 1.196,
+          "pace": "normal"
+        },
+        "gemini": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        },
+        "xai": {
+          "version": 2,
+          "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+          "speedFactor": 1,
+          "pace": "normal"
+        }
+      }
     }
   ],
   "readings": [

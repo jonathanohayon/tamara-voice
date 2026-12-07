@@ -45,33 +45,42 @@ export const SPEED_STOP_TO_PACE: Record<StyleStop, VoicePace> = {
 };
 
 /**
- * The (warmth, emotion) pair each old style preset SHOWS on the sliders.
- * Display only: while an account keeps its preset, the instruction text is
- * the preset's own text, byte-identical. "warm" is the default (an empty
- * text = today), so it is never in preset mode and shows the middle stops.
+ * The stops each old style preset SHOWS on the three sliders, and what the
+ * first edit of any slider writes for the two it does not name. While an
+ * account keeps its preset, the instruction text is the preset's own text,
+ * byte-identical. "warm" is the default (an empty text = today): all three
+ * middle stops, and never in preset mode. dynamic and calm carry a pace, so
+ * their speed is off the middle.
  */
-export const STYLE_PRESET_PAIRS: Record<VoiceStyle, { warmth: StyleStop; emotion: StyleStop }> = {
-  warm: { warmth: 3, emotion: 2 },
-  professional: { warmth: 1, emotion: 1 },
-  dynamic: { warmth: 2, emotion: 3 },
-  calm: { warmth: 2, emotion: 1 },
+export const STYLE_PRESET_STOPS: Record<VoiceStyle, DisplayedStyle> = {
+  warm: { speed: 2, warmth: 2, emotion: 2 },
+  professional: { speed: 2, warmth: 1, emotion: 1 },
+  dynamic: { speed: 3, warmth: 3, emotion: 3 },
+  calm: { speed: 1, warmth: 3, emotion: 1 },
 };
 
 /**
  * Preset mode: an old preset (not the default) and neither warmth nor emotion
- * set. The instruction text is then the preset's, exactly as today.
+ * set. The instruction text is then the preset's, exactly as today. A speed
+ * may be set: it is a v1 pace read as a stop, not a slider edit.
  */
 export function isPresetMode(v: { sampleStyle: VoiceStyle; style?: VoiceStyleStops | undefined }): boolean {
   return v.sampleStyle !== DEFAULT_VOICE_STYLE && v.style?.warmth === undefined && v.style?.emotion === undefined;
 }
 
-/** The stops the three sliders show; in preset mode, the preset's pair. */
+/**
+ * The stops the three sliders show. In preset mode: the preset's stops, with
+ * the stored speed (a v1 pace) in place of the preset's when there is one.
+ */
 export function displayedStyle(v: { sampleStyle: VoiceStyle; style?: VoiceStyleStops | undefined }): DisplayedStyle {
-  const pair = isPresetMode(v) ? STYLE_PRESET_PAIRS[v.sampleStyle] : undefined;
+  if (isPresetMode(v)) {
+    const p = STYLE_PRESET_STOPS[v.sampleStyle];
+    return { speed: v.style?.speed ?? p.speed, warmth: p.warmth, emotion: p.emotion };
+  }
   return {
     speed: v.style?.speed ?? STYLE_MIDDLE_STOP,
-    warmth: pair ? pair.warmth : (v.style?.warmth ?? STYLE_MIDDLE_STOP),
-    emotion: pair ? pair.emotion : (v.style?.emotion ?? STYLE_MIDDLE_STOP),
+    warmth: v.style?.warmth ?? STYLE_MIDDLE_STOP,
+    emotion: v.style?.emotion ?? STYLE_MIDDLE_STOP,
   };
 }
 
@@ -81,7 +90,11 @@ export function displayedStyle(v: { sampleStyle: VoiceStyle; style?: VoiceStyleS
 export const CALL_LANGUAGES = ["fr", "en", "he", "es", "ar", "ru"] as const;
 export type CallLanguage = (typeof CALL_LANGUAGES)[number];
 
-/** The stored `language` object. adapt absent = !languageLock. */
+/**
+ * The stored `language` object. A tenant sets only `preferred`. `adapt` is
+ * admin-only and, in v0.3.0, has no effect on the instruction text: the
+ * adaptation is stopped only by the admin's languageLock (adapt = !languageLock).
+ */
 export type VoiceLanguage = {
   preferred?: CallLanguage | undefined;
   adapt?: boolean | undefined;

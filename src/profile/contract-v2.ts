@@ -5,7 +5,8 @@
 //     `style.speed` replaces v1's `pace` (one meaning, see PACE_TO_SPEED_STOP).
 //   - `sampleStyle`: v1's `style` preset enum, renamed. Read-only for tenants.
 //   - `language: { preferred?, adapt? }`: preferred absent = "auto" (no
-//     preferred language); adapt absent = !languageLock.
+//     preferred language). `adapt` is admin-only and has no effect on the
+//     text in v0.3.0: only the admin's languageLock stops the adaptation.
 // Every other key is v1's, with v1's meaning and v1's validation (a v2 shape
 // is validated by reading it as the v1 shape it extends).
 //
@@ -18,11 +19,12 @@ import { DEFAULT_VOICE, parseVoice, VOICE_ENGINES, type Voice, type VoiceEngine 
 import { DEFAULT_VOICE_STYLE, VOICE_GENDER, VOICE_STYLES, type VoiceStyle } from "./public.js";
 import {
   CALL_LANGUAGES,
+  displayedStyle,
   isPresetMode,
   PACE_TO_SPEED_STOP,
   SPEED_STOP_TO_PACE,
   STYLE_MIDDLE_STOP,
-  STYLE_PRESET_PAIRS,
+  STYLE_SETTINGS,
   STYLE_STOPS,
   type VoiceLanguage,
   type VoiceStyleStops,
@@ -200,40 +202,39 @@ function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean): VoiceV2P
       next.style = p.style; // refused by the parse below
     } else {
       const sp = p.style;
-      const style: Obj = { ...stored.style, ...sp };
-      // The preset rule: the first edit of warmth or emotion on an account
-      // still on an old preset writes BOTH stops (the edited one, and the
-      // preset's pair value for the other) and drops the preset. A write
-      // equal to the pair the sliders show is not an edit.
+      let style: Obj = { ...stored.style, ...sp };
+      let speedWritten = "speed" in sp;
+      // The preset rule: the first edit of ANY slider on an account still on
+      // an old preset writes ALL THREE stops (the edited ones, and what the
+      // sliders showed for the others: the preset's stops) and drops the
+      // preset. A write equal to what the sliders show is not an edit.
       if (isPresetMode(stored) && !("sampleStyle" in p)) {
-        const pair = STYLE_PRESET_PAIRS[stored.sampleStyle];
-        const edited =
-          ("warmth" in sp && sp.warmth !== pair.warmth) || ("emotion" in sp && sp.emotion !== pair.emotion);
+        const shown = displayedStyle(stored);
+        const edited = STYLE_SETTINGS.some((k) => k in sp && sp[k] !== shown[k]);
         if (edited) {
-          style.warmth = "warmth" in sp ? sp.warmth : pair.warmth;
-          style.emotion = "emotion" in sp ? sp.emotion : pair.emotion;
+          style = Object.fromEntries(STYLE_SETTINGS.map((k) => [k, k in sp ? sp[k] : shown[k]]));
           next.sampleStyle = DEFAULT_VOICE_STYLE;
+          speedWritten = "speed" in sp && sp.speed !== shown.speed;
         } else {
-          delete style.warmth;
-          delete style.emotion;
+          style = { ...stored.style };
+          speedWritten = false;
         }
       }
       next.style = style;
       // As v1's pace: a write of the speed clears the admin's custom speed,
       // unless the same write sets one.
-      if (clearCustomSpeed && "speed" in sp && !("speed" in advancedPatch)) {
+      if (clearCustomSpeed && speedWritten && !("speed" in advancedPatch)) {
         (next.advanced as Obj).speed = null;
       }
     }
   }
 
-  // An admin picking an old preset goes back to preset mode: warmth and
-  // emotion are cleared unless the same write sets them.
+  // An admin picking an old preset goes back to preset mode: the three
+  // stops are cleared unless the same write sets them.
   if ("sampleStyle" in p && p.sampleStyle !== DEFAULT_VOICE_STYLE && isObj(next.style)) {
     const sp = isObj(p.style) ? p.style : {};
     const style = { ...next.style };
-    if (!("warmth" in sp)) delete style.warmth;
-    if (!("emotion" in sp)) delete style.emotion;
+    for (const k of STYLE_SETTINGS) if (!(k in sp)) delete style[k];
     next.style = style;
   }
 
@@ -269,13 +270,16 @@ export function mergeVoiceV2(stored: VoiceV2, patch: unknown): VoiceV2Parse {
 
 // ── The tenant validator ────────────────────────────────────────────────
 
-/** The only keys a tenant body may carry. `model` is the engine model (advanced.model). */
+/**
+ * The only keys a tenant body may carry. `model` is the engine model
+ * (advanced.model). Under `language`, only `preferred`: `adapt` is admin-only.
+ */
 export const TENANT_VOICE_KEYS = ["voiceId", "style", "language", "engine", "model"] as const;
 
 /**
  * The admin keys: never taken from a tenant body, always from the stored
  * voice (paths into VoiceV2). sampleStyle is read-only for tenants, but the
- * preset rule resets it on the first warmth / emotion edit.
+ * preset rule resets it on the first slider edit.
  */
 export const VOICE_V2_ADMIN_KEYS = [
   "patience",
@@ -320,11 +324,11 @@ const at = (v: VoiceV2, path: string): unknown =>
 
 /**
  * A tenant's save. The server re-reads `stored` (v1 or v2) and OVERLAYS only
- * the tenant keys: voiceId, style (speed / warmth / emotion), language
- * (preferred / adapt), engine, model. Every admin key comes from `stored`.
+ * the tenant keys: voiceId, style (speed / warmth / emotion),
+ * language.preferred, engine, model. Every admin key comes from `stored`.
  *
- * A body carrying ANY other key (an admin key, sampleStyle, version, an
- * unknown key), even with the stored value, is REFUSED as a whole: nothing is
+ * A body carrying ANY other key (an admin key, language.adapt, sampleStyle,
+ * version, an unknown key), even with the stored value, is REFUSED as a whole: nothing is
  * written, so the stored value stands. The same for a voice id outside the
  * voice table and a model outside the offered list: a tenant's free text is
  * never accepted. Changing the engine without naming a model resets the model
@@ -343,6 +347,11 @@ export function applyTenantVoiceEdit(stored: unknown, tenantBody: unknown, optio
   const b = tenantBody;
   if ("voiceId" in b && !(typeof b.voiceId === "string" && Object.hasOwn(VOICE_GENDER, b.voiceId))) {
     return { ok: false, error: "voice.voiceId: not a voice of the table" };
+  }
+  // v0.3.0: a tenant sets only language.preferred. Adapting is stopped only
+  // by the admin's languageLock, so language.adapt is not a tenant key.
+  if (isObj(b.language) && "adapt" in b.language) {
+    return { ok: false, error: "voice.language.adapt: not editable by a tenant" };
   }
   if ("engine" in b && !(VOICE_ENGINES as readonly unknown[]).includes(b.engine)) {
     return { ok: false, error: "voice.engine: not an engine" };

@@ -9,7 +9,8 @@
  * prepended to the speaking-style line of the voice profile.
  */
 import type { RealtimeProvider } from '../catalogue/engines.js';
-import type { VoiceV2 } from '../profile/contract-v2.js';
+import { type VoiceV2 } from '../profile/contract-v2.js';
+import type { VoicePace } from '../profile/public.js';
 import { STYLE_MIDDLE_STOP, type CallLanguage, type StyleSetting, type StyleStop } from '../profile/style.js';
 type OffMiddleStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
 /**
@@ -46,14 +47,36 @@ export declare function styleSpeedFactor(p: StyleInput, engine: RealtimeProvider
 export declare const CALL_LANGUAGE_NAMES: Record<CallLanguage, string>;
 type LanguageInput = Pick<VoiceV2, 'language' | 'languageLock'>;
 /**
- * The language rule as instruction text (sentences joined by a space):
- *   - a preferred language: the greeting and the first turn are in it;
- *   - adapt on (default: !languageLock): when the caller speaks another
- *     language, answer in the caller's language; adapt off: keep to the
- *     preferred language.
- * No preferred language ("auto") -> "" (today). languageLock on (an admin
- * setting) -> "": the admin's lock line, which today's profileInstructions
- * already writes, governs the language and nothing may contradict it.
+ * The language rule as instruction text: with a preferred language, ONE
+ * sentence (start the call in it and keep to it; switch to the caller's
+ * language if the caller speaks another one). No preferred language ("auto")
+ * -> "" (today). The admin's languageLock is the only thing that stops the
+ * adaptation: when it is on -> "", and the admin's lock line (written by
+ * today's profileInstructions) stays the only language rule. A stored
+ * `language.adapt` (admin-only) has no effect on the text in v0.3.0.
  */
 export declare function languageInstructions(p: LanguageInput): string;
+/** The style of a call, for one engine: one speed form only (see callStyle). */
+export interface CallStyle {
+    /** The stored contract version the style was read from (0 = unreadable: today's default). */
+    version: 0 | 1 | 2;
+    /** The diction text (what today's preset instruction holds). */
+    instruction: string;
+    /** Factor on the engine's native speed (1 on an engine without one). */
+    speedFactor: number;
+    /**
+     * The pace to serve in the worker's voice profile. A v1 voice: its own pace,
+     * so today's pace words / factors apply exactly as today. A v2 voice:
+     * always "normal", since its speed is already in `instruction` (gemini /
+     * xai) or in `speedFactor` (openai). So the two speed forms never meet.
+     */
+    pace: VoicePace;
+}
+/**
+ * The style of a call from a STORED voice (v1 or v2), fail-open: an
+ * unreadable voice gives today's default. A v1 voice keeps today's text,
+ * factor and pace words (its pace is served as is); the v2 speed sentence
+ * and factor apply to v2 voices only.
+ */
+export declare function callStyle(stored: unknown, engine: RealtimeProvider): CallStyle;
 export {};

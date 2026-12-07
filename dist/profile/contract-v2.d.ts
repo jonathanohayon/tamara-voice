@@ -64,12 +64,15 @@ export declare function parseVoiceV2(raw: unknown): VoiceV2Parse;
  * one (v1's pace rule).
  */
 export declare function mergeVoiceV2(stored: VoiceV2, patch: unknown): VoiceV2Parse;
-/** The only keys a tenant body may carry. `model` is the engine model (advanced.model). */
+/**
+ * The only keys a tenant body may carry. `model` is the engine model
+ * (advanced.model). Under `language`, only `preferred`: `adapt` is admin-only.
+ */
 export declare const TENANT_VOICE_KEYS: readonly ["voiceId", "style", "language", "engine", "model"];
 /**
  * The admin keys: never taken from a tenant body, always from the stored
  * voice (paths into VoiceV2). sampleStyle is read-only for tenants, but the
- * preset rule resets it on the first warmth / emotion edit.
+ * preset rule resets it on the first slider edit.
  */
 export declare const VOICE_V2_ADMIN_KEYS: readonly ["patience", "bargeIn", "keyTerms", "pronunciations", "noiseReduction", "languageLock", "advanced.speed", "advanced.languageHint", "advanced.voiceOverrides", "advanced.minInterruptionMs", "advanced.idleHangupSec", "advanced.maxDurationMin", "advanced.fillers", "advanced.speakingStyle", "advanced.openaiTurnMode", "advanced.openaiEagerness", "advanced.openaiNoiseReduction", "advanced.openaiReasoning", "advanced.grokReasoning"];
 export interface TenantVoiceEditOptions {
@@ -82,11 +85,11 @@ export interface TenantVoiceEditOptions {
 }
 /**
  * A tenant's save. The server re-reads `stored` (v1 or v2) and OVERLAYS only
- * the tenant keys: voiceId, style (speed / warmth / emotion), language
- * (preferred / adapt), engine, model. Every admin key comes from `stored`.
+ * the tenant keys: voiceId, style (speed / warmth / emotion),
+ * language.preferred, engine, model. Every admin key comes from `stored`.
  *
- * A body carrying ANY other key (an admin key, sampleStyle, version, an
- * unknown key), even with the stored value, is REFUSED as a whole: nothing is
+ * A body carrying ANY other key (an admin key, language.adapt, sampleStyle,
+ * version, an unknown key), even with the stored value, is REFUSED as a whole: nothing is
  * written, so the stored value stands. The same for a voice id outside the
  * voice table and a model outside the offered list: a tenant's free text is
  * never accepted. Changing the engine without naming a model resets the model

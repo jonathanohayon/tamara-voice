@@ -1,5 +1,5 @@
 // Voice contract v2: the reading of v1, the v2 shape, the admin merge, the
-// tenant validator, the preset rule and the instruction builder. These are
+// tenant validator, the preset rule, the instruction builder and callStyle. These are
 // the properties the v2 golden must hold, written out by hand.
 // Mock data only.
 
@@ -17,7 +17,7 @@ import {
   parseVoice,
   parseVoiceV2,
   PACE_SPEED,
-  STYLE_PRESET_PAIRS,
+  STYLE_PRESET_STOPS,
   toVoiceV1,
   VOICE_STYLE_PRESETS,
   VOICE_STYLES,
@@ -27,8 +27,11 @@ import {
   type VoiceV2,
 } from "../src/index.js";
 import {
+  callStyle,
+  DEFAULT_VOICE_PROFILE as WORKER_DEFAULT,
   languageInstructions,
   PACE_FACTOR,
+  profileInstructions,
   SPEED_STOP_FACTOR,
   STYLE_SENTENCES,
   styleInstructions,
@@ -76,11 +79,11 @@ test("the stop sentences are the fixed sentences, verbatim, and stop 2 has none"
       4: "Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
     },
   });
-  assert.deepEqual(STYLE_PRESET_PAIRS, {
-    warm: { warmth: 3, emotion: 2 },
-    professional: { warmth: 1, emotion: 1 },
-    dynamic: { warmth: 2, emotion: 3 },
-    calm: { warmth: 2, emotion: 1 },
+  assert.deepEqual(STYLE_PRESET_STOPS, {
+    warm: { speed: 2, warmth: 2, emotion: 2 },
+    professional: { speed: 2, warmth: 1, emotion: 1 },
+    dynamic: { speed: 3, warmth: 3, emotion: 3 },
+    calm: { speed: 1, warmth: 3, emotion: 1 },
   });
 });
 
@@ -176,7 +179,7 @@ test("mergeVoiceV2: a speed write clears the custom speed (v1's pace rule) unles
 test("mergeVoiceV2: an admin picking an old preset goes back to preset mode", () => {
   const sliders = ok(mergeVoiceV2(DEFAULT_VOICE_V2, { style: { speed: 3, warmth: 4, emotion: 0 } }));
   const r = ok(mergeVoiceV2(sliders, { sampleStyle: "calm" }));
-  assert.deepEqual(r.style, { speed: 3 }, "warmth and emotion cleared, speed kept");
+  assert.equal(r.style, undefined, "all three stops cleared: the preset carries its own");
   assert.equal(isPresetMode(r), true);
 });
 
@@ -201,7 +204,8 @@ test("tenant: every admin key comes from the stored voice, over every stored sha
     { voiceId: "coral" },
     { style: { speed: 0, warmth: 4, emotion: 1 } },
     { style: { speed: 2 } },
-    { language: { preferred: "ru", adapt: false } },
+    { language: { preferred: "ru" } },
+    { language: { preferred: "auto" } },
     { engine: "gemini" },
     { engine: "openai", model: null },
     { voiceId: "ash", style: { warmth: 0 }, language: { preferred: "fr" }, engine: "xai", model: "grok-voice-3.0" },
@@ -223,14 +227,14 @@ test("tenant: the tenant keys are applied", () => {
     applyTenantVoiceEdit(MOVED, {
       voiceId: "ash",
       style: { speed: 0, warmth: 1, emotion: 4 },
-      language: { preferred: "ar", adapt: true },
+      language: { preferred: "ar" },
       engine: "gemini",
       model: "gemini-3.8-live",
     }),
   );
   assert.equal(r.voiceId, "ash");
   assert.deepEqual(r.style, { speed: 0, warmth: 1, emotion: 4 });
-  assert.deepEqual(r.language, { preferred: "ar", adapt: true });
+  assert.deepEqual(r.language, { preferred: "ar" });
   assert.equal(r.engine, "gemini");
   assert.equal(r.advanced.model, "gemini-3.8-live");
   assert.equal(r.advanced.speed, MOVED.advanced.speed, "a tenant's speed never clears the admin's custom speed");
@@ -257,6 +261,16 @@ test("tenant: no free text is accepted", () => {
   assert.equal(applyTenantVoiceEdit(MOVED, { model: "mock-realtime-1" }, offered).ok, false, "MOVED's engine is xai");
 });
 
+test("tenant: language.adapt is not a tenant key: the whole edit is refused", () => {
+  for (const adapt of [false, true]) {
+    const r = applyTenantVoiceEdit(MOVED, { voiceId: "marin", language: { preferred: "fr", adapt } });
+    assert.equal(r.ok, false);
+    assert.match((r as { error: string }).error, /^voice\.language\.adapt: not editable by a tenant/);
+  }
+  const stored = ok(mergeVoiceV2(DEFAULT_VOICE_V2, { language: { adapt: false } }));
+  assert.deepEqual(ok(applyTenantVoiceEdit(stored, { language: { preferred: "he" } })).language, { preferred: "he", adapt: false }, "an admin's adapt is kept");
+});
+
 test("tenant: an engine change without a model resets the model; the same engine keeps it", () => {
   assert.equal(ok(applyTenantVoiceEdit(MOVED, { engine: "openai" })).advanced.model, null);
   assert.equal(ok(applyTenantVoiceEdit(MOVED, { engine: "xai" })).advanced.model, "grok-voice-3.0");
@@ -268,57 +282,64 @@ test("tenant: an invalid stored voice is refused, not repaired", () => {
 
 // ── The preset rule ─────────────────────────────────────────────────────
 
-test("preset rule: an untouched preset shows its pair and keeps today's text and factor, byte for byte", () => {
+test("preset rule: an untouched preset shows its three stops and keeps today's text and factor, byte for byte", () => {
   for (const preset of VOICE_STYLES) {
     const v = voiceV1ToV2({ ...DEFAULT_VOICE, style: preset });
     const isDefault = preset === "warm";
     assert.equal(isPresetMode(v), !isDefault);
-    const shown = displayedStyle(v);
-    if (isDefault) assert.deepEqual(shown, { speed: 2, warmth: 2, emotion: 2 }, "the default shows the middle stops");
-    else assert.deepEqual(shown, { speed: 2, ...STYLE_PRESET_PAIRS[preset] });
+    assert.deepEqual(displayedStyle(v), STYLE_PRESET_STOPS[preset]);
+    if (isDefault) assert.deepEqual(displayedStyle(v), { speed: 2, warmth: 2, emotion: 2 }, "the default: all absent");
     for (const engine of ENGINES) {
       assert.equal(styleInstructions(v, engine), VOICE_STYLE_PRESETS[preset][engine].instruction, `${preset} ${engine}`);
       assert.equal(styleSpeedFactor(v, engine), engine === "openai" ? VOICE_STYLE_PRESETS[preset].openai.speedFactor : 1);
     }
   }
+  // a v1 pace shows on the speed slider in place of the preset's speed
+  assert.deepEqual(displayedStyle(voiceV1ToV2({ ...DEFAULT_VOICE, style: "dynamic", pace: "slow" })), { speed: 1, warmth: 3, emotion: 3 });
 });
 
-test("preset rule: the first warmth or emotion edit writes BOTH stops and drops the preset", () => {
-  const calm = voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm" }); // pair (2, 1)
-  const a = ok(applyTenantVoiceEdit(calm, { style: { warmth: 4 } }));
-  assert.equal(a.sampleStyle, "warm");
-  assert.deepEqual(a.style, { warmth: 4, emotion: 1 });
-  assert.equal(
-    styleInstructions(a, "openai"),
-    "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
-    "the text changes from the preset's to the two stop sentences",
-  );
-  assert.equal(styleSpeedFactor(a, "openai"), 1, "the preset's speed factor goes with the preset");
-
-  const pro = voiceV1ToV2({ ...DEFAULT_VOICE, style: "professional" }); // pair (1, 1)
-  const b = ok(applyTenantVoiceEdit(pro, { style: { emotion: 3 } }));
-  assert.deepEqual(b.style, { warmth: 1, emotion: 3 });
-  assert.equal(b.sampleStyle, "warm");
-
-  const dyn = voiceV1ToV2({ ...DEFAULT_VOICE, style: "dynamic" }); // pair (2, 3): warmth 2 is stored absent
-  const c = ok(applyTenantVoiceEdit(dyn, { style: { emotion: 0 } }));
-  assert.deepEqual(c.style, { emotion: 0 });
-  assert.equal(c.sampleStyle, "warm");
-});
-
-test("preset rule: a write equal to the shown pair, or of speed only, keeps the preset", () => {
+test("preset rule: the first edit of ANY slider writes ALL THREE stops and drops the preset", () => {
+  const cases: [Voice["style"], Record<string, number>, Record<string, number>][] = [
+    ["calm", { warmth: 4 }, { speed: 1, warmth: 4, emotion: 1 }],
+    ["calm", { speed: 3 }, { speed: 3, warmth: 3, emotion: 1 }],
+    ["professional", { emotion: 3 }, { warmth: 1, emotion: 3 }], // speed 2 is stored absent
+    ["professional", { speed: 0 }, { speed: 0, warmth: 1, emotion: 1 }],
+    ["dynamic", { emotion: 0 }, { speed: 3, warmth: 3, emotion: 0 }],
+    ["dynamic", { warmth: 2 }, { speed: 3, emotion: 3 }],
+  ];
+  for (const [preset, edit, expected] of cases) {
+    const v = voiceV1ToV2({ ...DEFAULT_VOICE, style: preset });
+    const r = ok(applyTenantVoiceEdit(v, { style: edit }));
+    assert.equal(r.sampleStyle, "warm", `${preset} ${json(edit)}: preset dropped`);
+    assert.deepEqual(r.style, expected, `${preset} ${json(edit)}`);
+    assert.equal(isPresetMode(r), false);
+  }
   const calm = voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm" });
-  const same = ok(applyTenantVoiceEdit(calm, { style: displayedStyle(calm) }));
-  assert.equal(json(same), json(calm), "the sliders sent back as shown: nothing changes");
-  const speed = ok(applyTenantVoiceEdit(calm, { style: { speed: 1 } }));
-  assert.equal(speed.sampleStyle, "calm");
-  assert.deepEqual(speed.style, { speed: 1 });
+  const a = ok(applyTenantVoiceEdit(calm, { style: { warmth: 4 } }));
   assert.equal(
-    styleInstructions(speed, "openai"),
-    VOICE_STYLE_PRESETS.calm.openai.instruction,
-    "openai: speed is native, the text stays the preset's",
+    styleInstructions(a, "gemini"),
+    "Speak a little slower than a normal conversation. Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+    "the text changes from the preset's to the three stop sentences",
   );
-  assert.equal(styleSpeedFactor(speed, "openai"), 0.828, "0.9 x 0.92");
+  assert.equal(styleInstructions(a, "openai"), "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.");
+  assert.equal(styleSpeedFactor(a, "openai"), 0.9, "stop 1's factor replaces the preset's 0.92");
+  // the stored v1 pace is what the speed slider showed: it is the value kept
+  const calmFast = voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm", pace: "fast" });
+  assert.deepEqual(ok(applyTenantVoiceEdit(calmFast, { style: { emotion: 4 } })).style, { speed: 3, warmth: 3, emotion: 4 });
+});
+
+test("preset rule: a write equal to what the sliders show keeps the preset", () => {
+  for (const preset of ["professional", "dynamic", "calm"] as const) {
+    const v = voiceV1ToV2({ ...DEFAULT_VOICE, style: preset });
+    assert.equal(json(ok(applyTenantVoiceEdit(v, { style: displayedStyle(v) }))), json(v), preset);
+    assert.equal(json(ok(applyTenantVoiceEdit(v, { style: { warmth: STYLE_PRESET_STOPS[preset].warmth } }))), json(v));
+  }
+});
+
+test("preset rule (admin): an edit clears the custom speed only when it names a different speed", () => {
+  const calm = ok(mergeVoiceV2(voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm" }), { advanced: { speed: 1.13 } }));
+  assert.equal(ok(mergeVoiceV2(calm, { style: { warmth: 4 } })).advanced.speed, 1.13);
+  assert.equal(ok(mergeVoiceV2(calm, { style: { speed: 4 } })).advanced.speed, null);
 });
 
 // ── The instruction builder ─────────────────────────────────────────────
@@ -364,16 +385,61 @@ test("builder: warmth and emotion are independent, one sentence each, on every e
   );
 });
 
-test("language: preferred -> greeting and first turn; adapt (default !languageLock) -> the caller's language", () => {
+test("language: ONE sentence with a preferred language; none when the admin's lock governs", () => {
   const v = (language: VoiceV2["language"], languageLock = false): VoiceV2 => ({ ...DEFAULT_VOICE_V2, language, languageLock });
-  assert.equal(languageInstructions(v({ adapt: false })), "", "no preferred language = auto = today");
+  assert.equal(languageInstructions(v(undefined)), "", "no preferred language = auto = today");
   assert.equal(
     languageInstructions(v({ preferred: "es" })),
-    "Say the greeting and your first turn in Spanish. If the caller speaks another language, answer in the caller's language.",
+    "Start the call in Spanish and keep to it. If the caller speaks another language, switch to the caller's language.",
   );
+  assert.equal(languageInstructions(v({ preferred: "he" }, true)), "", "the admin's language lock governs");
   assert.equal(
     languageInstructions(v({ preferred: "ru", adapt: false })),
-    "Say the greeting and your first turn in Russian. Keep answering in Russian, even if the caller speaks another language.",
+    languageInstructions(v({ preferred: "ru" })),
+    "a stored adapt has no effect in v0.3.0: only languageLock stops the adaptation",
   );
-  assert.equal(languageInstructions(v({ preferred: "he", adapt: true }, true)), "", "the admin's language lock governs");
+});
+
+// ── One speed form per prompt ───────────────────────────────────────────
+
+test("callStyle: a v1 pace keeps today's words, a v2 speed gets the v2 sentence, never both in one prompt", () => {
+  const TODAY_WORDS = ["- Speak slowly and clearly.", "- Speak at a brisk, efficient pace."];
+  const V2_WORDS = Object.values(STYLE_SENTENCES.speed);
+  const ctx = { model: "mock-model", speed: 1, primaryLanguage: "fr", webhookMode: false };
+  // The prompt the worker builds: its voice profile's pace (3 values; the
+  // two v1 ends are folded by the web exactly as today) + the style text.
+  const prompt = (stored: unknown, engine: (typeof ENGINES)[number]) => {
+    const cs = callStyle(stored, engine);
+    const pace = cs.pace === "slow" || cs.pace === "fast" ? cs.pace : "normal";
+    return { cs, text: profileInstructions({ ...WORKER_DEFAULT, pace, speakingStyle: cs.instruction }, engine, ctx) };
+  };
+  const count = (text: string, words: string[]) => words.filter((w) => text.includes(w)).length;
+
+  for (const style of VOICE_STYLES) {
+    for (const pace of ["slow", "normal", "fast"] as const) {
+      const v1: Voice = { ...DEFAULT_VOICE, style, pace };
+      const v2 = voiceV1ToV2(v1);
+      for (const engine of ["gemini", "xai"] as const) {
+        const a = prompt(v1, engine);
+        assert.equal(a.cs.version, 1);
+        assert.equal(a.cs.pace, pace, "v1: today's pace is served");
+        assert.equal(a.cs.instruction, VOICE_STYLE_PRESETS[style][engine].instruction, "v1: today's text");
+        assert.equal(count(a.text, V2_WORDS), 0, `v1 ${style}/${pace} ${engine}: no v2 speed sentence`);
+        assert.equal(count(a.text, TODAY_WORDS), pace === "normal" ? 0 : 1);
+
+        const b = prompt(v2, engine);
+        assert.equal(b.cs.version, 2);
+        assert.equal(b.cs.pace, "normal", "v2: the pace words are never served");
+        assert.equal(count(b.text, TODAY_WORDS), 0, `v2 ${style}/${pace} ${engine}: no v1 pace words`);
+        assert.equal(count(b.text, V2_WORDS), pace === "normal" ? 0 : 1);
+      }
+      // openai: one factor, never the pace factor on top of the stop factor
+      const o1 = callStyle(v1, "openai");
+      const o2 = callStyle(v2, "openai");
+      assert.equal(o1.speedFactor, VOICE_STYLE_PRESETS[style].openai.speedFactor, "v1: today's chain (preset factor, then pace)");
+      assert.equal(o2.pace, "normal");
+      assert.equal(o2.speedFactor, styleSpeedFactor(v2, "openai"));
+    }
+  }
+  assert.deepEqual(callStyle({ voiceId: "marin" }, "gemini"), { version: 0, instruction: "", speedFactor: 1, pace: "normal" }, "fail-open");
 });
