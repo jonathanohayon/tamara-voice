@@ -6,30 +6,40 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./public": {
       "types": "./dist/profile/public.d.ts",
-      "import": "./dist/profile/public.js"
+      "import": "./dist/profile/public.js",
+      "default": "./dist/profile/public.js"
     },
     "./catalogue": {
       "types": "./dist/catalogue/index.d.ts",
-      "import": "./dist/catalogue/index.js"
+      "import": "./dist/catalogue/index.js",
+      "default": "./dist/catalogue/index.js"
     },
     "./engine": {
       "types": "./dist/engine/index.d.ts",
-      "import": "./dist/engine/index.js"
+      "import": "./dist/engine/index.js",
+      "default": "./dist/engine/index.js"
     },
     "./ui-core": {
       "types": "./dist/ui-core/index.d.ts",
-      "import": "./dist/ui-core/index.js"
+      "import": "./dist/ui-core/index.js",
+      "default": "./dist/ui-core/index.js"
     },
     "./ui-core/voice-style": {
       "types": "./dist/ui-core/voice-style.d.ts",
-      "import": "./dist/ui-core/voice-style.js"
+      "import": "./dist/ui-core/voice-style.js",
+      "default": "./dist/ui-core/voice-style.js"
     },
-    "./contract.json": "./dist/profile/contract.json",
-    "./package.json": "./package.json"
+    "./contract.json": {
+      "default": "./dist/profile/contract.json"
+    },
+    "./package.json": {
+      "default": "./package.json"
+    }
   },
   "files": [
     "dist"
