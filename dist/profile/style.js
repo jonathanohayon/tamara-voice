@@ -49,13 +49,21 @@ export function isPresetMode(v) {
     return v.sampleStyle !== DEFAULT_VOICE_STYLE && v.style?.warmth === undefined && v.style?.emotion === undefined;
 }
 /**
+ * The old presets that carry a speed of their own (off the middle stop:
+ * dynamic and calm). Only these can leave a kept preset speed (`presetSpeed`)
+ * when the preset is dropped on an engine that hides the speed control.
+ */
+export const SPEED_PRESETS = Object.keys(STYLE_PRESET_STOPS).filter((s) => STYLE_PRESET_STOPS[s].speed !== STYLE_MIDDLE_STOP);
+/**
  * The stops the three sliders show. The speed: the stored stop, else a kept
- * v1 pace's stop, else (in preset mode) the preset's speed. In preset mode
- * warmth and emotion are the preset's stops.
+ * v1 pace's stop, else a kept preset speed's stop (`presetSpeed`), else (in
+ * preset mode) the preset's speed. In preset mode warmth and emotion are the
+ * preset's stops.
  */
 export function displayedStyle(v) {
     const preset = isPresetMode(v) ? STYLE_PRESET_STOPS[v.sampleStyle] : undefined;
-    const speed = v.style?.speed ?? (v.pace ? PACE_TO_SPEED_STOP[v.pace] : (preset?.speed ?? STYLE_MIDDLE_STOP));
+    const kept = v.presetSpeed ? STYLE_PRESET_STOPS[v.presetSpeed]?.speed : undefined;
+    const speed = v.style?.speed ?? (v.pace ? PACE_TO_SPEED_STOP[v.pace] : (kept ?? preset?.speed ?? STYLE_MIDDLE_STOP));
     return {
         speed,
         warmth: preset ? preset.warmth : (v.style?.warmth ?? STYLE_MIDDLE_STOP),

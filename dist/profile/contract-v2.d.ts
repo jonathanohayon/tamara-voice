@@ -1,7 +1,7 @@
 import { type RealtimeProvider } from "../catalogue/engines.js";
 import { type Voice, type VoiceEngine } from "./contract.js";
 import { type VoicePace, type VoiceStyle } from "./public.js";
-import { type VoiceLanguage, type VoiceStyleStops } from "./style.js";
+import { type StyleSetting, type VoiceLanguage, type VoiceStyleStops } from "./style.js";
 export declare const VOICE_CONTRACT_VERSION_V2: 2;
 /** A full v2 voice (what is stored). Key order is the canonical order. */
 export type VoiceV2 = {
@@ -17,6 +17,14 @@ export type VoiceV2 = {
      * with style.speed. Read-only: no write names it.
      */
     pace?: Exclude<VoicePace, "normal"> | undefined;
+    /**
+     * An old preset whose SPEED is kept (dynamic or calm only; sampleStyle is
+     * then "warm"): written when the preset was dropped by an edit of another
+     * slider on an engine that hides the speed control. The call keeps that
+     * preset's own speed (its words on gemini / xai, its factor on openai)
+     * until the speed slider itself is edited. Read-only: no write names it.
+     */
+    presetSpeed?: VoiceStyle | undefined;
     /** Absent, or only the keys set. */
     language?: VoiceLanguage | undefined;
     patience: number;
@@ -48,7 +56,8 @@ export declare function voiceV1ToV2(v1: Voice): VoiceV2;
 /**
  * The v1-compatible reading (for a consumer that knows only v1, e.g. the
  * worker before it reads v2): style = sampleStyle, pace = the kept v1 pace,
- * else the speed stop's pace. warmth, emotion and language have no v1 form and are left out: they
+ * else the speed stop's pace (a kept preset speed reads as its stop's pace).
+ * warmth, emotion and language have no v1 form and are left out: they
  * reach a call only through the instruction builder (tamara-voice/engine).
  * toVoiceV1(voiceV1ToV2(v)) equals v for every v1 voice.
  */
@@ -70,7 +79,7 @@ export declare function parseVoiceV2(raw: unknown): VoiceV2Parse;
  * kept. Writing style.speed clears advanced.speed unless the same write sets
  * one (v1's pace rule).
  */
-export declare function mergeVoiceV2(stored: VoiceV2, patch: unknown): VoiceV2Parse;
+export declare function mergeVoiceV2(stored: VoiceV2, patch: unknown, options?: StyleEditOptions): VoiceV2Parse;
 /**
  * The only keys a tenant body may carry. `model` is the engine model
  * (advanced.model). Under `language`, only `preferred`: `adapt` is admin-only.
@@ -82,7 +91,23 @@ export declare const TENANT_VOICE_KEYS: readonly ["voiceId", "style", "language"
  * preset rule resets it on the first slider edit.
  */
 export declare const VOICE_V2_ADMIN_KEYS: readonly ["patience", "bargeIn", "keyTerms", "pronunciations", "noiseReduction", "languageLock", "advanced.speed", "advanced.languageHint", "advanced.voiceOverrides", "advanced.minInterruptionMs", "advanced.idleHangupSec", "advanced.maxDurationMin", "advanced.fillers", "advanced.speakingStyle", "advanced.openaiTurnMode", "advanced.openaiEagerness", "advanced.openaiNoiseReduction", "advanced.openaiReasoning", "advanced.grokReasoning"];
-export interface TenantVoiceEditOptions {
+/**
+ * Which style controls the editing screen SHOWS on the engine the edit is made
+ * on. A control the customer cannot see was not edited by them.
+ */
+export interface StyleEditOptions {
+    /**
+     * The style controls shown on the edit's engine: pass the keys of
+     * ui-core's styleControls(engine, viewer, opened) (the one per-engine
+     * source). Absent = all three shown (the rule as released in v0.3.0).
+     * Today only the SPEED's absence changes a write (no native speed on
+     * gemini / xai): a speed edit is refused, and an edit of another slider
+     * that drops a preset leaves the speed stop absent and keeps the preset's
+     * own speed (`presetSpeed`). warmth / emotion are always written on a drop.
+     */
+    visibleControls?: readonly StyleSetting[] | undefined;
+}
+export interface TenantVoiceEditOptions extends StyleEditOptions {
     /**
      * Engine models the site offers its tenants, per engine. A model in a
      * tenant body must be in this list (or be the engine's catalogue default)
@@ -101,5 +126,8 @@ export interface TenantVoiceEditOptions {
  * voice table and a model outside the offered list: a tenant's free text is
  * never accepted. Changing the engine without naming a model resets the model
  * to the new engine's default. The preset rule applies (see mergeVoiceV2).
+ * `options.visibleControls`: the controls the tenant's screen shows on the
+ * edit's engine; a hidden speed is never written by this edit (see
+ * StyleEditOptions).
  */
 export declare function applyTenantVoiceEdit(stored: unknown, tenantBody: unknown, options?: TenantVoiceEditOptions): VoiceV2Parse;

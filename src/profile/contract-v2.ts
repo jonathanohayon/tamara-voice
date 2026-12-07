@@ -11,9 +11,15 @@
 //     preferred language). `adapt` is admin-only and has no effect on the
 //     text in v0.3.0: only the admin's languageLock stops the adaptation.
 //
+//   - `presetSpeed`: an old preset (dynamic / calm) whose SPEED is kept after
+//     the preset was dropped by an edit made on an engine that hides the
+//     speed control (gemini / xai). Read-only; cleared by a speed edit.
+//
 // THE rule of v2: a setting changes on a call only when its own control was
 // edited. Converting a v1 voice to v2 (any save) changes nothing a caller
-// hears; a preset keeps its text until one of its sliders is edited.
+// hears; a preset keeps its text until one of its sliders is edited. A
+// control the customer cannot see was not edited by them: on an engine that
+// hides it, its stop stays absent and the preset's own words for it are kept.
 //
 // Every other key is v1's, with v1's meaning and v1's validation (a v2 shape
 // is validated by reading it as the v1 shape it extends).
@@ -29,10 +35,13 @@ import {
   CALL_LANGUAGES,
   displayedStyle,
   isPresetMode,
+  SPEED_PRESETS,
   SPEED_STOP_TO_PACE,
   STYLE_MIDDLE_STOP,
+  STYLE_PRESET_STOPS,
   STYLE_SETTINGS,
   STYLE_STOPS,
+  type StyleSetting,
   type VoiceLanguage,
   type VoiceStyleStops,
 } from "./style.js";
@@ -53,6 +62,14 @@ export type VoiceV2 = {
    * with style.speed. Read-only: no write names it.
    */
   pace?: Exclude<VoicePace, "normal"> | undefined;
+  /**
+   * An old preset whose SPEED is kept (dynamic or calm only; sampleStyle is
+   * then "warm"): written when the preset was dropped by an edit of another
+   * slider on an engine that hides the speed control. The call keeps that
+   * preset's own speed (its words on gemini / xai, its factor on openai)
+   * until the speed slider itself is edited. Read-only: no write names it.
+   */
+  presetSpeed?: VoiceStyle | undefined;
   /** Absent, or only the keys set. */
   language?: VoiceLanguage | undefined;
   patience: number;
@@ -80,6 +97,7 @@ const v2Schema = z
       .strict()
       .optional(),
     pace: z.enum(VOICE_PACES).optional(),
+    presetSpeed: z.enum(VOICE_STYLES).optional(),
     language: z
       .object({ preferred: z.enum(CALL_LANGUAGES).optional(), adapt: z.boolean().optional() })
       .strict()
@@ -123,6 +141,7 @@ function build(
   sampleStyle: VoiceStyle,
   style: VoiceStyleStops | undefined,
   pace: VoicePace | undefined,
+  presetSpeed: VoiceStyle | undefined,
   language: VoiceLanguage | undefined,
 ): VoiceV2 {
   const s = canonStyle(style);
@@ -134,6 +153,7 @@ function build(
     sampleStyle,
     ...(s ? { style: s } : {}),
     ...(kept ? { pace: kept } : {}),
+    ...(presetSpeed ? { presetSpeed } : {}),
     ...(l ? { language: l } : {}),
     patience: v1.patience,
     bargeIn: v1.bargeIn,
@@ -155,13 +175,14 @@ function build(
  * kept as is. Nothing a caller hears changes.
  */
 export function voiceV1ToV2(v1: Voice): VoiceV2 {
-  return build(v1, v1.style, undefined, v1.pace, undefined);
+  return build(v1, v1.style, undefined, v1.pace, undefined, undefined);
 }
 
 /**
  * The v1-compatible reading (for a consumer that knows only v1, e.g. the
  * worker before it reads v2): style = sampleStyle, pace = the kept v1 pace,
- * else the speed stop's pace. warmth, emotion and language have no v1 form and are left out: they
+ * else the speed stop's pace (a kept preset speed reads as its stop's pace).
+ * warmth, emotion and language have no v1 form and are left out: they
  * reach a call only through the instruction builder (tamara-voice/engine).
  * toVoiceV1(voiceV1ToV2(v)) equals v for every v1 voice.
  */
@@ -170,7 +191,9 @@ export function toVoiceV1(v: VoiceV2): Voice {
     version: 1,
     voiceId: v.voiceId,
     style: v.sampleStyle,
-    pace: v.pace ?? SPEED_STOP_TO_PACE[v.style?.speed ?? STYLE_MIDDLE_STOP],
+    pace:
+      v.pace ??
+      SPEED_STOP_TO_PACE[v.style?.speed ?? (v.presetSpeed ? STYLE_PRESET_STOPS[v.presetSpeed].speed : STYLE_MIDDLE_STOP)],
     patience: v.patience,
     bargeIn: v.bargeIn,
     keyTerms: v.keyTerms,
@@ -200,10 +223,16 @@ export function parseVoiceV2(raw: unknown): VoiceV2Parse {
   }
   const r = v2Schema.safeParse(raw);
   if (!r.success) return fail(r.error.issues[0]);
-  const { sampleStyle, style, pace, language, version: _version, ...shared } = r.data;
+  const { sampleStyle, style, pace, presetSpeed, language, version: _version, ...shared } = r.data;
   const speed = style?.speed ?? STYLE_MIDDLE_STOP;
   if (pace && pace !== "normal" && speed !== STYLE_MIDDLE_STOP) {
     return { ok: false, error: "voice.pace: a kept v1 pace and style.speed are never stored together" };
+  }
+  if (presetSpeed !== undefined && !SPEED_PRESETS.includes(presetSpeed)) {
+    return { ok: false, error: "voice.presetSpeed: only a preset with a speed of its own (dynamic, calm)" };
+  }
+  if (presetSpeed !== undefined && sampleStyle !== DEFAULT_VOICE_STYLE) {
+    return { ok: false, error: "voice.presetSpeed: never stored with an old preset (sampleStyle)" };
   }
   const v1 = parseVoice({
     ...shared,
@@ -212,14 +241,18 @@ export function parseVoiceV2(raw: unknown): VoiceV2Parse {
     pace: pace ?? SPEED_STOP_TO_PACE[speed],
   });
   if (!v1.ok) return v1;
-  return { ok: true, value: build(v1.value, sampleStyle, style, pace, language) };
+  return { ok: true, value: build(v1.value, sampleStyle, style, pace, presetSpeed, language) };
 }
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => !!x && typeof x === "object" && !Array.isArray(x);
 
-/** Applies the style / language / advanced parts of a write; the rest is overlaid. */
-function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean): VoiceV2Parse {
+/**
+ * Applies the style / language / advanced parts of a write; the rest is
+ * overlaid. `speedHidden`: the speed control is not shown on the engine the
+ * edit was made on (see StyleEditOptions.visibleControls).
+ */
+function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean, speedHidden: boolean): VoiceV2Parse {
   const next: Obj = { ...stored, ...p, version: VOICE_CONTRACT_VERSION_V2 };
   const advancedPatch = isObj(p.advanced) ? p.advanced : {};
   next.advanced = { ...stored.advanced, ...advancedPatch };
@@ -233,19 +266,33 @@ function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean): VoiceV2P
       // A write equal to what a slider shows is not an edit of it.
       for (const k of STYLE_SETTINGS) if (k in sp && sp[k] === shown[k]) delete sp[k];
       const speedEdited = "speed" in sp;
+      // A control the customer cannot see is never edited by them.
+      if (speedEdited && speedHidden) {
+        return { ok: false, error: "voice.style.speed: the speed control is not shown on this engine" };
+      }
       let style: Obj = { ...stored.style, ...sp };
       // The preset rule: the first edit of ANY slider on an account still on
       // an old preset writes ALL THREE stops (the edited ones, and what the
       // sliders showed for the others: the preset's stops) and drops the
       // preset. A kept v1 pace stays as it is unless the speed is edited.
+      // On an engine that hides the speed control, the speed is NOT written:
+      // its stored value (usually absent) stays, and the preset's own speed
+      // is kept as `presetSpeed` (its words / factor stay on the call).
       if (isPresetMode(stored) && !("sampleStyle" in p) && Object.keys(sp).length) {
         style = Object.fromEntries(STYLE_SETTINGS.map((k) => [k, k in sp ? sp[k] : shown[k]]));
-        if (!speedEdited && stored.pace) delete style.speed;
+        if (!speedEdited && speedHidden) {
+          if (stored.style?.speed === undefined) delete style.speed;
+          else style.speed = stored.style.speed;
+          if (SPEED_PRESETS.includes(stored.sampleStyle)) next.presetSpeed = stored.sampleStyle;
+        } else if (!speedEdited && stored.pace) delete style.speed;
         next.sampleStyle = DEFAULT_VOICE_STYLE;
       }
       next.style = style;
-      // Editing the speed slider replaces a kept v1 pace.
-      if (speedEdited) delete next.pace;
+      // Editing the speed slider replaces a kept v1 pace and a kept preset speed.
+      if (speedEdited) {
+        delete next.pace;
+        delete next.presetSpeed;
+      }
       // As v1's pace: a write of the speed clears the admin's custom speed,
       // unless the same write sets one.
       if (clearCustomSpeed && speedEdited && !("speed" in advancedPatch)) {
@@ -262,6 +309,8 @@ function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean): VoiceV2P
     for (const k of STYLE_SETTINGS) if (!(k in sp)) delete style[k];
     next.style = style;
   }
+  // Back in preset mode, the preset carries its own speed: a kept one goes.
+  if ("sampleStyle" in p && p.sampleStyle !== DEFAULT_VOICE_STYLE) delete next.presetSpeed;
 
   if ("language" in p) {
     if (!isObj(p.language)) {
@@ -285,13 +334,14 @@ function mergeInto(stored: VoiceV2, p: Obj, clearCustomSpeed: boolean): VoiceV2P
  * kept. Writing style.speed clears advanced.speed unless the same write sets
  * one (v1's pace rule).
  */
-export function mergeVoiceV2(stored: VoiceV2, patch: unknown): VoiceV2Parse {
+export function mergeVoiceV2(stored: VoiceV2, patch: unknown, options: StyleEditOptions = {}): VoiceV2Parse {
   if (!isObj(patch)) return { ok: false, error: "voice: invalid" };
   if ("pace" in patch) return { ok: false, error: "voice.pace: read-only (write style.speed)" };
+  if ("presetSpeed" in patch) return { ok: false, error: "voice.presetSpeed: read-only (write style.speed)" };
   if ("version" in patch && patch.version !== VOICE_CONTRACT_VERSION_V2) {
     return { ok: false, error: "voice.version: a write must be a v2 shape" };
   }
-  return mergeInto(stored, patch, true);
+  return mergeInto(stored, patch, true, speedHidden(options));
 }
 
 // ── The tenant validator ────────────────────────────────────────────────
@@ -329,7 +379,26 @@ export const VOICE_V2_ADMIN_KEYS = [
   "advanced.grokReasoning",
 ] as const;
 
-export interface TenantVoiceEditOptions {
+/**
+ * Which style controls the editing screen SHOWS on the engine the edit is made
+ * on. A control the customer cannot see was not edited by them.
+ */
+export interface StyleEditOptions {
+  /**
+   * The style controls shown on the edit's engine: pass the keys of
+   * ui-core's styleControls(engine, viewer, opened) (the one per-engine
+   * source). Absent = all three shown (the rule as released in v0.3.0).
+   * Today only the SPEED's absence changes a write (no native speed on
+   * gemini / xai): a speed edit is refused, and an edit of another slider
+   * that drops a preset leaves the speed stop absent and keeps the preset's
+   * own speed (`presetSpeed`). warmth / emotion are always written on a drop.
+   */
+  visibleControls?: readonly StyleSetting[] | undefined;
+}
+
+const speedHidden = (o: StyleEditOptions): boolean => !!o.visibleControls && !o.visibleControls.includes("speed");
+
+export interface TenantVoiceEditOptions extends StyleEditOptions {
   /**
    * Engine models the site offers its tenants, per engine. A model in a
    * tenant body must be in this list (or be the engine's catalogue default)
@@ -359,6 +428,9 @@ const at = (v: VoiceV2, path: string): unknown =>
  * voice table and a model outside the offered list: a tenant's free text is
  * never accepted. Changing the engine without naming a model resets the model
  * to the new engine's default. The preset rule applies (see mergeVoiceV2).
+ * `options.visibleControls`: the controls the tenant's screen shows on the
+ * edit's engine; a hidden speed is never written by this edit (see
+ * StyleEditOptions).
  */
 export function applyTenantVoiceEdit(stored: unknown, tenantBody: unknown, options: TenantVoiceEditOptions = {}): VoiceV2Parse {
   const s = parseVoiceV2(stored);
@@ -401,7 +473,7 @@ export function applyTenantVoiceEdit(stored: unknown, tenantBody: unknown, optio
     patch.advanced = { model: null };
   }
 
-  const r = mergeInto(s.value, patch, false);
+  const r = mergeInto(s.value, patch, false, speedHidden(options));
   if (!r.ok) return r;
   // Defence in depth: no admin key may differ from the stored voice.
   for (const path of VOICE_V2_ADMIN_KEYS) {

@@ -142,20 +142,30 @@ export function scaleState(stored: unknown, key: unknown): ScaleState | null {
  * admin's custom speed on a speed edit). So the contract's rules hold as
  * released: the middle stop is stored absent; a value equal to what the
  * scale shows is no edit; on a preset account the first edit writes all
- * three stops and drops the preset. Refused (unreadable voice, unknown key,
- * stop outside 0..4) → null: nothing to write.
+ * three stops and drops the preset. Both pass the controls this screen SHOWS
+ * (styleControls(engine, viewer, opened)) as `visibleControls`: on an engine
+ * that hides the speed (gemini / xai), a speed edit is refused and dropping a
+ * preset leaves the speed absent (the preset's own speed is kept). `engine`
+ * defaults to the stored voice's engine. Refused (unreadable voice, unknown
+ * key or engine, stop outside 0..4, a hidden speed) → null: nothing to write.
  */
-export function editScale(stored: unknown, key: unknown, stop: unknown, viewer: StyleViewer = "tenant"): VoiceV2 | null {
+export function editScale(
+  stored: unknown,
+  key: unknown,
+  stop: unknown,
+  viewer: StyleViewer = "tenant",
+  engine?: unknown,
+  opened: OpenedStyles = {},
+): VoiceV2 | null {
   if (!isStyleKey(key) || !(STYLE_STOPS as readonly unknown[]).includes(stop)) return null;
-  const patch = { style: { [key]: stop } };
-  if (viewer === "tenant") {
-    const r = applyTenantVoiceEdit(stored, patch);
-    return r.ok ? r.value : null;
-  }
-  if (viewer !== "admin") return null;
+  if (viewer !== "tenant" && viewer !== "admin") return null;
   const s = parseVoiceV2(stored);
   if (!s.ok) return null;
-  const r = mergeVoiceV2(s.value, patch);
+  const e = readEngine(engine === undefined ? s.value.engine : engine);
+  if (!e) return null;
+  const visibleControls = styleControls(e, viewer, opened).map((c) => c.key);
+  const patch = { style: { [key]: stop } };
+  const r = viewer === "tenant" ? applyTenantVoiceEdit(stored, patch, { visibleControls }) : mergeVoiceV2(s.value, patch, { visibleControls });
   return r.ok ? r.value : null;
 }
 

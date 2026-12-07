@@ -11,7 +11,7 @@
 import type { RealtimeProvider } from '../catalogue/engines.js';
 import { VOICE_STYLE_PRESETS } from '../profile/contract.js';
 import { parseVoiceV2, type VoiceV2 } from '../profile/contract-v2.js';
-import type { VoicePace } from '../profile/public.js';
+import type { VoicePace, VoiceStyle } from '../profile/public.js';
 import { isPresetMode, STYLE_MIDDLE_STOP, type CallLanguage, type StyleSetting, type StyleStop } from '../profile/style.js';
 
 type OffMiddleStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
@@ -52,7 +52,21 @@ export const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider> = new Set(['ope
  */
 export const SPEED_STOP_FACTOR: Record<StyleStop, number> = { 0: 0.8, 1: 0.9, 2: 1, 3: 1.15, 4: 1.3 };
 
-type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'>;
+type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed'>;
+
+/**
+ * An old preset's own speed WORDS on `engine`: what its instruction holds
+ * beyond the native-speed engine's (openai) instruction, e.g. dynamic's
+ * "Speak at a brisk pace." on gemini / xai. "" on a native-speed engine (the
+ * preset's speed is its factor there) and for a preset without a speed.
+ * Derived from VOICE_STYLE_PRESETS: no second table.
+ */
+export function presetSpeedWords(preset: VoiceStyle, engine: RealtimeProvider): string {
+  if (NATIVE_SPEED_ENGINES.has(engine)) return '';
+  const full = VOICE_STYLE_PRESETS[preset]?.[engine]?.instruction ?? '';
+  const base = VOICE_STYLE_PRESETS[preset]?.openai.instruction ?? '';
+  return full.startsWith(base) ? full.slice(base.length).trim() : '';
+}
 
 const sentence = (setting: StyleSetting, stop: unknown): string | undefined =>
   typeof stop === 'number' && stop !== STYLE_MIDDLE_STOP
@@ -63,14 +77,18 @@ const sentence = (setting: StyleSetting, stop: unknown): string | undefined =>
  * The diction text for `engine`: one sentence per set setting, in the order
  * speed (engines without a native speed only), warmth, emotion, joined by a
  * space. In preset mode (an old preset, no warmth or emotion set) the warmth
- * and emotion part is the preset's text, byte-identical to today's. Nothing
- * set -> today's text ("" for the default style).
+ * and emotion part is the preset's text, byte-identical to today's. A kept
+ * preset speed (`presetSpeed`: the preset was dropped on an engine hiding the
+ * speed control) adds that preset's own speed words to the speed part.
+ * Nothing set -> today's text ("" for the default style).
  */
 export function styleInstructions(p: StyleInput, engine: RealtimeProvider): string {
   const parts: string[] = [];
   if (!NATIVE_SPEED_ENGINES.has(engine)) {
     const s = sentence('speed', p.style?.speed);
     if (s) parts.push(s);
+    const kept = p.presetSpeed ? presetSpeedWords(p.presetSpeed, engine) : '';
+    if (kept) parts.push(kept);
   }
   if (isPresetMode(p)) {
     const text = VOICE_STYLE_PRESETS[p.sampleStyle]?.[engine]?.instruction ?? '';
@@ -88,13 +106,15 @@ export function styleInstructions(p: StyleInput, engine: RealtimeProvider): stri
  * The factor the style applies to the engine's native speed (1 for an engine
  * without one, which gets the speed in words instead): the speed stop's
  * factor, times the preset's own factor while in preset mode (today's
- * VOICE_STYLE_PRESETS speedFactor). Rounded to 3 decimals.
+ * VOICE_STYLE_PRESETS speedFactor) or of a kept preset speed (`presetSpeed`).
+ * Rounded to 3 decimals.
  */
 export function styleSpeedFactor(p: StyleInput, engine: RealtimeProvider): number {
   if (!NATIVE_SPEED_ENGINES.has(engine)) return 1;
   const stop = p.style?.speed ?? STYLE_MIDDLE_STOP;
   const pace = SPEED_STOP_FACTOR[stop] ?? 1;
-  const preset = isPresetMode(p) ? (VOICE_STYLE_PRESETS[p.sampleStyle]?.[engine]?.speedFactor ?? 1) : 1;
+  const from = isPresetMode(p) ? p.sampleStyle : p.presetSpeed;
+  const preset = from ? (VOICE_STYLE_PRESETS[from]?.[engine]?.speedFactor ?? 1) : 1;
   const f = pace * preset;
   return f === 1 ? 1 : Math.round(f * 1000) / 1000;
 }

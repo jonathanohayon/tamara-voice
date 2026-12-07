@@ -10,7 +10,7 @@
  */
 import type { RealtimeProvider } from '../catalogue/engines.js';
 import { type VoiceV2 } from '../profile/contract-v2.js';
-import type { VoicePace } from '../profile/public.js';
+import type { VoicePace, VoiceStyle } from '../profile/public.js';
 import { STYLE_MIDDLE_STOP, type CallLanguage, type StyleSetting, type StyleStop } from '../profile/style.js';
 type OffMiddleStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
 /**
@@ -27,20 +27,31 @@ export declare const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider>;
  * ends (PACE_SPEED very_slow / very_fast).
  */
 export declare const SPEED_STOP_FACTOR: Record<StyleStop, number>;
-type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'>;
+type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed'>;
+/**
+ * An old preset's own speed WORDS on `engine`: what its instruction holds
+ * beyond the native-speed engine's (openai) instruction, e.g. dynamic's
+ * "Speak at a brisk pace." on gemini / xai. "" on a native-speed engine (the
+ * preset's speed is its factor there) and for a preset without a speed.
+ * Derived from VOICE_STYLE_PRESETS: no second table.
+ */
+export declare function presetSpeedWords(preset: VoiceStyle, engine: RealtimeProvider): string;
 /**
  * The diction text for `engine`: one sentence per set setting, in the order
  * speed (engines without a native speed only), warmth, emotion, joined by a
  * space. In preset mode (an old preset, no warmth or emotion set) the warmth
- * and emotion part is the preset's text, byte-identical to today's. Nothing
- * set -> today's text ("" for the default style).
+ * and emotion part is the preset's text, byte-identical to today's. A kept
+ * preset speed (`presetSpeed`: the preset was dropped on an engine hiding the
+ * speed control) adds that preset's own speed words to the speed part.
+ * Nothing set -> today's text ("" for the default style).
  */
 export declare function styleInstructions(p: StyleInput, engine: RealtimeProvider): string;
 /**
  * The factor the style applies to the engine's native speed (1 for an engine
  * without one, which gets the speed in words instead): the speed stop's
  * factor, times the preset's own factor while in preset mode (today's
- * VOICE_STYLE_PRESETS speedFactor). Rounded to 3 decimals.
+ * VOICE_STYLE_PRESETS speedFactor) or of a kept preset speed (`presetSpeed`).
+ * Rounded to 3 decimals.
  */
 export declare function styleSpeedFactor(p: StyleInput, engine: RealtimeProvider): number;
 /** English names of the call languages, for the instruction text. */

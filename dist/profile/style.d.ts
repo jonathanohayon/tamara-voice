@@ -43,14 +43,22 @@ export declare function isPresetMode(v: {
     style?: VoiceStyleStops | undefined;
 }): boolean;
 /**
+ * The old presets that carry a speed of their own (off the middle stop:
+ * dynamic and calm). Only these can leave a kept preset speed (`presetSpeed`)
+ * when the preset is dropped on an engine that hides the speed control.
+ */
+export declare const SPEED_PRESETS: readonly VoiceStyle[];
+/**
  * The stops the three sliders show. The speed: the stored stop, else a kept
- * v1 pace's stop, else (in preset mode) the preset's speed. In preset mode
- * warmth and emotion are the preset's stops.
+ * v1 pace's stop, else a kept preset speed's stop (`presetSpeed`), else (in
+ * preset mode) the preset's speed. In preset mode warmth and emotion are the
+ * preset's stops.
  */
 export declare function displayedStyle(v: {
     sampleStyle: VoiceStyle;
     style?: VoiceStyleStops | undefined;
     pace?: VoicePace | undefined;
+    presetSpeed?: VoiceStyle | undefined;
 }): DisplayedStyle;
 /** The preferred language a profile may name. Absent = "auto" (no preferred language). */
 export declare const CALL_LANGUAGES: readonly ["fr", "en", "he", "es", "ar", "ru"];
