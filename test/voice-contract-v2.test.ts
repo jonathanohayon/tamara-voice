@@ -31,13 +31,21 @@ import {
   DEFAULT_VOICE_PROFILE as WORKER_DEFAULT,
   languageInstructions,
   PACE_FACTOR,
+  presetSpeedWords,
   profileInstructions,
   SPEED_STOP_FACTOR,
   STYLE_SENTENCES,
   styleInstructions,
   styleSpeedFactor,
 } from "../src/engine/index.js";
+import { styleControls } from "../src/ui-core/voice-style.js";
 import { ADMIN_KEY_BODIES, ENGINES, MOVED } from "./v2-golden-cases.js";
+
+type Engine = (typeof ENGINES)[number];
+const ALL_STYLE = ["speed", "warmth", "emotion"] as const;
+/** The controls a tenant's screen shows on `engine`, warmth / emotion opened: ui-core's one per-engine source. */
+const visible = (engine: Engine) =>
+  styleControls(engine, "tenant", { openai: ALL_STYLE, gemini: ALL_STYLE, xai: ALL_STYLE }).map((c) => c.key);
 
 const ok = <T>(r: { ok: true; value: T } | { ok: false; error: string }): T => {
   if (!r.ok) throw new Error(r.error);
@@ -350,6 +358,131 @@ test("preset rule (admin): an edit clears the custom speed only when it names a 
   assert.equal(ok(mergeVoiceV2(calm, { style: { speed: 4 } })).advanced.speed, null);
 });
 
+// ── A hidden control stays absent ───────────────────────────────────────
+
+test("hidden: visible controls come from ui-core: speed is hidden on gemini / xai only", () => {
+  assert.deepEqual(visible("openai"), ["speed", "warmth", "emotion"]);
+  assert.deepEqual(visible("gemini"), ["warmth", "emotion"]);
+  assert.deepEqual(visible("xai"), ["warmth", "emotion"]);
+});
+
+test("hidden: a preset's speed words are derived from its own text (no second table)", () => {
+  assert.equal(presetSpeedWords("dynamic", "gemini"), "Speak at a brisk pace.");
+  assert.equal(presetSpeedWords("calm", "xai"), "Speak slowly.");
+  for (const preset of VOICE_STYLES) {
+    assert.equal(presetSpeedWords(preset, "openai"), "", "openai: the preset's speed is its factor");
+    for (const engine of ["gemini", "xai"] as const) {
+      const words = presetSpeedWords(preset, engine);
+      const base = VOICE_STYLE_PRESETS[preset].openai.instruction;
+      assert.equal([base, words].filter(Boolean).join(" "), VOICE_STYLE_PRESETS[preset][engine].instruction, `${preset} ${engine}`);
+      // a preset has speed words exactly when it shows a speed off the middle
+      assert.equal(words !== "", STYLE_PRESET_STOPS[preset].speed !== 2, `${preset} ${engine}`);
+    }
+  }
+});
+
+/** The speed part of a call: v2 speed sentence(s) and a preset's speed words in the text, the pace, the factor. */
+const speedPart = (stored: unknown, engine: Engine) => {
+  const cs = callStyle(stored, engine);
+  const words = [...Object.values(STYLE_SENTENCES.speed), ...VOICE_STYLES.map((p) => presetSpeedWords(p, engine)).filter(Boolean)];
+  return { words: words.filter((w) => cs.instruction.includes(w)), pace: cs.pace, factor: cs.speedFactor };
+};
+
+test("hidden: dynamic / calm x gemini / xai: a warmth or emotion edit leaves speed ABSENT and the speed part byte-identical", () => {
+  for (const preset of ["dynamic", "calm"] as const) {
+    for (const pace of ["normal", "slow", "very_fast"] as const) {
+      const stored = voiceV1ToV2({ ...DEFAULT_VOICE, style: preset, pace });
+      for (const engine of ["gemini", "xai"] as const) {
+        for (const field of ["warmth", "emotion"] as const) {
+          const shown = STYLE_PRESET_STOPS[preset][field];
+          for (const stop of [0, 1, 2, 3, 4].filter((x) => x !== shown)) {
+            const r = ok(applyTenantVoiceEdit(stored, { style: { [field]: stop } }, { visibleControls: visible(engine) }));
+            const label = `${preset}/${pace} ${engine} ${field}=${stop}`;
+            assert.equal(r.sampleStyle, "warm", `${label}: preset dropped`);
+            assert.equal(r.style?.speed, undefined, `${label}: speed stays absent`);
+            assert.equal(r.presetSpeed, preset, `${label}: the preset's speed is kept`);
+            assert.equal(r.pace, pace === "normal" ? undefined : pace, `${label}: a kept v1 pace stays`);
+            const other = field === "warmth" ? "emotion" : "warmth";
+            assert.equal(r.style?.[field] ?? 2, stop);
+            assert.equal(r.style?.[other] ?? 2, STYLE_PRESET_STOPS[preset][other], `${label}: the preset's value for the other`);
+            assert.equal(json(speedPart(r, engine)), json(speedPart(stored, engine)), `${label}: speed part byte-identical`);
+            assert.ok(callStyle(r, engine).instruction.includes(presetSpeedWords(preset, engine)));
+            assert.equal(displayedStyle(r).speed, displayedStyle(stored).speed, `${label}: the speed slider shows the same stop`);
+          }
+        }
+      }
+      // The same edits on openai store the triple, as released.
+      for (const field of ["warmth", "emotion"] as const) {
+        const stop = STYLE_PRESET_STOPS[preset][field] === 4 ? 0 : 4;
+        const a = ok(applyTenantVoiceEdit(stored, { style: { [field]: stop } }, { visibleControls: visible("openai") }));
+        const b = ok(applyTenantVoiceEdit(stored, { style: { [field]: stop } }));
+        assert.equal(json(a), json(b), "openai = the rule as released (no visibleControls)");
+        assert.equal(a.presetSpeed, undefined);
+        assert.equal(a.style?.speed, pace === "normal" ? STYLE_PRESET_STOPS[preset].speed : undefined);
+      }
+    }
+  }
+});
+
+test("hidden: later edits keep the preset's speed until the speed slider itself is edited", () => {
+  const dropped = ok(applyTenantVoiceEdit(voiceV1ToV2({ ...DEFAULT_VOICE, style: "dynamic" }), { style: { warmth: 4 } }, { visibleControls: visible("gemini") }));
+  assert.deepEqual(dropped.style, { warmth: 4, emotion: 3 });
+  // warmth and emotion back to the middle: no preset mode comes back, the speed words stay
+  const mid = ok(applyTenantVoiceEdit(ok(applyTenantVoiceEdit(dropped, { style: { warmth: 2 } }, { visibleControls: visible("gemini") })), { style: { emotion: 2 } }, { visibleControls: visible("gemini") }));
+  assert.equal(mid.style, undefined);
+  assert.equal(isPresetMode(mid), false);
+  assert.equal(styleInstructions(mid, "gemini"), "Speak at a brisk pace.");
+  // the speed is not editable on gemini (hidden): refused as a whole
+  const hiddenEdit = applyTenantVoiceEdit(dropped, { style: { speed: 0 } }, { visibleControls: visible("gemini") });
+  assert.equal(hiddenEdit.ok, false);
+  assert.match((hiddenEdit as { error: string }).error, /^voice\.style\.speed: the speed control is not shown/);
+  // a write equal to what the hidden slider shows is no edit: accepted
+  assert.equal(ok(applyTenantVoiceEdit(dropped, { style: { speed: 3, warmth: 1 } }, { visibleControls: visible("gemini") })).presetSpeed, "dynamic");
+  // on openai the preset's own factor applies, and the slider shows its stop
+  assert.equal(styleSpeedFactor(dropped, "openai"), VOICE_STYLE_PRESETS.dynamic.openai.speedFactor);
+  assert.equal(styleInstructions(dropped, "openai"), `${STYLE_SENTENCES.warmth[4]} ${STYLE_SENTENCES.emotion[3]}`);
+  assert.equal(displayedStyle(dropped).speed, 3);
+  // the speed slider edited (on openai): the kept preset speed goes
+  for (const stop of [0, 1, 2, 4] as const) {
+    const s = ok(applyTenantVoiceEdit(dropped, { style: { speed: stop } }, { visibleControls: visible("openai") }));
+    assert.equal(s.presetSpeed, undefined);
+    assert.equal(s.style?.speed ?? 2, stop);
+    assert.equal(styleSpeedFactor(s, "openai"), SPEED_STOP_FACTOR[stop]);
+    assert.equal(styleInstructions(s, "gemini").includes("Speak at a brisk pace."), false);
+  }
+  // an admin picking an old preset goes back to preset mode: the kept speed goes
+  const back = ok(mergeVoiceV2(dropped, { sampleStyle: "calm" }));
+  assert.equal(back.presetSpeed, undefined);
+  assert.equal(styleInstructions(back, "gemini"), VOICE_STYLE_PRESETS.calm.gemini.instruction);
+  // read-only and canonical
+  assert.equal(mergeVoiceV2(dropped, { presetSpeed: "calm" }).ok, false);
+  assert.equal(applyTenantVoiceEdit(dropped, { presetSpeed: "calm" }).ok, false);
+  assert.equal(parseVoiceV2({ ...DEFAULT_VOICE_V2, presetSpeed: "professional" }).ok, false, "no speed of its own");
+  assert.equal(parseVoiceV2({ ...DEFAULT_VOICE_V2, presetSpeed: "warm" }).ok, false);
+  assert.equal(parseVoiceV2({ ...DEFAULT_VOICE_V2, sampleStyle: "dynamic", presetSpeed: "dynamic" }).ok, false, "never with a preset");
+  assert.equal(json(ok(parseVoiceV2(dropped))), json(dropped));
+  // the v1 reading: the kept speed reads as its stop's pace
+  assert.equal(toVoiceV1(dropped).pace, "fast");
+  assert.equal(toVoiceV1({ ...dropped, presetSpeed: "calm" }).pace, "slow");
+});
+
+test("hidden: professional (no speed of its own) and an admin's write follow the same rule", () => {
+  const pro = ok(applyTenantVoiceEdit(voiceV1ToV2({ ...DEFAULT_VOICE, style: "professional" }), { style: { emotion: 4 } }, { visibleControls: visible("xai") }));
+  assert.deepEqual(pro.style, { warmth: 1, emotion: 4 });
+  assert.equal(pro.presetSpeed, undefined, "professional carries no speed: nothing to keep");
+  const calm = voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm" });
+  const admin = ok(mergeVoiceV2(calm, { style: { emotion: 4 } }, { visibleControls: ["warmth", "emotion"] }));
+  assert.deepEqual(admin.style, { warmth: 3, emotion: 4 });
+  assert.equal(admin.presetSpeed, "calm");
+  assert.equal(mergeVoiceV2(calm, { style: { speed: 4 } }, { visibleControls: ["warmth", "emotion"] }).ok, false);
+  // an admin-set speed on a preset account stays as stored (not edited), with the preset's words kept
+  const withSpeed = ok(mergeVoiceV2(DEFAULT_VOICE_V2, { sampleStyle: "dynamic", style: { speed: 0 } }));
+  assert.equal(isPresetMode(withSpeed), true);
+  const e = ok(applyTenantVoiceEdit(withSpeed, { style: { warmth: 0 } }, { visibleControls: visible("gemini") }));
+  assert.deepEqual(e.style, { speed: 0, warmth: 0, emotion: 3 });
+  assert.equal(json(speedPart(e, "gemini")), json(speedPart(withSpeed, "gemini")));
+});
+
 // ── The instruction builder ─────────────────────────────────────────────
 
 test("builder: nothing set = today's output on every engine", () => {
@@ -457,6 +590,7 @@ test("callStyle: a v1 pace keeps today's words (also once stored as v2), an edit
 type Parts = {
   pace: string; // the v1 pace served (today's words and factor)
   speed: string | null; // the v2 speed sentence
+  presetSpeed: string | null; // a preset's own speed words (gemini / xai)
   warmth: string | null;
   emotion: string | null;
   preset: string; // the rest of the style text: a preset's text
@@ -474,9 +608,12 @@ function parts(stored: unknown, engine: (typeof ENGINES)[number]): Parts {
   const emotion = find("emotion");
   let preset = cs.instruction;
   for (const x of [speed, warmth, emotion]) if (x) preset = preset.replace(x, "");
+  const presetSpeed = VOICE_STYLES.map((p) => presetSpeedWords(p, engine)).find((x) => x && preset.includes(x)) ?? null;
+  if (presetSpeed) preset = preset.replace(presetSpeed, "");
   return {
     pace: cs.pace,
     speed,
+    presetSpeed,
     warmth,
     emotion,
     preset: preset.trim(),
@@ -485,7 +622,7 @@ function parts(stored: unknown, engine: (typeof ENGINES)[number]): Parts {
   };
 }
 
-test("THE rule: a single-field tenant edit changes only that field's own line (every stored shape x edit x engine)", () => {
+test("THE rule: a single-field tenant edit changes only that field's own line (every stored shape x edit x engine, made on that engine's screen)", () => {
   const stored: unknown[] = [];
   for (const style of VOICE_STYLES) {
     for (const pace of ["very_slow", "slow", "normal", "fast", "very_fast"] as const) {
@@ -497,6 +634,13 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
     stored.push({ ...DEFAULT_VOICE_V2, style }, { ...DEFAULT_VOICE_V2, style, language: { preferred: "he" } });
   }
   stored.push({ ...DEFAULT_VOICE_V2, sampleStyle: "dynamic", language: { preferred: "es" } });
+  // A preset dropped on an engine hiding the speed (its speed kept), with and without a v1 pace.
+  stored.push(
+    { ...DEFAULT_VOICE_V2, presetSpeed: "dynamic", style: { warmth: 4, emotion: 3 } },
+    { ...DEFAULT_VOICE_V2, presetSpeed: "calm", style: { emotion: 3 }, language: { preferred: "he" } },
+    { ...DEFAULT_VOICE_V2, presetSpeed: "calm", pace: "fast", style: { warmth: 3, emotion: 1 } },
+    { ...DEFAULT_VOICE_V2, presetSpeed: "dynamic" },
+  );
 
   const other = (stop: number) => (stop === 4 ? 0 : 4);
   let checked = 0;
@@ -514,8 +658,15 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
       ["model", { model: null }],
     ];
     for (const [field, edit] of edits) {
-      const after = ok(applyTenantVoiceEdit(s, edit));
       for (const engine of ENGINES) {
+        // The edit is made on THIS engine's screen: a hidden control is not edited.
+        const shownHere = visible(engine);
+        const r = applyTenantVoiceEdit(s, edit, { visibleControls: shownHere });
+        if (field === "speed" && !shownHere.includes("speed")) {
+          assert.equal(r.ok, false, `${json(s)}: a hidden speed edit is refused on ${engine}`);
+          continue;
+        }
+        const after = ok(r);
         const x = parts(s, engine);
         const y = parts(after, engine);
         // The keys this edit may change: its own line; a style edit in preset
@@ -524,13 +675,19 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
           field === "language"
             ? ["language"]
             : field === "speed"
-              ? ["pace", "speed", "factor", ...(preset ? (["warmth", "emotion", "preset"] as const) : [])]
+              ? ["pace", "speed", "presetSpeed", "factor", ...(preset ? (["warmth", "emotion", "preset"] as const) : [])]
               : field === "warmth" || field === "emotion"
-                ? [field, ...(preset ? (["warmth", "emotion", "preset", "factor"] as const) : [])]
+                ? [field, ...(preset ? (["warmth", "emotion", "preset"] as const) : [])]
                 : [];
-        // In preset mode without a kept pace, the preset's own speed stop is
-        // written with the others (the preset carried that pace in its text).
-        if (preset && field !== "speed" && !base.pace) own.push("speed", "factor");
+        // In preset mode, on an engine that SHOWS the speed (openai), the
+        // preset's speed is written as its stop with the others (unless a v1
+        // pace is kept): the preset's factor becomes the stop's. On an engine
+        // that hides it, the speed part (sentence, preset words, pace, factor)
+        // stays byte-identical.
+        if (preset && field !== "speed" && shownHere.includes("speed")) {
+          own.push("factor");
+          if (!base.pace) own.push("speed");
+        }
         for (const k of Object.keys(x) as (keyof Parts)[]) {
           if (own.includes(k)) continue;
           assert.equal(json(y[k]), json(x[k]), `${json(s)} + ${field} on ${engine}: ${k} changed`);

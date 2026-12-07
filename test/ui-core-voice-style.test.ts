@@ -135,21 +135,63 @@ test("editScale on a preset account, per preset and key: all three stops written
   assert.deepEqual(editScale(v1("warm"), "emotion", 0)?.style, { emotion: 0 });
 });
 
-test("editScale equals the contract's own write for every stored shape × key × stop × viewer", () => {
+test("editScale equals the contract's own write for every stored shape × key × stop × viewer × engine", () => {
   const shapes: unknown[] = [DEFAULT_VOICE, DEFAULT_VOICE_V2, v2({ style: { warmth: 1 } }), v2({ style: { speed: 4, emotion: 0 } })];
   for (const style of VOICE_STYLES) for (const pace of ["very_slow", "normal", "fast"] as const) shapes.push(v1(style, pace));
+  // A preset dropped on an engine hiding the speed: its speed kept.
+  shapes.push(v2({ presetSpeed: "dynamic", style: { warmth: 4, emotion: 3 } }), v2({ presetSpeed: "calm", pace: "fast", style: { warmth: 3 } }));
+  const OPEN_ALL = { openai: KEYS, gemini: KEYS, xai: KEYS };
   for (const stored of shapes) {
     const parsed = parseVoiceV2(stored);
     assert.ok(parsed.ok);
-    for (const k of KEYS) {
-      for (const stop of [0, 1, 2, 3, 4] as const) {
-        const t = applyTenantVoiceEdit(stored, { style: { [k]: stop } });
-        assert.deepEqual(editScale(stored, k, stop), t.ok ? t.value : null);
-        const a = mergeVoiceV2(parsed.value, { style: { [k]: stop } });
-        assert.deepEqual(editScale(stored, k, stop, "admin"), a.ok ? a.value : null);
+    for (const engine of [undefined, "openai", "gemini", "xai"] as const) {
+      for (const opened of [{}, OPEN_ALL]) {
+        for (const viewer of ["tenant", "admin"] as const) {
+          // The controls this screen shows: ui-core's one per-engine source.
+          const visibleControls: StyleKey[] = styleControls(engine ?? parsed.value.engine, viewer, opened).map((c) => c.key);
+          for (const k of KEYS) {
+            for (const stop of [0, 1, 2, 3, 4] as const) {
+              const patch = { style: { [k]: stop } };
+              const want: ReturnType<typeof mergeVoiceV2> = viewer === "tenant" ? applyTenantVoiceEdit(stored, patch, { visibleControls }) : mergeVoiceV2(parsed.value, patch, { visibleControls });
+              assert.deepEqual(editScale(stored, k, stop, viewer, engine, opened), want.ok ? want.value : null);
+            }
+          }
+        }
       }
     }
   }
+  // Without an engine, editScale reads the stored voice's engine; the defaults are as released.
+  for (const stored of shapes) {
+    for (const k of KEYS) {
+      const t = applyTenantVoiceEdit(stored, { style: { [k]: 0 } });
+      assert.deepEqual(editScale(stored, k, 0), t.ok ? t.value : null, "auto = openai: every control shown");
+    }
+  }
+  assert.equal(editScale(DEFAULT_VOICE_V2, "warmth", 3, "tenant", "whisper-9"), null, "unknown engine: nothing to write");
+});
+
+test("editScale: a hidden control stays absent (a dynamic / calm preset on gemini / xai, a warmth edit)", () => {
+  for (const engine of ["gemini", "xai"] as const) {
+    for (const viewer of ["tenant", "admin"] as const) {
+      for (const style of ["dynamic", "calm"] as const) {
+        const stop = STYLE_PRESET_STOPS[style].warmth === 4 ? 0 : 4;
+        const r = editScale(v1(style), "warmth", stop, viewer, engine, { [engine]: ["warmth", "emotion"] });
+        assert.ok(r, `${style} ${engine} ${viewer}`);
+        assert.equal(r.sampleStyle, "warm", "the preset is dropped");
+        assert.equal(r.style?.speed, undefined, "the hidden speed is not written");
+        assert.equal(r.presetSpeed, style, "the preset's own speed is kept");
+        assert.deepEqual(r.style, { warmth: stop, emotion: STYLE_PRESET_STOPS[style].emotion });
+        // The speed scale (shown on another engine) still reads the preset's speed.
+        assert.equal(scaleState(r, "speed")?.stop, STYLE_PRESET_STOPS[style].speed);
+        // The hidden speed itself cannot be edited here.
+        assert.equal(editScale(r, "speed", 0, viewer, engine), null);
+      }
+    }
+  }
+  // The same edit on openai stores the triple, as released.
+  const o = editScale(v1("dynamic"), "warmth", 4, "admin", "openai");
+  assert.deepEqual(o?.style, { speed: 3, warmth: 4, emotion: 3 });
+  assert.equal(o?.presetSpeed, undefined);
 });
 
 test("editScale refuses (null, no throw) an unknown key, a stop off the scale, an unreadable voice or viewer", () => {
