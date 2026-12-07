@@ -5,3 +5,4 @@
 export * from './gemini-enums.js';
 export * from './realtime-provider.js';
 export * from './voice-profile.js';
+export * from './style-instructions.js';

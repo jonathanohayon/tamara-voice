@@ -59,3 +59,6 @@ export const STYLE_SELECTOR_TENANT_VISIBLE = false;
 /** Recommended voices, 3 female + 3 male, interleaved (picker and samples). */
 export const RECOMMENDED_VOICE_IDS = ["marin", "cedar", "coral", "ballad", "sage", "ash"];
 export const SAMPLE_LANGUAGES = ["fr", "he", "en"];
+// ── Contract v2: the style sliders and the call languages ──────────────
+// Tenant-safe data and helpers (no supplier name): see ./style.ts.
+export * from "./style.js";

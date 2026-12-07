@@ -1,0 +1,325 @@
+// The Voice contract v2. v1 (./contract.ts) is frozen and unchanged; v2 adds,
+// all OPTIONAL (absent = today's behaviour):
+//   - `style: { speed?, warmth?, emotion? }`: three sliders, integer stops
+//     0-4; the middle stop 2 is stored ABSENT (a write of 2 removes the key).
+//     `style.speed` replaces v1's `pace` (one meaning, see PACE_TO_SPEED_STOP).
+//   - `sampleStyle`: v1's `style` preset enum, renamed. Read-only for tenants.
+//   - `language: { preferred?, adapt? }`: preferred absent = "auto" (no
+//     preferred language); adapt absent = !languageLock.
+// Every other key is v1's, with v1's meaning and v1's validation (a v2 shape
+// is validated by reading it as the v1 shape it extends).
+//
+// Public API rule (as v1): no zod type is exported.
+import { z } from "zod";
+import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL } from "../catalogue/engines.js";
+import { DEFAULT_VOICE, parseVoice, VOICE_ENGINES } from "./contract.js";
+import { DEFAULT_VOICE_STYLE, VOICE_GENDER, VOICE_STYLES } from "./public.js";
+import { CALL_LANGUAGES, isPresetMode, PACE_TO_SPEED_STOP, SPEED_STOP_TO_PACE, STYLE_MIDDLE_STOP, STYLE_PRESET_PAIRS, STYLE_STOPS, } from "./style.js";
+export const VOICE_CONTRACT_VERSION_V2 = 2;
+// ── Schema of the keys v2 adds (the v1 keys are checked by parseVoice) ──
+const stopSchema = z.literal([...STYLE_STOPS]);
+const v2Schema = z
+    .object({
+    version: z.literal(VOICE_CONTRACT_VERSION_V2),
+    voiceId: z.unknown(),
+    sampleStyle: z.enum(VOICE_STYLES),
+    style: z
+        .object({ speed: stopSchema.optional(), warmth: stopSchema.optional(), emotion: stopSchema.optional() })
+        .strict()
+        .optional(),
+    language: z
+        .object({ preferred: z.enum(CALL_LANGUAGES).optional(), adapt: z.boolean().optional() })
+        .strict()
+        .optional(),
+    patience: z.unknown(),
+    bargeIn: z.unknown(),
+    keyTerms: z.unknown(),
+    pronunciations: z.unknown(),
+    noiseReduction: z.unknown(),
+    languageLock: z.unknown(),
+    engine: z.unknown(),
+    advanced: z.unknown(),
+})
+    .strict();
+const fail = (issue) => ({
+    ok: false,
+    error: `voice.${issue?.path.map(String).join(".") ?? ""}: ${issue?.message ?? "invalid"}`,
+});
+/** Only the keys off the middle stop; undefined when none is left. */
+function canonStyle(s) {
+    if (!s)
+        return undefined;
+    const out = {};
+    if (s.speed !== undefined && s.speed !== STYLE_MIDDLE_STOP)
+        out.speed = s.speed;
+    if (s.warmth !== undefined && s.warmth !== STYLE_MIDDLE_STOP)
+        out.warmth = s.warmth;
+    if (s.emotion !== undefined && s.emotion !== STYLE_MIDDLE_STOP)
+        out.emotion = s.emotion;
+    return Object.keys(out).length ? out : undefined;
+}
+function canonLanguage(l) {
+    if (!l)
+        return undefined;
+    const out = {};
+    if (l.preferred !== undefined)
+        out.preferred = l.preferred;
+    if (l.adapt !== undefined)
+        out.adapt = l.adapt;
+    return Object.keys(out).length ? out : undefined;
+}
+function build(v1, sampleStyle, style, language) {
+    const s = canonStyle(style);
+    const l = canonLanguage(language);
+    return {
+        version: VOICE_CONTRACT_VERSION_V2,
+        voiceId: v1.voiceId,
+        sampleStyle,
+        ...(s ? { style: s } : {}),
+        ...(l ? { language: l } : {}),
+        patience: v1.patience,
+        bargeIn: v1.bargeIn,
+        keyTerms: v1.keyTerms,
+        pronunciations: v1.pronunciations,
+        noiseReduction: v1.noiseReduction,
+        languageLock: v1.languageLock,
+        engine: v1.engine,
+        advanced: v1.advanced,
+    };
+}
+// ── v1 <-> v2 ───────────────────────────────────────────────────────────
+/**
+ * The v1 -> v2 reading: a v1 voice reads as v2 with sampleStyle = its style,
+ * style.speed = its pace's stop (normal = absent), and no warmth, emotion or
+ * language. Every other key is kept as is.
+ */
+export function voiceV1ToV2(v1) {
+    return build(v1, v1.style, { speed: PACE_TO_SPEED_STOP[v1.pace] }, undefined);
+}
+/**
+ * The v1-compatible reading (for a consumer that knows only v1, e.g. the
+ * worker before it reads v2): style = sampleStyle, pace = the speed stop's
+ * pace. warmth, emotion and language have no v1 form and are left out: they
+ * reach a call only through the instruction builder (tamara-voice/engine).
+ * toVoiceV1(voiceV1ToV2(v)) equals v for every v1 voice.
+ */
+export function toVoiceV1(v) {
+    return {
+        version: 1,
+        voiceId: v.voiceId,
+        style: v.sampleStyle,
+        pace: SPEED_STOP_TO_PACE[v.style?.speed ?? STYLE_MIDDLE_STOP],
+        patience: v.patience,
+        bargeIn: v.bargeIn,
+        keyTerms: v.keyTerms,
+        pronunciations: v.pronunciations,
+        noiseReduction: v.noiseReduction,
+        languageLock: v.languageLock,
+        engine: v.engine,
+        advanced: v.advanced,
+    };
+}
+/** Today's behaviour for a receptionist with no settings (= DEFAULT_VOICE read as v2). */
+export const DEFAULT_VOICE_V2 = voiceV1ToV2(DEFAULT_VOICE);
+// ── Validation ──────────────────────────────────────────────────────────
+/**
+ * Strict read of a stored voice, v1 or v2, as v2. A v1 shape is checked by
+ * parseVoice and read with voiceV1ToV2. A v2 shape: unknown keys refused, the
+ * keys v2 adds checked here, every v1 key checked by parseVoice. The result
+ * is canonical: a middle stop or an empty object is dropped.
+ */
+export function parseVoiceV2(raw) {
+    if (raw && typeof raw === "object" && raw.version === 1) {
+        const r = parseVoice(raw);
+        return r.ok ? { ok: true, value: voiceV1ToV2(r.value) } : r;
+    }
+    const r = v2Schema.safeParse(raw);
+    if (!r.success)
+        return fail(r.error.issues[0]);
+    const { sampleStyle, style, language, version: _version, ...shared } = r.data;
+    const v1 = parseVoice({
+        ...shared,
+        version: 1,
+        style: sampleStyle,
+        pace: SPEED_STOP_TO_PACE[style?.speed ?? STYLE_MIDDLE_STOP],
+    });
+    if (!v1.ok)
+        return v1;
+    return { ok: true, value: build(v1.value, sampleStyle, style, language) };
+}
+const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+/** Applies the style / language / advanced parts of a write; the rest is overlaid. */
+function mergeInto(stored, p, clearCustomSpeed) {
+    const next = { ...stored, ...p, version: VOICE_CONTRACT_VERSION_V2 };
+    const advancedPatch = isObj(p.advanced) ? p.advanced : {};
+    next.advanced = { ...stored.advanced, ...advancedPatch };
+    if ("style" in p) {
+        if (!isObj(p.style)) {
+            next.style = p.style; // refused by the parse below
+        }
+        else {
+            const sp = p.style;
+            const style = { ...stored.style, ...sp };
+            // The preset rule: the first edit of warmth or emotion on an account
+            // still on an old preset writes BOTH stops (the edited one, and the
+            // preset's pair value for the other) and drops the preset. A write
+            // equal to the pair the sliders show is not an edit.
+            if (isPresetMode(stored) && !("sampleStyle" in p)) {
+                const pair = STYLE_PRESET_PAIRS[stored.sampleStyle];
+                const edited = ("warmth" in sp && sp.warmth !== pair.warmth) || ("emotion" in sp && sp.emotion !== pair.emotion);
+                if (edited) {
+                    style.warmth = "warmth" in sp ? sp.warmth : pair.warmth;
+                    style.emotion = "emotion" in sp ? sp.emotion : pair.emotion;
+                    next.sampleStyle = DEFAULT_VOICE_STYLE;
+                }
+                else {
+                    delete style.warmth;
+                    delete style.emotion;
+                }
+            }
+            next.style = style;
+            // As v1's pace: a write of the speed clears the admin's custom speed,
+            // unless the same write sets one.
+            if (clearCustomSpeed && "speed" in sp && !("speed" in advancedPatch)) {
+                next.advanced.speed = null;
+            }
+        }
+    }
+    // An admin picking an old preset goes back to preset mode: warmth and
+    // emotion are cleared unless the same write sets them.
+    if ("sampleStyle" in p && p.sampleStyle !== DEFAULT_VOICE_STYLE && isObj(next.style)) {
+        const sp = isObj(p.style) ? p.style : {};
+        const style = { ...next.style };
+        if (!("warmth" in sp))
+            delete style.warmth;
+        if (!("emotion" in sp))
+            delete style.emotion;
+        next.style = style;
+    }
+    if ("language" in p) {
+        if (!isObj(p.language)) {
+            next.language = p.language; // refused by the parse below
+        }
+        else {
+            const language = { ...stored.language, ...p.language };
+            // "auto" = no preferred language: a write of it removes the key.
+            if (language.preferred === "auto")
+                delete language.preferred;
+            next.language = language;
+        }
+    }
+    return parseVoiceV2(next);
+}
+/**
+ * Applies a partial write (an ADMIN screen save) onto a stored v2 voice.
+ * `style`, `language` and `advanced` merge key by key; a style stop of 2
+ * removes its key; `language.preferred: "auto"` removes the preferred
+ * language. Unknown keys are refused; every key the write does not name is
+ * kept. Writing style.speed clears advanced.speed unless the same write sets
+ * one (v1's pace rule).
+ */
+export function mergeVoiceV2(stored, patch) {
+    if (!isObj(patch))
+        return { ok: false, error: "voice: invalid" };
+    if ("version" in patch && patch.version !== VOICE_CONTRACT_VERSION_V2) {
+        return { ok: false, error: "voice.version: a write must be a v2 shape" };
+    }
+    return mergeInto(stored, patch, true);
+}
+// ── The tenant validator ────────────────────────────────────────────────
+/** The only keys a tenant body may carry. `model` is the engine model (advanced.model). */
+export const TENANT_VOICE_KEYS = ["voiceId", "style", "language", "engine", "model"];
+/**
+ * The admin keys: never taken from a tenant body, always from the stored
+ * voice (paths into VoiceV2). sampleStyle is read-only for tenants, but the
+ * preset rule resets it on the first warmth / emotion edit.
+ */
+export const VOICE_V2_ADMIN_KEYS = [
+    "patience",
+    "bargeIn",
+    "keyTerms",
+    "pronunciations",
+    "noiseReduction",
+    "languageLock",
+    "advanced.speed",
+    "advanced.languageHint",
+    "advanced.voiceOverrides",
+    "advanced.minInterruptionMs",
+    "advanced.idleHangupSec",
+    "advanced.maxDurationMin",
+    "advanced.fillers",
+    "advanced.speakingStyle",
+    "advanced.openaiTurnMode",
+    "advanced.openaiEagerness",
+    "advanced.openaiNoiseReduction",
+    "advanced.openaiReasoning",
+    "advanced.grokReasoning",
+];
+const CATALOGUE_DEFAULT_MODEL = {
+    gemini: DEFAULT_GEMINI_LIVE_MODEL,
+    xai: DEFAULT_GROK_VOICE_MODEL,
+};
+const provider = (e) => (e === "auto" ? "openai" : e);
+const at = (v, path) => path.split(".").reduce((o, k) => (isObj(o) ? o[k] : undefined), v);
+/**
+ * A tenant's save. The server re-reads `stored` (v1 or v2) and OVERLAYS only
+ * the tenant keys: voiceId, style (speed / warmth / emotion), language
+ * (preferred / adapt), engine, model. Every admin key comes from `stored`.
+ *
+ * A body carrying ANY other key (an admin key, sampleStyle, version, an
+ * unknown key), even with the stored value, is REFUSED as a whole: nothing is
+ * written, so the stored value stands. The same for a voice id outside the
+ * voice table and a model outside the offered list: a tenant's free text is
+ * never accepted. Changing the engine without naming a model resets the model
+ * to the new engine's default. The preset rule applies (see mergeVoiceV2).
+ */
+export function applyTenantVoiceEdit(stored, tenantBody, options = {}) {
+    const s = parseVoiceV2(stored);
+    if (!s.ok)
+        return { ok: false, error: `stored ${s.error}` };
+    if (!isObj(tenantBody))
+        return { ok: false, error: "voice: invalid" };
+    for (const key of Object.keys(tenantBody)) {
+        if (!TENANT_VOICE_KEYS.includes(key)) {
+            return { ok: false, error: `voice.${key}: not editable by a tenant` };
+        }
+    }
+    const b = tenantBody;
+    if ("voiceId" in b && !(typeof b.voiceId === "string" && Object.hasOwn(VOICE_GENDER, b.voiceId))) {
+        return { ok: false, error: "voice.voiceId: not a voice of the table" };
+    }
+    if ("engine" in b && !VOICE_ENGINES.includes(b.engine)) {
+        return { ok: false, error: "voice.engine: not an engine" };
+    }
+    const patch = {};
+    if ("voiceId" in b)
+        patch.voiceId = b.voiceId;
+    if ("style" in b)
+        patch.style = b.style;
+    if ("language" in b)
+        patch.language = b.language;
+    if ("engine" in b)
+        patch.engine = b.engine;
+    const engine = provider(("engine" in b ? b.engine : s.value.engine));
+    if ("model" in b) {
+        const m = b.model;
+        const offered = [...(options.models?.[engine] ?? []), CATALOGUE_DEFAULT_MODEL[engine]];
+        if (m !== null && !(typeof m === "string" && offered.includes(m))) {
+            return { ok: false, error: "voice.model: not a model offered for this engine" };
+        }
+        patch.advanced = { model: m };
+    }
+    else if ("engine" in b && b.engine !== s.value.engine) {
+        patch.advanced = { model: null };
+    }
+    const r = mergeInto(s.value, patch, false);
+    if (!r.ok)
+        return r;
+    // Defence in depth: no admin key may differ from the stored voice.
+    for (const path of VOICE_V2_ADMIN_KEYS) {
+        if (JSON.stringify(at(r.value, path)) !== JSON.stringify(at(s.value, path))) {
+            return { ok: false, error: `voice.${path}: not editable by a tenant` };
+        }
+    }
+    return r;
+}
