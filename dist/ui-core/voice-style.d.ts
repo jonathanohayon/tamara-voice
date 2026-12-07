@@ -1,7 +1,11 @@
 import type { RealtimeProvider } from "../catalogue/engines.js";
 import { type VoiceV2 } from "../profile/contract-v2.js";
 import { type CallLanguage, type StyleSetting, type StyleStop } from "../profile/style.js";
-/** The engine a control set is drawn for. "auto" reads as the default engine, as the contract does. */
+/**
+ * The engine a control set is drawn for: a RESOLVED engine, the one the calls
+ * run on. "auto" is never resolved here: the caller resolves it. Every ui-core
+ * function given "auto" (or an unknown value) shows nothing and writes nothing.
+ */
 export type StyleEngine = RealtimeProvider;
 export type StyleViewer = "tenant" | "admin";
 /** A style setting (speed / warmth / emotion). */
@@ -28,7 +32,8 @@ export type StyleControl = {
  * - warmth / emotion: a tenant sees one only once opened for that engine; an
  *   admin always sees them, `inTest` until opened.
  * A control the engine does not honour is ABSENT (never shown disabled). An
- * unknown engine or viewer shows nothing.
+ * unknown engine or viewer shows nothing. Pass the engine the calls run on;
+ * "auto" must be resolved by the caller ("auto" → nothing shown).
  */
 export declare function styleControls(engine: unknown, viewer: unknown, opened?: OpenedStyles): readonly StyleControl[];
 export type ScaleState = {
@@ -56,10 +61,12 @@ export declare function scaleState(stored: unknown, key: unknown): ScaleState | 
  * (styleControls(engine, viewer, opened)) as `visibleControls`: on an engine
  * that hides the speed (gemini / xai), a speed edit is refused and dropping a
  * preset leaves the speed absent (the preset's own speed is kept). `engine`
- * defaults to the stored voice's engine. Refused (unreadable voice, unknown
- * key or engine, stop outside 0..4, a hidden speed) → null: nothing to write.
+ * is REQUIRED: pass the engine the calls run on; "auto" must be resolved by
+ * the caller ("auto", missing or unknown → null). Refused (unreadable voice,
+ * unknown key, viewer or engine, stop outside 0..4, a hidden speed) → null:
+ * nothing to write.
  */
-export declare function editScale(stored: unknown, key: unknown, stop: unknown, viewer?: StyleViewer, engine?: unknown, opened?: OpenedStyles): VoiceV2 | null;
+export declare function editScale(stored: unknown, key: unknown, stop: unknown, viewer: StyleViewer, engine: StyleEngine, opened?: OpenedStyles): VoiceV2 | null;
 /** Which languages each engine and each voice speaks (data from the site's catalogue). */
 export type VoiceLanguageCatalogue = {
     readonly engines: Partial<Record<StyleEngine, readonly string[]>>;
@@ -74,6 +81,7 @@ export type CallLanguageChoice = {
 /**
  * The preferred languages offered for an engine and a voice: those the
  * catalogue says BOTH speak (unknown = not spoken). Unknown engine or voice →
- * none offered.
+ * none offered. Pass the engine the calls run on; "auto" must be resolved by
+ * the caller ("auto" → none offered).
  */
 export declare function callLanguages(engine: unknown, voiceId: unknown, catalogue: VoiceLanguageCatalogue, accountLanguage?: unknown): CallLanguageChoice;

@@ -36,9 +36,8 @@ const ENGINES = ["openai", "gemini", "xai"];
 /** Settings gated by the by-ear test (hidden from tenants until opened). */
 const GATED = ["warmth", "emotion"];
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+/** A resolved engine, else null. Strict: "auto" is NOT mapped to a default engine (the caller resolves it). */
 function readEngine(engine) {
-    if (engine === "auto")
-        return "openai";
     return typeof engine === "string" && ENGINES.includes(engine) ? engine : null;
 }
 function isStyleKey(key) {
@@ -56,7 +55,8 @@ function isOpened(opened, engine, key) {
  * - warmth / emotion: a tenant sees one only once opened for that engine; an
  *   admin always sees them, `inTest` until opened.
  * A control the engine does not honour is ABSENT (never shown disabled). An
- * unknown engine or viewer shows nothing.
+ * unknown engine or viewer shows nothing. Pass the engine the calls run on;
+ * "auto" must be resolved by the caller ("auto" → nothing shown).
  */
 export function styleControls(engine, viewer, opened = {}) {
     const e = readEngine(engine);
@@ -104,10 +104,12 @@ export function scaleState(stored, key) {
  * (styleControls(engine, viewer, opened)) as `visibleControls`: on an engine
  * that hides the speed (gemini / xai), a speed edit is refused and dropping a
  * preset leaves the speed absent (the preset's own speed is kept). `engine`
- * defaults to the stored voice's engine. Refused (unreadable voice, unknown
- * key or engine, stop outside 0..4, a hidden speed) → null: nothing to write.
+ * is REQUIRED: pass the engine the calls run on; "auto" must be resolved by
+ * the caller ("auto", missing or unknown → null). Refused (unreadable voice,
+ * unknown key, viewer or engine, stop outside 0..4, a hidden speed) → null:
+ * nothing to write.
  */
-export function editScale(stored, key, stop, viewer = "tenant", engine, opened = {}) {
+export function editScale(stored, key, stop, viewer, engine, opened = {}) {
     if (!isStyleKey(key) || !STYLE_STOPS.includes(stop))
         return null;
     if (viewer !== "tenant" && viewer !== "admin")
@@ -115,7 +117,7 @@ export function editScale(stored, key, stop, viewer = "tenant", engine, opened =
     const s = parseVoiceV2(stored);
     if (!s.ok)
         return null;
-    const e = readEngine(engine === undefined ? s.value.engine : engine);
+    const e = readEngine(engine);
     if (!e)
         return null;
     const visibleControls = styleControls(e, viewer, opened).map((c) => c.key);
@@ -132,7 +134,8 @@ function listFor(table, k) {
 /**
  * The preferred languages offered for an engine and a voice: those the
  * catalogue says BOTH speak (unknown = not spoken). Unknown engine or voice →
- * none offered.
+ * none offered. Pass the engine the calls run on; "auto" must be resolved by
+ * the caller ("auto" → none offered).
  */
 export function callLanguages(engine, voiceId, catalogue, accountLanguage) {
     const e = readEngine(engine);
