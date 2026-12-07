@@ -8,6 +8,7 @@
 // contract's own write (applyTenantVoiceEdit for a tenant, mergeVoiceV2 for
 // an admin). Nothing here re-implements the preset rule.
 
+import { isCallStartLanguage } from "../catalogue/call-start-languages.js";
 import type { RealtimeProvider } from "../catalogue/engines.js";
 import { applyTenantVoiceEdit, mergeVoiceV2, parseVoiceV2, type VoiceV2 } from "../profile/contract-v2.js";
 import {
@@ -204,7 +205,7 @@ export type VoiceLanguageCatalogue = {
 };
 
 export type CallLanguageChoice = {
-  /** The preferred languages offered, in CALL_LANGUAGES order. No "auto". */
+  /** The preferred languages offered, in CALL_LANGUAGES order, only CALL_START_LANGUAGES. No "auto". */
   readonly offered: readonly CallLanguage[];
   /** The account's language if offered, else the first offered; null when none is. */
   readonly defaultLanguage: CallLanguage | null;
@@ -220,14 +221,15 @@ function listFor(table: unknown, k: string): readonly unknown[] {
  * The preferred languages offered for an engine and a voice: those the
  * catalogue says BOTH speak (unknown = not spoken). Unknown engine or voice →
  * none offered. Pass the engine the calls run on; "auto" must be resolved by
- * the caller ("auto" → none offered).
+ * the caller ("auto" → none offered). Only a language a call can start in
+ * (CALL_START_LANGUAGES) is offered: the select never offers one the worker refuses.
  */
 export function callLanguages(engine: unknown, voiceId: unknown, catalogue: VoiceLanguageCatalogue, accountLanguage?: unknown): CallLanguageChoice {
   const e = readEngine(engine);
   if (!e || typeof voiceId !== "string" || !catalogue || typeof catalogue !== "object") return { offered: [], defaultLanguage: null };
   const byEngine = listFor(catalogue.engines, e);
   const byVoice = listFor(catalogue.voices, voiceId);
-  const offered = CALL_LANGUAGES.filter((l) => byEngine.includes(l) && byVoice.includes(l));
+  const offered = CALL_LANGUAGES.filter((l) => isCallStartLanguage(l) && byEngine.includes(l) && byVoice.includes(l));
   const account = offered.find((l) => l === accountLanguage);
   return { offered, defaultLanguage: account ?? offered[0] ?? null };
 }

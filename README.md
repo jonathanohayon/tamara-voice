@@ -54,6 +54,8 @@ v2 (`VOICE_CONTRACT_VERSION_V2 = 2`, `VoiceV2`, `DEFAULT_VOICE_V2`) adds, all **
 - `presetTone`: the same for the **tone**: an old preset with a tone of its own (`professional`, `dynamic`, `calm`, `TONE_PRESETS`) whose warmth / emotion text is kept after the preset was dropped by a speed edit while warmth / emotion were hidden (the rollout gate). The call keeps that preset's tone words (`presetToneWords`: its text without its speed words); the warmth / emotion sliders show the preset's stops. Read-only, never stored with an old preset nor with `style.warmth` / `style.emotion`. A preset's tone is ONE text for warmth and emotion, so the first warmth or emotion edit (once shown) writes **both** tone stops (the edited one and the shown value) and removes it; an admin picking a preset removes it too.
 - `language: { preferred?, adapt? }`: `preferred` is one of `fr`, `en`, `he`, `es`, `ar`, `ru` (`CALL_LANGUAGES`); absent = "auto" (no preferred language). `adapt` is admin-only (adapt = `!languageLock`) and has no effect on the text in v0.3.0: the admin's `languageLock` is the only thing that stops the adaptation.
 
+**The languages a call can start in: `CALL_START_LANGUAGES`** (`fr`, `he`, `en`), with `isCallStartLanguage(x)` and the type `CallStartLanguage`, exported by `tamara-voice/catalogue` (the call worker) and re-exported by `tamara-voice/public` (tenant code: language codes only, no supplier data). It is the ONE set shared by the web app and the worker. **Rule: the select never offers a language the worker refuses; adding one = a worker change + this constant** (`es`, `ar`, `ru` come later, after a worker change and a by-ear check). ui-core's `callLanguages` offers only these (in `CALL_LANGUAGES` order). It restricts the **offer** only: `parseVoiceV2` still accepts every `CALL_LANGUAGES` value, so a stored `es` / `ar` / `ru` stays readable (no data refusal).
+
 Every other key is v1's, with v1's meaning and validation.
 
 - `parseVoiceV2(raw)`: strict read of a stored voice, **v1 or v2**, as v2 (unknown keys refused; the result is canonical). A v1 shape reads as v2 with `sampleStyle` = its `style`, its pace kept as `pace`, and no style stop or language (`voiceV1ToV2`).
@@ -122,6 +124,10 @@ Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a 
 - **A resolved engine only (ui-core).** `editScale(stored, key, stop, viewer, engine, opened?)` requires `viewer` and `engine`; `"auto"`, a missing or an unknown engine → `editScale` null, `styleControls` `[]`, `callLanguages` `{ offered: [], defaultLanguage: null }`. Pass the engine the calls run on.
 - **`scaleState()`** shows the value the call uses when a marker carries it: `{ stop: <the preset's>, isDefault: false, fromPreset: true }`.
 - **Exports:** every entry has a `default` condition (the same ESM file as `import`), so standard resolvers need no shim.
+
+## Changes in v0.4.1
+
+- **`CALL_START_LANGUAGES` (`fr`, `he`, `en`)**, exported by `tamara-voice/catalogue` and `tamara-voice/public`, with `isCallStartLanguage`: the languages a call can start in. ui-core's `callLanguages` now offers only these (`es` / `ar` / `ru` are no longer offered); `defaultLanguage` is one of the offered or null. The v2 contract is unchanged: a stored `es` / `ar` / `ru` still parses.
 
 ## Development
 

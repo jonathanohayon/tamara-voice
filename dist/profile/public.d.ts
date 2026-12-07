@@ -29,3 +29,4 @@ export declare const RECOMMENDED_VOICE_IDS: readonly ["marin", "cedar", "coral",
 export declare const SAMPLE_LANGUAGES: readonly ["fr", "he", "en"];
 export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
 export * from "./style.js";
+export { CALL_START_LANGUAGES, isCallStartLanguage, type CallStartLanguage } from "../catalogue/call-start-languages.js";

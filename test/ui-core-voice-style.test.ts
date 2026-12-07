@@ -308,7 +308,7 @@ const CATALOGUE: VoiceLanguageCatalogue = {
 };
 
 test("callLanguages: the languages BOTH the engine and the voice speak, in the fixed order, no « auto »", () => {
-  assert.deepEqual(callLanguages("openai", "marin", CATALOGUE, "fr"), { offered: ["fr", "en", "he", "es"], defaultLanguage: "fr" });
+  assert.deepEqual(callLanguages("openai", "marin", CATALOGUE, "fr"), { offered: ["fr", "en", "he"], defaultLanguage: "fr" }, "es is spoken but no call can start in it");
   assert.deepEqual(callLanguages("openai", "cedar", CATALOGUE, "he"), { offered: ["fr", "en"], defaultLanguage: "fr" }, "the voice lacks he");
   assert.deepEqual(callLanguages("openai", "mock_no_fr", CATALOGUE, "fr"), { offered: ["en", "he"], defaultLanguage: "en" });
   assert.deepEqual(callLanguages("gemini", "marin", CATALOGUE, "en"), { offered: ["fr", "en"], defaultLanguage: "en" });

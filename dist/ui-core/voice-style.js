@@ -7,6 +7,7 @@
 // read goes through parseVoiceV2 + displayedStyle, an edit goes through the
 // contract's own write (applyTenantVoiceEdit for a tenant, mergeVoiceV2 for
 // an admin). Nothing here re-implements the preset rule.
+import { isCallStartLanguage } from "../catalogue/call-start-languages.js";
 import { applyTenantVoiceEdit, mergeVoiceV2, parseVoiceV2 } from "../profile/contract-v2.js";
 import { CALL_LANGUAGES, displayedStyle, isPresetMode, STYLE_MIDDLE_STOP, STYLE_SETTINGS, STYLE_STOPS, } from "../profile/style.js";
 // ── Message keys ─────────────────────────────────────────────────────────
@@ -152,7 +153,8 @@ function listFor(table, k) {
  * The preferred languages offered for an engine and a voice: those the
  * catalogue says BOTH speak (unknown = not spoken). Unknown engine or voice →
  * none offered. Pass the engine the calls run on; "auto" must be resolved by
- * the caller ("auto" → none offered).
+ * the caller ("auto" → none offered). Only a language a call can start in
+ * (CALL_START_LANGUAGES) is offered: the select never offers one the worker refuses.
  */
 export function callLanguages(engine, voiceId, catalogue, accountLanguage) {
     const e = readEngine(engine);
@@ -160,7 +162,7 @@ export function callLanguages(engine, voiceId, catalogue, accountLanguage) {
         return { offered: [], defaultLanguage: null };
     const byEngine = listFor(catalogue.engines, e);
     const byVoice = listFor(catalogue.voices, voiceId);
-    const offered = CALL_LANGUAGES.filter((l) => byEngine.includes(l) && byVoice.includes(l));
+    const offered = CALL_LANGUAGES.filter((l) => isCallStartLanguage(l) && byEngine.includes(l) && byVoice.includes(l));
     const account = offered.find((l) => l === accountLanguage);
     return { offered, defaultLanguage: account ?? offered[0] ?? null };
 }
