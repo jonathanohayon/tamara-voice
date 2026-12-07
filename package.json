@@ -24,6 +24,10 @@
       "types": "./dist/ui-core/index.d.ts",
       "import": "./dist/ui-core/index.js"
     },
+    "./ui-core/voice-style": {
+      "types": "./dist/ui-core/voice-style.d.ts",
+      "import": "./dist/ui-core/voice-style.js"
+    },
     "./contract.json": "./dist/profile/contract.json",
     "./package.json": "./package.json"
   },
