@@ -120,13 +120,31 @@ export type ScaleState = {
   readonly stop: StyleStop;
   /** « par défaut »: the middle stop, stored absent, and no preset. */
   readonly isDefault: boolean;
-  /** The account is still on an old preset: the stop is the preset's. */
+  /**
+   * The stop is an old preset's: the account is still on it, or the call
+   * takes this setting from it through a kept marker (`presetSpeed` /
+   * `presetTone`).
+   */
   readonly fromPreset: boolean;
 };
 
 /**
- * What a scale shows for a STORED voice (v1 or v2). A preset account shows
- * the preset's stops and is never « par défaut ». Unreadable voice or
+ * Whether the CALL takes this setting from a kept preset marker: the setting
+ * itself absent, and `presetSpeed` (for speed) or `presetTone` (for warmth /
+ * emotion) carrying the preset's words. A kept v1 pace is the speed the call
+ * keeps before any marker, so the speed is then not the marker's.
+ */
+function fromMarker(v: VoiceV2, key: StyleKey): boolean {
+  if (v.style?.[key] !== undefined) return false;
+  if (key === "speed") return v.presetSpeed !== undefined && v.pace === undefined;
+  return v.presetTone !== undefined;
+}
+
+/**
+ * What a scale shows for a STORED voice (v1 or v2): what the call does. A
+ * preset account shows the preset's stops and is never « par défaut »; so is
+ * a setting the call takes from a kept preset marker (the preset's stop,
+ * `fromPreset`). A setting with its own stop shows it. Unreadable voice or
  * unknown key → null (show nothing).
  */
 export function scaleState(stored: unknown, key: unknown): ScaleState | null {
@@ -135,6 +153,7 @@ export function scaleState(stored: unknown, key: unknown): ScaleState | null {
   if (!r.ok) return null;
   const preset = isPresetMode(r.value);
   const stop = displayedStyle(r.value)[key];
+  if (!preset && fromMarker(r.value, key)) return { stop, isDefault: false, fromPreset: true };
   return { stop, isDefault: !preset && stop === STYLE_MIDDLE_STOP, fromPreset: preset };
 }
 
