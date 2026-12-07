@@ -293,8 +293,8 @@ test("two entries: tamara-voice/ui-core stays the light mic machine; voice-style
     const imports = [...code.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]!);
     for (const p of imports) assert.equal(p, "./mic.js", `${f}: imports only ./mic (no contract, no zod, no catalogue): ${p}`);
   }
-  const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { exports: Record<string, { types: string; import: string }> };
-  assert.deepEqual(pkg.exports["./ui-core/voice-style"], { types: "./dist/ui-core/voice-style.d.ts", import: "./dist/ui-core/voice-style.js" });
+  const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { exports: Record<string, { types: string; import: string; default: string }> };
+  assert.deepEqual(pkg.exports["./ui-core/voice-style"], { types: "./dist/ui-core/voice-style.d.ts", import: "./dist/ui-core/voice-style.js", default: "./dist/ui-core/voice-style.js" });
   const mod = (await import("tamara-voice/ui-core/voice-style")) as Record<string, unknown>;
   for (const name of ["styleControls", "scaleState", "editScale", "callLanguages"]) assert.equal(typeof mod[name], "function", name);
   const mic = (await import("tamara-voice/ui-core")) as Record<string, unknown>;
