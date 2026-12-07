@@ -11,8 +11,15 @@
 import type { RealtimeProvider } from '../catalogue/engines.js';
 import { VOICE_STYLE_PRESETS } from '../profile/contract.js';
 import { parseVoiceV2, type VoiceV2 } from '../profile/contract-v2.js';
-import type { VoicePace, VoiceStyle } from '../profile/public.js';
-import { isPresetMode, STYLE_MIDDLE_STOP, type CallLanguage, type StyleSetting, type StyleStop } from '../profile/style.js';
+import { VOICE_STYLES, type VoicePace, type VoiceStyle } from '../profile/public.js';
+import {
+  CALL_LANGUAGES,
+  isPresetMode,
+  STYLE_MIDDLE_STOP,
+  type CallLanguage,
+  type StyleSetting,
+  type StyleStop,
+} from '../profile/style.js';
 
 type OffMiddleStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
 
@@ -163,6 +170,56 @@ export function languageInstructions(p: LanguageInput): string {
   if (!name) return '';
   return `Start the call in ${name} and keep to it. If the caller speaks another language, switch to the caller's language.`;
 }
+
+// ── Longest module text (computed, never typed by hand) ────────────────
+
+/** The engines the module writes style text for. */
+export const STYLE_ENGINES: readonly RealtimeProvider[] = ['openai', 'gemini', 'xai'];
+
+const longest = (texts: readonly string[]): number => texts.reduce((m, t) => Math.max(m, t.length), 0);
+/** Length of the non-empty parts joined by one space (styleInstructions' join). */
+const joinedLength = (lengths: readonly number[]): number => {
+  const parts = lengths.filter((n) => n > 0);
+  return parts.length === 0 ? 0 : parts.reduce((a, b) => a + b, 0) + parts.length - 1;
+};
+
+/**
+ * The longest text styleInstructions() can return on `engine`, computed from
+ * the module's own data (STYLE_SENTENCES, VOICE_STYLE_PRESETS): its speed
+ * part (the longest speed sentence + the longest kept preset speed words, on
+ * engines without a native speed) and its tone part (the longest of: a
+ * preset's text, a kept preset's tone words, the longest warmth + emotion
+ * sentences). A new or longer sentence raises it automatically; a test
+ * brute-forces every input combination and checks none exceeds it.
+ */
+export function maxStyleInstructionsLength(engine: RealtimeProvider): number {
+  const parts: number[] = [];
+  if (!NATIVE_SPEED_ENGINES.has(engine)) {
+    parts.push(longest(Object.values(STYLE_SENTENCES.speed)));
+    parts.push(longest(VOICE_STYLES.map((s) => presetSpeedWords(s, engine))));
+  }
+  parts.push(
+    Math.max(
+      longest(VOICE_STYLES.map((s) => VOICE_STYLE_PRESETS[s]?.[engine]?.instruction ?? '')),
+      longest(VOICE_STYLES.map((s) => presetToneWords(s, engine))),
+      joinedLength([longest(Object.values(STYLE_SENTENCES.warmth)), longest(Object.values(STYLE_SENTENCES.emotion))]),
+    ),
+  );
+  return joinedLength(parts);
+}
+
+/** The longest text languageInstructions() can return (over CALL_LANGUAGES). */
+export const MAX_LANGUAGE_INSTRUCTIONS_LENGTH: number = longest(
+  CALL_LANGUAGES.map((l) => languageInstructions({ language: { preferred: l }, languageLock: false })),
+);
+
+/**
+ * The longest text the module itself puts in the served speakingStyle: the
+ * longest styleInstructions() over every engine, a space, the longest
+ * languageInstructions(). Computed, so a new sentence is never cut silently.
+ */
+export const MAX_MODULE_STYLE_LENGTH: number =
+  Math.max(...STYLE_ENGINES.map(maxStyleInstructionsLength)) + 1 + MAX_LANGUAGE_INSTRUCTIONS_LENGTH;
 
 /** The style of a call, for one engine: one speed form only (see callStyle). */
 export interface CallStyle {

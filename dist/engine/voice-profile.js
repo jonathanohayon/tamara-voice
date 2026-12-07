@@ -12,6 +12,7 @@
  * folds its two extra ends into fields the worker reads before serving).
  */
 import { ActivityHandling, EndSensitivity, StartSensitivity } from './gemini-enums.js';
+import { MAX_MODULE_STYLE_LENGTH } from './style-instructions.js';
 /** Mirror of the web DEFAULT_VOICE_PROFILE (2026-11-03 behaviour). */
 export const DEFAULT_VOICE_PROFILE = {
     turnSensitivity: 3,
@@ -33,6 +34,19 @@ export const DEFAULT_VOICE_PROFILE = {
     openaiReasoning: 'default',
     grokReasoning: 'high',
 };
+/**
+ * The cap on the ADMIN's own free text in the speaking style (the web caps
+ * it before serving; equal to the v1 contract's advanced.speakingStyle limit).
+ */
+export const ADMIN_STYLE_MAX = 300;
+/**
+ * The cap resolveVoiceProfile applies to the SERVED speakingStyle. The web
+ * serves [styleInstructions, languageInstructions, the admin's text] joined
+ * by a space; only the admin's part is capped (ADMIN_STYLE_MAX), so the cap
+ * here is the admin's cap + 1 + the module's own longest text
+ * (MAX_MODULE_STYLE_LENGTH, computed): the module's sentences are never cut.
+ */
+export const SPEAKING_STYLE_MAX = ADMIN_STYLE_MAX + 1 + MAX_MODULE_STYLE_LENGTH;
 /** Profile from the agent config; anything missing or invalid -> default. */
 export function resolveVoiceProfile(raw) {
     const r = (raw && typeof raw === 'object' ? raw : {});
@@ -64,7 +78,7 @@ export function resolveVoiceProfile(raw) {
                 .slice(0, 50)
             : [],
         fillers: typeof r['fillers'] === 'boolean' ? r['fillers'] : d.fillers,
-        speakingStyle: typeof r['speakingStyle'] === 'string' ? r['speakingStyle'].slice(0, 300) : '',
+        speakingStyle: typeof r['speakingStyle'] === 'string' ? r['speakingStyle'].slice(0, SPEAKING_STYLE_MAX) : '',
         languageLock: typeof r['languageLock'] === 'boolean' ? r['languageLock'] : d.languageLock,
         openaiTurnMode: pick(r['openaiTurnMode'], ['server_vad', 'semantic_vad'], d.openaiTurnMode),
         openaiEagerness: pick(r['openaiEagerness'], ['auto', 'low', 'medium', 'high'], d.openaiEagerness),

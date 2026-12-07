@@ -38,6 +38,19 @@ export interface VoiceProfile {
 }
 /** Mirror of the web DEFAULT_VOICE_PROFILE (2026-11-03 behaviour). */
 export declare const DEFAULT_VOICE_PROFILE: VoiceProfile;
+/**
+ * The cap on the ADMIN's own free text in the speaking style (the web caps
+ * it before serving; equal to the v1 contract's advanced.speakingStyle limit).
+ */
+export declare const ADMIN_STYLE_MAX = 300;
+/**
+ * The cap resolveVoiceProfile applies to the SERVED speakingStyle. The web
+ * serves [styleInstructions, languageInstructions, the admin's text] joined
+ * by a space; only the admin's part is capped (ADMIN_STYLE_MAX), so the cap
+ * here is the admin's cap + 1 + the module's own longest text
+ * (MAX_MODULE_STYLE_LENGTH, computed): the module's sentences are never cut.
+ */
+export declare const SPEAKING_STYLE_MAX: number;
 /** Profile from the agent config; anything missing or invalid -> default. */
 export declare function resolveVoiceProfile(raw: unknown): VoiceProfile;
 /**
