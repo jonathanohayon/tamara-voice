@@ -99,11 +99,37 @@ test("golden: DEFAULT_VOICE_PROFILE (worker mirror) equals the worker's and the 
   same(engine.DEFAULT_VOICE_PROFILE, WEB_DEFAULT_VOICE_PROFILE, "DEFAULT_VOICE_PROFILE vs the web's");
 });
 
+/**
+ * The ONE intentional divergence from the worker's capture (v0.4.1): the
+ * served speakingStyle is capped at engine.SPEAKING_STYLE_MAX, no longer 300
+ * (the 300 cap is the admin's text only, applied by the web). The fixture is
+ * kept as captured; this gives the expected output under v0.4.1: the captured
+ * output with speakingStyle = the input cut at SPEAKING_STYLE_MAX. It differs
+ * from the captured output only on inputs longer than 300 characters.
+ */
+const expectedOutput = (name: string, r: Row): unknown => {
+  if (name !== "resolveVoiceProfile") return r.output;
+  const input = revive(r["input"]) as Record<string, unknown> | undefined;
+  const style = input && typeof input === "object" ? input["speakingStyle"] : undefined;
+  if (typeof style !== "string" || style.length <= 300) return r.output;
+  return { ...(r.output as Record<string, unknown>), speakingStyle: style.slice(0, engine.SPEAKING_STYLE_MAX) };
+};
+
+test("golden: the v0.4.1 speakingStyle cap diverges from the capture on exactly one row (310 characters, kept whole)", () => {
+  const diverging = golden.resolveVoiceProfile.filter((r) => ser(expectedOutput("resolveVoiceProfile", r)) !== ser(r.output));
+  assert.equal(diverging.length, 1);
+  assert.equal(diverging[0]!["name"], "speaking style capped at 300");
+  assert.equal((diverging[0]!.output as { speakingStyle: string }).speakingStyle.length, 300); // the worker's v0.4.0 cut
+  assert.equal(engine.resolveVoiceProfile(revive(diverging[0]!["input"])).speakingStyle.length, 310); // kept whole now
+});
+
 for (const [name, fn] of Object.entries(replay)) {
   test(`golden: ${name} on every captured input`, () => {
     const rows = golden[name] as Row[];
     assert.ok(rows.length > 0);
-    rows.forEach((r, i) => same((fn as (r: Row) => unknown)(r), r.output, `${name}[${i}]${r["name"] ? ` (${r["name"]})` : ""}`));
+    rows.forEach((r, i) =>
+      same((fn as (r: Row) => unknown)(r), expectedOutput(name, r), `${name}[${i}]${r["name"] ? ` (${r["name"]})` : ""}`),
+    );
   });
 }
 
@@ -129,7 +155,12 @@ test("golden: the whole fixture re-serialises byte-identically", () => {
   for (const [key, value] of Object.entries(golden)) {
     if (key in replay) {
       const fn = replay[key as keyof typeof replay] as (r: Row) => unknown;
-      rebuilt[key] = (value as Row[]).map((r) => ({ ...r, output: fn(r) }));
+      // A row on the documented v0.4.1 divergence keeps its captured output
+      // when the replay equals the expected v0.4.1 output (see expectedOutput).
+      rebuilt[key] = (value as Row[]).map((r) => {
+        const out = fn(r);
+        return { ...r, output: ser(out) === ser(expectedOutput(key, r)) ? r.output : out };
+      });
     } else if (key === "constants" || key === "engineLanguages") {
       rebuilt[key] = Object.fromEntries(Object.keys(value as object).map((k) => [k, cat[k]]));
     } else if (key === "geminiEnums") {

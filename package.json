@@ -1,6 +1,6 @@
 {
   "name": "tamara-voice",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "One voice-and-style module for the Tamara apps: the voice contract, catalogue, engine mapping and headless UI logic.",
   "type": "module",
   "exports": {

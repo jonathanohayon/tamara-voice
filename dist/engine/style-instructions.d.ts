@@ -10,7 +10,7 @@
  */
 import type { RealtimeProvider } from '../catalogue/engines.js';
 import { type VoiceV2 } from '../profile/contract-v2.js';
-import type { VoicePace, VoiceStyle } from '../profile/public.js';
+import { type VoicePace, type VoiceStyle } from '../profile/public.js';
 import { STYLE_MIDDLE_STOP, type CallLanguage, type StyleSetting, type StyleStop } from '../profile/style.js';
 type OffMiddleStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
 /**
@@ -75,6 +75,26 @@ type LanguageInput = Pick<VoiceV2, 'language' | 'languageLock'>;
  * `language.adapt` (admin-only) has no effect on the text in v0.3.0.
  */
 export declare function languageInstructions(p: LanguageInput): string;
+/** The engines the module writes style text for. */
+export declare const STYLE_ENGINES: readonly RealtimeProvider[];
+/**
+ * The longest text styleInstructions() can return on `engine`, computed from
+ * the module's own data (STYLE_SENTENCES, VOICE_STYLE_PRESETS): its speed
+ * part (the longest speed sentence + the longest kept preset speed words, on
+ * engines without a native speed) and its tone part (the longest of: a
+ * preset's text, a kept preset's tone words, the longest warmth + emotion
+ * sentences). A new or longer sentence raises it automatically; a test
+ * brute-forces every input combination and checks none exceeds it.
+ */
+export declare function maxStyleInstructionsLength(engine: RealtimeProvider): number;
+/** The longest text languageInstructions() can return (over CALL_LANGUAGES). */
+export declare const MAX_LANGUAGE_INSTRUCTIONS_LENGTH: number;
+/**
+ * The longest text the module itself puts in the served speakingStyle: the
+ * longest styleInstructions() over every engine, a space, the longest
+ * languageInstructions(). Computed, so a new sentence is never cut silently.
+ */
+export declare const MAX_MODULE_STYLE_LENGTH: number;
 /** The style of a call, for one engine: one speed form only (see callStyle). */
 export interface CallStyle {
     /** The stored contract version the style was read from (0 = unreadable: today's default). */
