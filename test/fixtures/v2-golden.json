@@ -687,6 +687,139 @@
             }
           }
         }
+      ],
+      "tenantEditsSpeedHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 4
+          },
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 4,
+            "emotion": 2
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound very warm and caring, with a smile in the voice.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Sound very warm and caring, with a smile in the voice.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound very warm and caring, with a smile in the voice.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": {
+            "emotion": 0
+          },
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 0
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.speed: the speed control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": null,
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "engines": {
+            "openai": {
+              "instruction": "",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "",
+              "speedFactor": 1
+            }
+          }
+        }
       ]
     },
     {
@@ -844,6 +977,141 @@
           "presetDropped": false,
           "sampleStyle": "professional",
           "stored": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            }
+          }
+        }
+      ],
+      "tenantEditsSpeedHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 4,
+            "emotion": 1
+          },
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 4,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 1,
+            "emotion": 0
+          },
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 1,
+            "emotion": 0
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a calm, courteous tone with only light friendliness. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Keep a calm, courteous tone with only light friendliness. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Keep a calm, courteous tone with only light friendliness. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.speed: the speed control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 2,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "presetDropped": false,
+          "sampleStyle": "professional",
+          "stored": null,
+          "presetSpeed": null,
           "displayed": {
             "speed": 2,
             "warmth": 1,
@@ -1044,6 +1312,141 @@
             }
           }
         }
+      ],
+      "tenantEditsSpeedHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 4,
+            "emotion": 3
+          },
+          "presetSpeed": "dynamic",
+          "displayed": {
+            "speed": 3,
+            "warmth": 4,
+            "emotion": 3
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "speedFactor": 1.08
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk pace. Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk pace. Sound very warm and caring, with a smile in the voice. Let the voice be lively, with natural variation in pitch and emphasis.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 3,
+            "emotion": 0
+          },
+          "presetSpeed": "dynamic",
+          "displayed": {
+            "speed": 3,
+            "warmth": 3,
+            "emotion": 0
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1.08
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk pace. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk pace. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.speed: the speed control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetSpeed": "dynamic",
+          "displayed": {
+            "speed": 3,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1.08
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk pace. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk pace. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 3,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "presetDropped": false,
+          "sampleStyle": "dynamic",
+          "stored": null,
+          "presetSpeed": null,
+          "displayed": {
+            "speed": 3,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+              "speedFactor": 1.08
+            },
+            "gemini": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+              "speedFactor": 1
+            }
+          }
+        }
       ]
     },
     {
@@ -1204,6 +1607,141 @@
           "presetDropped": false,
           "sampleStyle": "calm",
           "stored": null,
+          "displayed": {
+            "speed": 1,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+              "speedFactor": 0.92
+            },
+            "gemini": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+              "speedFactor": 1
+            }
+          }
+        }
+      ],
+      "tenantEditsSpeedHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 4,
+            "emotion": 1
+          },
+          "presetSpeed": "calm",
+          "displayed": {
+            "speed": 1,
+            "warmth": 4,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 0.92
+            },
+            "gemini": {
+              "instruction": "Speak slowly. Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak slowly. Sound very warm and caring, with a smile in the voice. Keep the delivery measured, with only slight emphasis on key words.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 3,
+            "emotion": 0
+          },
+          "presetSpeed": "calm",
+          "displayed": {
+            "speed": 1,
+            "warmth": 3,
+            "emotion": 0
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 0.92
+            },
+            "gemini": {
+              "instruction": "Speak slowly. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak slowly. Sound warm and welcoming, like someone glad to help. Keep the delivery even and restrained, with very little variation in pitch or emphasis.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.speed: the speed control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "presetSpeed": "calm",
+          "displayed": {
+            "speed": 1,
+            "warmth": 0,
+            "emotion": 4
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 0.92
+            },
+            "gemini": {
+              "instruction": "Speak slowly. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak slowly. Keep a neutral, matter-of-fact tone: polite, with no added friendliness. Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "speed": 1,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "presetDropped": false,
+          "sampleStyle": "calm",
+          "stored": null,
+          "presetSpeed": null,
           "displayed": {
             "speed": 1,
             "warmth": 3,

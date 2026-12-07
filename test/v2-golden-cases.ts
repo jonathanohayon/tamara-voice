@@ -140,6 +140,22 @@ export function v2GoldenCases() {
           engines: styleOut(r.value),
         };
       }),
+      // The same edits made on an engine that HIDES the speed control (gemini /
+      // xai): the speed stays absent, the preset's own speed is kept
+      // (presetSpeed), and a speed edit is refused.
+      tenantEditsSpeedHidden: edits.map((edit) => {
+        const r = applyTenantVoiceEdit(stored, { style: edit }, { visibleControls: ["warmth", "emotion"] });
+        if (!r.ok) return { edit, output: r };
+        return {
+          edit,
+          presetDropped: r.value.sampleStyle !== stored.sampleStyle,
+          sampleStyle: r.value.sampleStyle,
+          stored: r.value.style ?? null,
+          presetSpeed: r.value.presetSpeed ?? null,
+          displayed: displayedStyle(r.value),
+          engines: styleOut(r.value),
+        };
+      }),
     };
   });
 

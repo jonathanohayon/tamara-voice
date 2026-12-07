@@ -52,10 +52,14 @@ export declare function scaleState(stored: unknown, key: unknown): ScaleState | 
  * admin's custom speed on a speed edit). So the contract's rules hold as
  * released: the middle stop is stored absent; a value equal to what the
  * scale shows is no edit; on a preset account the first edit writes all
- * three stops and drops the preset. Refused (unreadable voice, unknown key,
- * stop outside 0..4) → null: nothing to write.
+ * three stops and drops the preset. Both pass the controls this screen SHOWS
+ * (styleControls(engine, viewer, opened)) as `visibleControls`: on an engine
+ * that hides the speed (gemini / xai), a speed edit is refused and dropping a
+ * preset leaves the speed absent (the preset's own speed is kept). `engine`
+ * defaults to the stored voice's engine. Refused (unreadable voice, unknown
+ * key or engine, stop outside 0..4, a hidden speed) → null: nothing to write.
  */
-export declare function editScale(stored: unknown, key: unknown, stop: unknown, viewer?: StyleViewer): VoiceV2 | null;
+export declare function editScale(stored: unknown, key: unknown, stop: unknown, viewer?: StyleViewer, engine?: unknown, opened?: OpenedStyles): VoiceV2 | null;
 /** Which languages each engine and each voice speaks (data from the site's catalogue). */
 export type VoiceLanguageCatalogue = {
     readonly engines: Partial<Record<StyleEngine, readonly string[]>>;

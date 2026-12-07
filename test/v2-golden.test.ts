@@ -21,6 +21,12 @@ test("v2 golden: the capture covers every stop, setting, engine, preset and lang
   assert.deepEqual(g.presets.map((p) => p.preset), ["warm", "professional", "dynamic", "calm"]);
   const prefs = new Set(g.languages.map((l) => l.language?.preferred));
   for (const l of ["fr", "en", "he", "es", "ar", "ru", undefined]) assert.ok(prefs.has(l as never), `language ${l}`);
+  for (const p of g.presets) {
+    assert.equal(p.tenantEditsSpeedHidden.length, p.tenantEdits.length, `${p.preset}: the hidden-speed edits`);
+    for (const e of p.tenantEditsSpeedHidden) {
+      if ("presetSpeed" in e) assert.equal(e.stored?.speed, undefined, `${p.preset} ${JSON.stringify(e.edit)}: a hidden speed stays absent`);
+    }
+  }
   assert.ok(g.tenant.cases.length >= 40);
   assert.ok(g.readings.length >= 3 && g.readings.every((r) => r.backToV1), "v1 -> v2 -> v1 is the identity");
 });
