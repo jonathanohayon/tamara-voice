@@ -27,7 +27,7 @@ export declare const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider>;
  * ends (PACE_SPEED very_slow / very_fast).
  */
 export declare const SPEED_STOP_FACTOR: Record<StyleStop, number>;
-type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed'>;
+type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed' | 'presetTone'>;
 /**
  * An old preset's own speed WORDS on `engine`: what its instruction holds
  * beyond the native-speed engine's (openai) instruction, e.g. dynamic's
@@ -37,13 +37,21 @@ type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>
  */
 export declare function presetSpeedWords(preset: VoiceStyle, engine: RealtimeProvider): string;
 /**
+ * An old preset's TONE words on `engine` (its warmth / emotion text, one
+ * text): its instruction without its speed words (presetSpeedWords), e.g.
+ * dynamic's "Sound upbeat and energetic, ...". Derived from
+ * VOICE_STYLE_PRESETS: no second table.
+ */
+export declare function presetToneWords(preset: VoiceStyle, engine: RealtimeProvider): string;
+/**
  * The diction text for `engine`: one sentence per set setting, in the order
  * speed (engines without a native speed only), warmth, emotion, joined by a
  * space. In preset mode (an old preset, no warmth or emotion set) the warmth
  * and emotion part is the preset's text, byte-identical to today's. A kept
  * preset speed (`presetSpeed`: the preset was dropped on an engine hiding the
- * speed control) adds that preset's own speed words to the speed part.
- * Nothing set -> today's text ("" for the default style).
+ * speed control) adds that preset's own speed words to the speed part; a
+ * kept preset tone (`presetTone`) is that preset's tone words in place of
+ * the warmth / emotion sentences. Nothing set -> today's text ("" for the default style).
  */
 export declare function styleInstructions(p: StyleInput, engine: RealtimeProvider): string;
 /**

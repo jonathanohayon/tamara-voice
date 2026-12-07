@@ -52,7 +52,7 @@ export const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider> = new Set(['ope
  */
 export const SPEED_STOP_FACTOR: Record<StyleStop, number> = { 0: 0.8, 1: 0.9, 2: 1, 3: 1.15, 4: 1.3 };
 
-type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed'>;
+type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed' | 'presetTone'>;
 
 /**
  * An old preset's own speed WORDS on `engine`: what its instruction holds
@@ -68,6 +68,18 @@ export function presetSpeedWords(preset: VoiceStyle, engine: RealtimeProvider): 
   return full.startsWith(base) ? full.slice(base.length).trim() : '';
 }
 
+/**
+ * An old preset's TONE words on `engine` (its warmth / emotion text, one
+ * text): its instruction without its speed words (presetSpeedWords), e.g.
+ * dynamic's "Sound upbeat and energetic, ...". Derived from
+ * VOICE_STYLE_PRESETS: no second table.
+ */
+export function presetToneWords(preset: VoiceStyle, engine: RealtimeProvider): string {
+  const full = VOICE_STYLE_PRESETS[preset]?.[engine]?.instruction ?? '';
+  const speed = presetSpeedWords(preset, engine);
+  return (speed && full.endsWith(speed) ? full.slice(0, full.length - speed.length) : full).trim();
+}
+
 const sentence = (setting: StyleSetting, stop: unknown): string | undefined =>
   typeof stop === 'number' && stop !== STYLE_MIDDLE_STOP
     ? STYLE_SENTENCES[setting][stop as OffMiddleStop]
@@ -79,8 +91,9 @@ const sentence = (setting: StyleSetting, stop: unknown): string | undefined =>
  * space. In preset mode (an old preset, no warmth or emotion set) the warmth
  * and emotion part is the preset's text, byte-identical to today's. A kept
  * preset speed (`presetSpeed`: the preset was dropped on an engine hiding the
- * speed control) adds that preset's own speed words to the speed part.
- * Nothing set -> today's text ("" for the default style).
+ * speed control) adds that preset's own speed words to the speed part; a
+ * kept preset tone (`presetTone`) is that preset's tone words in place of
+ * the warmth / emotion sentences. Nothing set -> today's text ("" for the default style).
  */
 export function styleInstructions(p: StyleInput, engine: RealtimeProvider): string {
   const parts: string[] = [];
@@ -92,6 +105,9 @@ export function styleInstructions(p: StyleInput, engine: RealtimeProvider): stri
   }
   if (isPresetMode(p)) {
     const text = VOICE_STYLE_PRESETS[p.sampleStyle]?.[engine]?.instruction ?? '';
+    if (text) parts.push(text);
+  } else if (p.presetTone) {
+    const text = presetToneWords(p.presetTone, engine);
     if (text) parts.push(text);
   } else {
     for (const setting of ['warmth', 'emotion'] as const) {

@@ -48,6 +48,17 @@ export function presetSpeedWords(preset, engine) {
     const base = VOICE_STYLE_PRESETS[preset]?.openai.instruction ?? '';
     return full.startsWith(base) ? full.slice(base.length).trim() : '';
 }
+/**
+ * An old preset's TONE words on `engine` (its warmth / emotion text, one
+ * text): its instruction without its speed words (presetSpeedWords), e.g.
+ * dynamic's "Sound upbeat and energetic, ...". Derived from
+ * VOICE_STYLE_PRESETS: no second table.
+ */
+export function presetToneWords(preset, engine) {
+    const full = VOICE_STYLE_PRESETS[preset]?.[engine]?.instruction ?? '';
+    const speed = presetSpeedWords(preset, engine);
+    return (speed && full.endsWith(speed) ? full.slice(0, full.length - speed.length) : full).trim();
+}
 const sentence = (setting, stop) => typeof stop === 'number' && stop !== STYLE_MIDDLE_STOP
     ? STYLE_SENTENCES[setting][stop]
     : undefined;
@@ -57,8 +68,9 @@ const sentence = (setting, stop) => typeof stop === 'number' && stop !== STYLE_M
  * space. In preset mode (an old preset, no warmth or emotion set) the warmth
  * and emotion part is the preset's text, byte-identical to today's. A kept
  * preset speed (`presetSpeed`: the preset was dropped on an engine hiding the
- * speed control) adds that preset's own speed words to the speed part.
- * Nothing set -> today's text ("" for the default style).
+ * speed control) adds that preset's own speed words to the speed part; a
+ * kept preset tone (`presetTone`) is that preset's tone words in place of
+ * the warmth / emotion sentences. Nothing set -> today's text ("" for the default style).
  */
 export function styleInstructions(p, engine) {
     const parts = [];
@@ -72,6 +84,11 @@ export function styleInstructions(p, engine) {
     }
     if (isPresetMode(p)) {
         const text = VOICE_STYLE_PRESETS[p.sampleStyle]?.[engine]?.instruction ?? '';
+        if (text)
+            parts.push(text);
+    }
+    else if (p.presetTone) {
+        const text = presetToneWords(p.presetTone, engine);
         if (text)
             parts.push(text);
     }

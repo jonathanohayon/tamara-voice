@@ -32,6 +32,7 @@ import {
   languageInstructions,
   PACE_FACTOR,
   presetSpeedWords,
+  presetToneWords,
   profileInstructions,
   SPEED_STOP_FACTOR,
   STYLE_SENTENCES,
@@ -46,6 +47,8 @@ const ALL_STYLE = ["speed", "warmth", "emotion"] as const;
 /** The controls a tenant's screen shows on `engine`, warmth / emotion opened: ui-core's one per-engine source. */
 const visible = (engine: Engine) =>
   styleControls(engine, "tenant", { openai: ALL_STYLE, gemini: ALL_STYLE, xai: ALL_STYLE }).map((c) => c.key);
+/** The same with the rollout gate closed (warmth / emotion not opened): openai shows the speed only. */
+const visibleGated = (engine: Engine) => styleControls(engine, "tenant", {}).map((c) => c.key);
 
 const ok = <T>(r: { ok: true; value: T } | { ok: false; error: string }): T => {
   if (!r.ok) throw new Error(r.error);
@@ -483,6 +486,108 @@ test("hidden: professional (no speed of its own) and an admin's write follow the
   assert.equal(json(speedPart(e, "gemini")), json(speedPart(withSpeed, "gemini")));
 });
 
+// ── A control hidden by the rollout gate stays absent ───────────────────
+
+test("gate: visible controls come from ui-core: with the gate closed, openai shows the speed only", () => {
+  assert.deepEqual(visibleGated("openai"), ["speed"]);
+  assert.deepEqual(visibleGated("gemini"), []);
+  assert.deepEqual(visibleGated("xai"), []);
+});
+
+test("gate: a preset's tone words are its text without its speed words (no second table)", () => {
+  for (const preset of VOICE_STYLES) {
+    for (const engine of ENGINES) {
+      const tone = presetToneWords(preset, engine);
+      const speed = presetSpeedWords(preset, engine);
+      assert.equal([tone, speed].filter(Boolean).join(" "), VOICE_STYLE_PRESETS[preset][engine].instruction, `${preset} ${engine}`);
+      assert.equal(tone, VOICE_STYLE_PRESETS[preset].openai.instruction, "the same tone text on every engine");
+      assert.equal(tone !== "", STYLE_PRESET_STOPS[preset].warmth !== 2 || STYLE_PRESET_STOPS[preset].emotion !== 2);
+    }
+  }
+});
+
+/** The tone part of a call: the warmth / emotion sentences and the rest of the text (a preset's tone words). */
+const tonePart = (stored: unknown, engine: Engine) => {
+  const cs = callStyle(stored, engine);
+  let rest = cs.instruction;
+  const found: string[] = [];
+  for (const w of [...Object.values(STYLE_SENTENCES.warmth), ...Object.values(STYLE_SENTENCES.emotion)]) {
+    if (rest.includes(w)) {
+      found.push(w);
+      rest = rest.replace(w, "");
+    }
+  }
+  for (const w of [...Object.values(STYLE_SENTENCES.speed), ...VOICE_STYLES.map((p) => presetSpeedWords(p, engine)).filter(Boolean)]) rest = rest.replace(w, "");
+  return { sentences: found, words: rest.replace(/\s+/g, " ").trim() };
+};
+
+test("gate: a tenant on openai moving the SPEED on a preset writes the speed only; the preset's tone words are kept", () => {
+  for (const preset of ["professional", "dynamic", "calm"] as const) {
+    for (const pace of ["normal", "slow", "very_fast"] as const) {
+      const stored = voiceV1ToV2({ ...DEFAULT_VOICE, style: preset, pace });
+      for (const stop of [0, 1, 2, 3, 4].filter((x) => x !== displayedStyle(stored).speed)) {
+        const label = `${preset}/${pace} speed=${stop}`;
+        const r = ok(applyTenantVoiceEdit(stored, { style: { speed: stop } }, { visibleControls: visibleGated("openai") }));
+        assert.equal(r.sampleStyle, "warm", `${label}: preset dropped`);
+        assert.equal(r.style?.warmth, undefined, `${label}: warmth stays absent`);
+        assert.equal(r.style?.emotion, undefined, `${label}: emotion stays absent`);
+        assert.equal(r.style?.speed ?? 2, stop);
+        assert.equal(r.pace, undefined, "the speed slider edited: the kept pace is replaced");
+        assert.equal(r.presetTone, preset, `${label}: the preset's tone is kept`);
+        for (const engine of ENGINES) {
+          assert.equal(json(tonePart(r, engine)), json(tonePart(stored, engine)), `${label} ${engine}: tone part byte-identical`);
+        }
+        assert.equal(styleSpeedFactor(r, "openai"), SPEED_STOP_FACTOR[stop as 0 | 1 | 2 | 3 | 4], "the stop's factor replaces the preset's");
+        assert.equal(styleInstructions(r, "openai"), VOICE_STYLE_PRESETS[preset].openai.instruction);
+        assert.deepEqual(
+          { warmth: displayedStyle(r).warmth, emotion: displayedStyle(r).emotion },
+          { warmth: STYLE_PRESET_STOPS[preset].warmth, emotion: STYLE_PRESET_STOPS[preset].emotion },
+          "the hidden sliders still read the preset's stops",
+        );
+        // the gate open: the triple, as released
+        const open = ok(applyTenantVoiceEdit(stored, { style: { speed: stop } }, { visibleControls: visible("openai") }));
+        assert.equal(json(open), json(ok(applyTenantVoiceEdit(stored, { style: { speed: stop } }))));
+        assert.equal(open.presetTone, undefined);
+      }
+    }
+  }
+});
+
+test("gate: hidden warmth / emotion edits are refused; the kept tone ends at the first tone edit once shown", () => {
+  const dropped = ok(applyTenantVoiceEdit(voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm" }), { style: { speed: 4 } }, { visibleControls: visibleGated("openai") }));
+  assert.deepEqual(dropped.style, { speed: 4 });
+  assert.equal(dropped.presetTone, "calm");
+  for (const k of ["warmth", "emotion"] as const) {
+    const r = applyTenantVoiceEdit(dropped, { style: { [k]: 0 } }, { visibleControls: visibleGated("openai") });
+    assert.equal(r.ok, false);
+    assert.match((r as { error: string }).error, new RegExp(`^voice\\.style\\.${k}: the ${k} control is not shown`));
+  }
+  // further speed edits keep the tone
+  const again = ok(applyTenantVoiceEdit(dropped, { style: { speed: 1 } }, { visibleControls: visibleGated("openai") }));
+  assert.equal(again.presetTone, "calm");
+  assert.equal(styleInstructions(again, "gemini"), `${STYLE_SENTENCES.speed[1]} ${VOICE_STYLE_PRESETS.calm.openai.instruction}`);
+  // the gate opened: the first warmth edit writes both tone stops and ends the kept tone
+  const w = ok(applyTenantVoiceEdit(dropped, { style: { warmth: 0 } }, { visibleControls: visible("openai") }));
+  assert.deepEqual(w.style, { speed: 4, warmth: 0, emotion: 1 });
+  assert.equal(w.presetTone, undefined);
+  assert.equal(styleInstructions(w, "openai"), `${STYLE_SENTENCES.warmth[0]} ${STYLE_SENTENCES.emotion[1]}`);
+  // a write equal to what the tone sliders show is no edit: the tone stays
+  assert.equal(ok(applyTenantVoiceEdit(dropped, { style: { warmth: 3, emotion: 1 } }, { visibleControls: visible("openai") })).presetTone, "calm");
+  // an admin picking an old preset goes back to preset mode: the kept tone goes
+  const back = ok(mergeVoiceV2(dropped, { sampleStyle: "dynamic" }));
+  assert.equal(back.presetTone, undefined);
+  assert.equal(isPresetMode(back), true);
+  // read-only and canonical
+  assert.equal(mergeVoiceV2(dropped, { presetTone: "dynamic" }).ok, false);
+  assert.equal(applyTenantVoiceEdit(dropped, { presetTone: "dynamic" }).ok, false);
+  assert.equal(parseVoiceV2({ ...DEFAULT_VOICE_V2, presetTone: "warm" }).ok, false, "no tone of its own");
+  assert.equal(parseVoiceV2({ ...DEFAULT_VOICE_V2, sampleStyle: "calm", presetTone: "calm" }).ok, false, "never with a preset");
+  assert.equal(parseVoiceV2({ ...DEFAULT_VOICE_V2, presetTone: "calm", style: { warmth: 1 } }).ok, false, "never with a tone stop");
+  assert.equal(json(ok(parseVoiceV2(dropped))), json(dropped));
+  // the speed hidden too (gemini, gate closed): nothing to edit
+  assert.equal(applyTenantVoiceEdit(voiceV1ToV2({ ...DEFAULT_VOICE, style: "calm" }), { style: { speed: 0 } }, { visibleControls: visibleGated("gemini") }).ok, false);
+});
+
 // ── The instruction builder ─────────────────────────────────────────────
 
 test("builder: nothing set = today's output on every engine", () => {
@@ -641,6 +746,13 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
     { ...DEFAULT_VOICE_V2, presetSpeed: "calm", pace: "fast", style: { warmth: 3, emotion: 1 } },
     { ...DEFAULT_VOICE_V2, presetSpeed: "dynamic" },
   );
+  // A preset dropped while warmth / emotion were hidden (its tone kept).
+  stored.push(
+    { ...DEFAULT_VOICE_V2, presetTone: "dynamic" },
+    { ...DEFAULT_VOICE_V2, presetTone: "calm", style: { speed: 0 }, language: { preferred: "he" } },
+    { ...DEFAULT_VOICE_V2, presetTone: "professional", pace: "slow" },
+    { ...DEFAULT_VOICE_V2, presetTone: "dynamic", presetSpeed: "dynamic" },
+  );
 
   const other = (stop: number) => (stop === 4 ? 0 : 4);
   let checked = 0;
@@ -658,14 +770,16 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
       ["model", { model: null }],
     ];
     for (const [field, edit] of edits) {
-      for (const engine of ENGINES) {
-        // The edit is made on THIS engine's screen: a hidden control is not edited.
-        const shownHere = visible(engine);
-        const r = applyTenantVoiceEdit(s, edit, { visibleControls: shownHere });
-        if (field === "speed" && !shownHere.includes("speed")) {
-          assert.equal(r.ok, false, `${json(s)}: a hidden speed edit is refused on ${engine}`);
+      for (const engine of ENGINES) for (const gate of ["opened", "gated"] as const) {
+        // The edit is made on THIS engine's screen, with the rollout gate open
+        // or closed: a hidden control is never edited.
+        const shownHere: string[] = gate === "opened" ? visible(engine) : visibleGated(engine);
+        const r = applyTenantVoiceEdit(s, edit, { visibleControls: shownHere as never });
+        if ((ALL_STYLE as readonly string[]).includes(field) && !shownHere.includes(field)) {
+          assert.equal(r.ok, false, `${json(s)}: a hidden ${field} edit is refused on ${engine} (${gate})`);
           continue;
         }
+        const toneShown = shownHere.includes("warmth") && shownHere.includes("emotion");
         const after = ok(r);
         const x = parts(s, engine);
         const y = parts(after, engine);
@@ -675,9 +789,11 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
           field === "language"
             ? ["language"]
             : field === "speed"
-              ? ["pace", "speed", "presetSpeed", "factor", ...(preset ? (["warmth", "emotion", "preset"] as const) : [])]
+              ? // hidden warmth / emotion: their part (the preset's tone words) stays
+                ["pace", "speed", "presetSpeed", "factor", ...(preset && toneShown ? (["warmth", "emotion", "preset"] as const) : [])]
               : field === "warmth" || field === "emotion"
-                ? [field, ...(preset ? (["warmth", "emotion", "preset"] as const) : [])]
+                ? // a kept preset tone is one text: a tone edit writes both tone stops
+                  [field, ...(preset || base.presetTone ? (["warmth", "emotion", "preset"] as const) : [])]
                 : [];
         // In preset mode, on an engine that SHOWS the speed (openai), the
         // preset's speed is written as its stop with the others (unless a v1
@@ -690,7 +806,7 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
         }
         for (const k of Object.keys(x) as (keyof Parts)[]) {
           if (own.includes(k)) continue;
-          assert.equal(json(y[k]), json(x[k]), `${json(s)} + ${field} on ${engine}: ${k} changed`);
+          assert.equal(json(y[k]), json(x[k]), `${json(s)} + ${field} on ${engine} (${gate}): ${k} changed`);
           checked++;
         }
         const w = workerPrompt(after, engine).text;
@@ -698,5 +814,5 @@ test("THE rule: a single-field tenant edit changes only that field's own line (e
       }
     }
   }
-  assert.ok(checked > 2000);
+  assert.ok(checked > 4000);
 });

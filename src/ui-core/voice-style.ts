@@ -22,7 +22,11 @@ import {
   type StyleStop,
 } from "../profile/style.js";
 
-/** The engine a control set is drawn for. "auto" reads as the default engine, as the contract does. */
+/**
+ * The engine a control set is drawn for: a RESOLVED engine, the one the calls
+ * run on. "auto" is never resolved here: the caller resolves it. Every ui-core
+ * function given "auto" (or an unknown value) shows nothing and writes nothing.
+ */
 export type StyleEngine = RealtimeProvider;
 export type StyleViewer = "tenant" | "admin";
 /** A style setting (speed / warmth / emotion). */
@@ -67,8 +71,8 @@ const GATED: readonly StyleKey[] = ["warmth", "emotion"];
 
 const own = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
+/** A resolved engine, else null. Strict: "auto" is NOT mapped to a default engine (the caller resolves it). */
 function readEngine(engine: unknown): StyleEngine | null {
-  if (engine === "auto") return "openai";
   return typeof engine === "string" && (ENGINES as readonly string[]).includes(engine) ? (engine as StyleEngine) : null;
 }
 
@@ -90,7 +94,8 @@ export type StyleControl = { readonly key: StyleKey; readonly inTest: boolean; r
  * - warmth / emotion: a tenant sees one only once opened for that engine; an
  *   admin always sees them, `inTest` until opened.
  * A control the engine does not honour is ABSENT (never shown disabled). An
- * unknown engine or viewer shows nothing.
+ * unknown engine or viewer shows nothing. Pass the engine the calls run on;
+ * "auto" must be resolved by the caller ("auto" → nothing shown).
  */
 export function styleControls(engine: unknown, viewer: unknown, opened: OpenedStyles = {}): readonly StyleControl[] {
   const e = readEngine(engine);
@@ -146,22 +151,24 @@ export function scaleState(stored: unknown, key: unknown): ScaleState | null {
  * (styleControls(engine, viewer, opened)) as `visibleControls`: on an engine
  * that hides the speed (gemini / xai), a speed edit is refused and dropping a
  * preset leaves the speed absent (the preset's own speed is kept). `engine`
- * defaults to the stored voice's engine. Refused (unreadable voice, unknown
- * key or engine, stop outside 0..4, a hidden speed) → null: nothing to write.
+ * is REQUIRED: pass the engine the calls run on; "auto" must be resolved by
+ * the caller ("auto", missing or unknown → null). Refused (unreadable voice,
+ * unknown key, viewer or engine, stop outside 0..4, a hidden speed) → null:
+ * nothing to write.
  */
 export function editScale(
   stored: unknown,
   key: unknown,
   stop: unknown,
-  viewer: StyleViewer = "tenant",
-  engine?: unknown,
+  viewer: StyleViewer,
+  engine: StyleEngine,
   opened: OpenedStyles = {},
 ): VoiceV2 | null {
   if (!isStyleKey(key) || !(STYLE_STOPS as readonly unknown[]).includes(stop)) return null;
   if (viewer !== "tenant" && viewer !== "admin") return null;
   const s = parseVoiceV2(stored);
   if (!s.ok) return null;
-  const e = readEngine(engine === undefined ? s.value.engine : engine);
+  const e = readEngine(engine);
   if (!e) return null;
   const visibleControls = styleControls(e, viewer, opened).map((c) => c.key);
   const patch = { style: { [key]: stop } };
@@ -193,7 +200,8 @@ function listFor(table: unknown, k: string): readonly unknown[] {
 /**
  * The preferred languages offered for an engine and a voice: those the
  * catalogue says BOTH speak (unknown = not spoken). Unknown engine or voice →
- * none offered.
+ * none offered. Pass the engine the calls run on; "auto" must be resolved by
+ * the caller ("auto" → none offered).
  */
 export function callLanguages(engine: unknown, voiceId: unknown, catalogue: VoiceLanguageCatalogue, accountLanguage?: unknown): CallLanguageChoice {
   const e = readEngine(engine);

@@ -820,6 +820,96 @@
             }
           }
         }
+      ],
+      "tenantEditsToneHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.emotion: the emotion control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 4
+          },
+          "presetTone": null,
+          "displayed": {
+            "speed": 4,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "engines": {
+            "openai": {
+              "instruction": "",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "presetDropped": false,
+          "sampleStyle": "warm",
+          "stored": null,
+          "presetTone": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 2,
+            "emotion": 2
+          },
+          "engines": {
+            "openai": {
+              "instruction": "",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "",
+              "speedFactor": 1
+            }
+          }
+        }
       ]
     },
     {
@@ -1112,6 +1202,96 @@
           "sampleStyle": "professional",
           "stored": null,
           "presetSpeed": null,
+          "displayed": {
+            "speed": 2,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            },
+            "gemini": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            }
+          }
+        }
+      ],
+      "tenantEditsToneHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.emotion: the emotion control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 4
+          },
+          "presetTone": "professional",
+          "displayed": {
+            "speed": 4,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound composed and businesslike: clear, courteous and to the point, with little small talk.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 2,
+            "warmth": 1,
+            "emotion": 1
+          },
+          "presetDropped": false,
+          "sampleStyle": "professional",
+          "stored": null,
+          "presetTone": null,
           "displayed": {
             "speed": 2,
             "warmth": 1,
@@ -1447,6 +1627,96 @@
             }
           }
         }
+      ],
+      "tenantEditsToneHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.emotion: the emotion control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 4
+          },
+          "presetTone": "dynamic",
+          "displayed": {
+            "speed": 4,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 3,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "presetDropped": false,
+          "sampleStyle": "dynamic",
+          "stored": null,
+          "presetTone": null,
+          "displayed": {
+            "speed": 3,
+            "warmth": 3,
+            "emotion": 3
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences.",
+              "speedFactor": 1.08
+            },
+            "gemini": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound upbeat and energetic, with a lively, smiling tone and short sentences. Speak at a brisk pace.",
+              "speedFactor": 1
+            }
+          }
+        }
       ]
     },
     {
@@ -1742,6 +2012,96 @@
           "sampleStyle": "calm",
           "stored": null,
           "presetSpeed": null,
+          "displayed": {
+            "speed": 1,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+              "speedFactor": 0.92
+            },
+            "gemini": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush. Speak slowly.",
+              "speedFactor": 1
+            }
+          }
+        }
+      ],
+      "tenantEditsToneHidden": [
+        {
+          "edit": {
+            "warmth": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "emotion": 0
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.emotion: the emotion control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 4
+          },
+          "presetDropped": true,
+          "sampleStyle": "warm",
+          "stored": {
+            "speed": 4
+          },
+          "presetTone": "calm",
+          "displayed": {
+            "speed": 4,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "engines": {
+            "openai": {
+              "instruction": "Sound calm, soft and reassuring; leave short pauses and never rush.",
+              "speedFactor": 1.3
+            },
+            "gemini": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound calm, soft and reassuring; leave short pauses and never rush.",
+              "speedFactor": 1
+            },
+            "xai": {
+              "instruction": "Speak at a brisk, energetic pace, without rushing the words together. Sound calm, soft and reassuring; leave short pauses and never rush.",
+              "speedFactor": 1
+            }
+          }
+        },
+        {
+          "edit": {
+            "warmth": 0,
+            "emotion": 4
+          },
+          "output": {
+            "ok": false,
+            "error": "voice.style.warmth: the warmth control is not shown on this engine"
+          }
+        },
+        {
+          "edit": {
+            "speed": 1,
+            "warmth": 3,
+            "emotion": 1
+          },
+          "presetDropped": false,
+          "sampleStyle": "calm",
+          "stored": null,
+          "presetTone": null,
           "displayed": {
             "speed": 1,
             "warmth": 3,

@@ -49,16 +49,24 @@ export declare function isPresetMode(v: {
  */
 export declare const SPEED_PRESETS: readonly VoiceStyle[];
 /**
+ * The old presets that carry a tone of their own (warmth or emotion off the
+ * middle stop: professional, dynamic, calm). Only these can leave a kept
+ * preset tone (`presetTone`) when the preset is dropped while the warmth /
+ * emotion controls are hidden (the rollout gate).
+ */
+export declare const TONE_PRESETS: readonly VoiceStyle[];
+/**
  * The stops the three sliders show. The speed: the stored stop, else a kept
  * v1 pace's stop, else a kept preset speed's stop (`presetSpeed`), else (in
- * preset mode) the preset's speed. In preset mode warmth and emotion are the
- * preset's stops.
+ * preset mode) the preset's speed. In preset mode, or with a kept preset
+ * tone (`presetTone`), warmth and emotion are the preset's stops.
  */
 export declare function displayedStyle(v: {
     sampleStyle: VoiceStyle;
     style?: VoiceStyleStops | undefined;
     pace?: VoicePace | undefined;
     presetSpeed?: VoiceStyle | undefined;
+    presetTone?: VoiceStyle | undefined;
 }): DisplayedStyle;
 /** The preferred language a profile may name. Absent = "auto" (no preferred language). */
 export declare const CALL_LANGUAGES: readonly ["fr", "en", "he", "es", "ar", "ru"];
