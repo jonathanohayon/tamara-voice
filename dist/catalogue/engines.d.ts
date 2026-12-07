@@ -1,0 +1,29 @@
+export type RealtimeProvider = 'openai' | 'gemini' | 'xai';
+export declare const DEFAULT_GEMINI_LIVE_MODEL = "gemini-3.8-live";
+/** Female voice by default: the tenant personas are written as a woman. */
+export declare const DEFAULT_GEMINI_VOICE = "Kore";
+/** The 30 Gemini Live prebuilt voices (plugin api_proto Voice type). */
+export declare const GEMINI_VOICES: Set<string>;
+/**
+ * Closest Gemini voice for the tenant's OpenAI voice, by Google's style label
+ * (https://ai.google.dev/gemini-api/docs/speech-generation#voices). Gender is
+ * preserved; the exact match is to confirm by ear in the listening test.
+ * marin is the dashboard default; cedar and coral come next in its picker.
+ */
+export declare const OPENAI_TO_GEMINI_VOICE: Record<string, string>;
+/**
+ * Gender of the other OpenAI voices (same table as the web's VOICE_GENDER).
+ * Not exported by the worker; exported here so the engine maps can share it.
+ */
+export declare const OPENAI_MALE_VOICES: Set<string>;
+export declare const DEFAULT_GEMINI_MALE_VOICE = "Charon";
+/**
+ * Grok Voice 3.0, pinned: the plugin's default is the deprecated
+ * grok-voice-think-fast-1.0. Doc: https://docs.x.ai/developers/model-capabilities/audio/voice-agent
+ * (grok-voice-latest is an alias of grok-voice-3.0). Hebrew is not in xAI's
+ * supported-language list: logged as a warning by the caller, not blocked.
+ */
+export declare const DEFAULT_GROK_VOICE_MODEL = "grok-voice-3.0";
+/** Closest Grok voice by gender (GET /v1/tts/voices gives the genders). */
+export declare const OPENAI_TO_GROK_VOICE: Record<string, string>;
+export declare const GROK_VOICES: Set<string>;

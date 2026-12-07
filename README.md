@@ -9,6 +9,24 @@ A versioned **library**, not a service: pure functions, plain TypeScript types a
 - `src/profile/`: the **voice contract v1** (`VOICE_CONTRACT_VERSION = 1`), moved verbatim from the web app: the voice ids and genders, styles, paces, engines, `DEFAULT_VOICE`, `parseVoice`, `mergeVoice`, `paceMode`, `VOICE_STYLE_PRESETS`, `voiceContractRules()` and the `contract.json` it produces.
 - `tamara-voice/public`: the tenant-safe subset (voice ids, genders, order, paces, styles), with no supplier name in it.
 - `tamara-voice/contract.json`: the shared rules as plain JSON.
+- `tamara-voice/catalogue` (`src/catalogue/`): the engines' voice and model constants, moved verbatim from the call worker (`DEFAULT_GEMINI_LIVE_MODEL`, `DEFAULT_GEMINI_VOICE`, `DEFAULT_GEMINI_MALE_VOICE`, `GEMINI_VOICES`, `OPENAI_TO_GEMINI_VOICE`, `OPENAI_MALE_VOICES`, `DEFAULT_GROK_VOICE_MODEL`, `OPENAI_TO_GROK_VOICE`, `GROK_VOICES`, the `RealtimeProvider` type), and the web app's default engine languages as data (`ANY_MODEL`, `DEFAULT_ENGINE_LANGUAGES`). Server / admin side: it holds the engines' real voice names, so tenant-facing code imports `tamara-voice/public` instead.
+- `tamara-voice/engine` (`src/engine/`): the call worker's pure engine maps, moved verbatim: `resolveVoiceProfile`, `mapOpenAI`, `mapGemini`, `mapGrok`, `mapSession`, `profileInstructions` (incl. the `- Style: …` line), `VAD_BY_LEVEL`, `PACE_FACTOR`, `clampSpeed`, the worker's `VoiceProfile` and `DEFAULT_VOICE_PROFILE` mirror, and `resolveRealtimeProvider`, `withKeyFallback`, `openaiReasoning`, `geminiLiveOptions`, `grokOptions`, `providerLanguageWarning`.
+
+```ts
+import { geminiLiveOptions, mapOpenAI, resolveVoiceProfile } from "tamara-voice/engine";
+
+const profile = resolveVoiceProfile(config.voiceProfile); // anything invalid -> today's default
+const openai = mapOpenAI(profile, { model, speed, primaryLanguage, webhookMode: false });
+const gemini = geminiLiveOptions({ voice, primaryLanguage }, process.env); // env is required
+```
+
+### The engine module never reads the environment
+
+In the worker, `resolveRealtimeProvider`, `withKeyFallback`, `geminiLiveOptions` and `grokOptions` take `env` with a default of `process.env`. Here `env` is a **required** parameter: the module reads no `process.env`, does no I/O and logs nothing. A consumer passes `process.env` at its call site, which is exactly the old default.
+
+### Gemini enums without the Gemini SDK
+
+The worker takes `StartSensitivity`, `EndSensitivity` and `ActivityHandling` from `@google/genai`. Those enums are string-valued; `src/engine/gemini-enums.ts` holds the same members as plain constants (the golden fixture captures the SDK's values and a test compares), so the module does not depend on the SDK. The emitted values are identical; a consumer passing them to the SDK's typed options may need a cast to the SDK enum type.
 
 ```ts
 import { DEFAULT_VOICE, mergeVoice, parseVoice, type Voice } from "tamara-voice";
@@ -36,7 +54,7 @@ Install it as a git-tag dependency, pinned to an exact version:
 
 ```json
 "dependencies": {
-  "tamara-voice": "github:jonathanohayon/tamara-voice#v0.1.0"
+  "tamara-voice": "github:jonathanohayon/tamara-voice#v0.2.0"
 }
 ```
 
@@ -57,7 +75,7 @@ npm run build                     # clean dist/ from tsc + contract.json; commit
 
 CI runs the type check, the tests under `TZ=Asia/Jerusalem` and `TZ=UTC`, and the dist check (a fresh build must equal the committed `dist/`).
 
-The golden fixture is captured from the web app's own code with `scripts/capture-golden.mjs` (see its header). All data in this repository is mock data.
+The golden fixtures are captured from the apps' own code: `test/fixtures/golden.json` from the web app with `scripts/capture-golden.mjs`, `test/fixtures/engine-golden.json` from the call worker (and the web app's default engine languages) with `scripts/capture-engine-golden.mjs` (see their headers). The engine capture also checks that the voice lists the worker mirrors agree with the web app's voice catalogue. All data in this repository is mock data.
 
 ## License
 

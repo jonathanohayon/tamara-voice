@@ -1,0 +1,58 @@
+// The engines' voice and model constants, moved verbatim from the call
+// worker (src/realtime-provider.ts). Values only: the functions that use them
+// live in src/engine/. test/fixtures/engine-golden.json pins every value.
+
+export type RealtimeProvider = 'openai' | 'gemini' | 'xai';
+
+export const DEFAULT_GEMINI_LIVE_MODEL = 'gemini-3.8-live';
+
+/** Female voice by default: the tenant personas are written as a woman. */
+export const DEFAULT_GEMINI_VOICE = 'Kore';
+
+/** The 30 Gemini Live prebuilt voices (plugin api_proto Voice type). */
+export const GEMINI_VOICES = new Set([
+  'Achernar', 'Achird', 'Algenib', 'Algieba', 'Alnilam', 'Aoede', 'Autonoe',
+  'Callirrhoe', 'Charon', 'Despina', 'Enceladus', 'Erinome', 'Fenrir', 'Gacrux',
+  'Iapetus', 'Kore', 'Laomedeia', 'Leda', 'Orus', 'Pulcherrima', 'Puck',
+  'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Sulafat', 'Umbriel',
+  'Vindemiatrix', 'Zephyr', 'Zubenelgenubi',
+]);
+
+/**
+ * Closest Gemini voice for the tenant's OpenAI voice, by Google's style label
+ * (https://ai.google.dev/gemini-api/docs/speech-generation#voices). Gender is
+ * preserved; the exact match is to confirm by ear in the listening test.
+ * marin is the dashboard default; cedar and coral come next in its picker.
+ */
+export const OPENAI_TO_GEMINI_VOICE: Record<string, string> = {
+  marin: 'Sulafat', // female, warm
+  cedar: 'Achird', // male, friendly
+  coral: 'Aoede', // female, breezy
+};
+/**
+ * Gender of the other OpenAI voices (same table as the web's VOICE_GENDER).
+ * Not exported by the worker; exported here so the engine maps can share it.
+ */
+export const OPENAI_MALE_VOICES = new Set(['ballad', 'verse', 'alloy', 'echo', 'fable', 'onyx', 'ash']);
+export const DEFAULT_GEMINI_MALE_VOICE = 'Charon';
+
+/**
+ * Grok Voice 3.0, pinned: the plugin's default is the deprecated
+ * grok-voice-think-fast-1.0. Doc: https://docs.x.ai/developers/model-capabilities/audio/voice-agent
+ * (grok-voice-latest is an alias of grok-voice-3.0). Hebrew is not in xAI's
+ * supported-language list: logged as a warning by the caller, not blocked.
+ */
+export const DEFAULT_GROK_VOICE_MODEL = 'grok-voice-3.0';
+
+/** Closest Grok voice by gender (GET /v1/tts/voices gives the genders). */
+export const OPENAI_TO_GROK_VOICE: Record<string, string> = {
+  marin: 'eve', // female; xAI's documented default voice
+  cedar: 'rex', // male
+  coral: 'ara', // female
+};
+export const GROK_VOICES = new Set([
+  'altair', 'ara', 'atlas', 'aurora', 'carina', 'castor', 'celeste', 'cosmo',
+  'eve', 'helios', 'helix', 'iris', 'kepler', 'leo', 'liora', 'lumen', 'luna',
+  'lux', 'naksh', 'orion', 'perseus', 'rex', 'rigel', 'sal', 'sirius', 'ursa',
+  'zagan', 'zenith',
+]);
