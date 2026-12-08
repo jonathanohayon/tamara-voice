@@ -17,7 +17,7 @@ export declare function modelDisplay(modelId: unknown): {
 };
 /**
  * Per engine, the model ids offered to a developer, as a LIST (offering
- * another model is a data change: add its MODEL_DISPLAY row and append it
+ * another model is a data change: add its MODEL_DISPLAY row and set it
  * here). Gemini offers none while it is experimental.
  */
 export declare const OFFERED_MODELS: Readonly<Record<RealtimeProvider, readonly string[]>>;
