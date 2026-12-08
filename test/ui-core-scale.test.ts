@@ -10,80 +10,24 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
 import * as engines from "../src/catalogue/engines.js";
 import { DEFAULT_VOICE } from "../src/profile/contract.js";
 import { DEFAULT_VOICE_V2, applyTenantVoiceEdit, mergeVoiceV2, parseVoiceV2, type VoiceV2 } from "../src/profile/contract-v2.js";
 import { VOICE_IDS, VOICE_PACES, VOICE_STYLES } from "../src/profile/public.js";
 import * as src from "../src/ui-core/scale.js";
+import { catalogueIds, forbiddenIn, graph, root } from "./support/supplier-graph.js";
 import { editScale as fullEditScale, scaleState as fullScaleState, styleControls, type OpenedStyles, type StyleKey } from "../src/ui-core/voice-style.js";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ENTRY_JS = resolve(root, "dist/ui-core/scale.js");
 const ENTRY_DTS = resolve(root, "dist/ui-core/scale.d.ts");
 const KEYS: StyleKey[] = ["speed", "warmth", "emotion"];
 const STOPS = [0, 1, 2, 3, 4] as const;
 
 // ── 1. The built import graph ────────────────────────────────────────────
-
-/** Supplier / engine words, matched anywhere, any case. */
-const SUPPLIER_WORDS = ["openai", "gemini", "xai", "grok", "gpt-", "realtime"];
-
-/** Every string the catalogue's engine constants hold (voice ids, model ids), plus the voice table's ids. */
-function catalogueIds(): string[] {
-  const out = new Set<string>();
-  const add = (x: unknown): void => {
-    if (typeof x === "string") out.add(x);
-    else if (x instanceof Set) for (const v of x) add(v);
-    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) (add(k), add(v));
-  };
-  for (const value of Object.values(engines)) add(value);
-  for (const id of VOICE_IDS) add(id);
-  return [...out];
-}
-
-const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** The forbidden texts found in a file's content (empty = clean). */
-function forbiddenIn(text: string, ids: readonly string[]): string[] {
-  const hits: string[] = [];
-  const lower = text.toLowerCase();
-  for (const w of SUPPLIER_WORDS) if (lower.includes(w)) hits.push(w);
-  // Ids as whole words (any case): "eve" must not match "every".
-  for (const id of ids) if (new RegExp(`(?<![A-Za-z0-9_-])${escape(id)}(?![A-Za-z0-9_-])`, "i").test(text)) hits.push(id);
-  return hits;
-}
-
-/** The files reachable from an entry through relative imports / re-exports; bare specifiers listed apart. */
-function graph(entry: string, ext: ".js" | ".d.ts"): { files: string[]; bare: string[] } {
-  const seen = new Set<string>();
-  const bare = new Set<string>();
-  const queue = [entry];
-  while (queue.length) {
-    const file = queue.pop()!;
-    if (seen.has(file)) continue;
-    seen.add(file);
-    const text = readFileSync(file, "utf8");
-    const specs = [
-      ...text.matchAll(/\bfrom\s+["']([^"']+)["']/g),
-      ...text.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
-      ...text.matchAll(/^\s*import\s+["']([^"']+)["']/gm),
-    ].map((m) => m[1]!);
-    for (const spec of specs) {
-      if (!spec.startsWith(".")) {
-        bare.add(spec);
-        continue;
-      }
-      const target = resolve(dirname(file), ext === ".js" ? spec : spec.replace(/\.js$/, ".d.ts"));
-      assert.ok(existsSync(target), `${file} imports a missing file ${spec}`);
-      queue.push(target);
-    }
-  }
-  return { files: [...seen].sort(), bare: [...bare].sort() };
-}
 
 test("the forbidden list is derived from the catalogue and is not empty", () => {
   const ids = catalogueIds();

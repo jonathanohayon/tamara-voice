@@ -1,0 +1,53 @@
+// The realtime models' public names and versions, and the models offered per
+// engine. SERVER-SIDE ONLY: this names suppliers and model ids, so browser /
+// tenant code never imports tamara-voice/catalogue (it reads the label the
+// server computed).
+//
+// Rule: an id without an entry is shown as its RAW id (`known: false`), never
+// under a guessed name.
+import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL } from './engines.js';
+/** Model id, exactly as the call sends it → its public name and version. */
+export const MODEL_DISPLAY = Object.freeze({
+    // OpenAI. Sources: the web app's lib/realtime-provider.ts (REALTIME_PROVIDER_MODEL.openai,
+    // ADMIN_ENGINE_OPTIONS: gpt-realtime-2, gpt-realtime-2.1) and the call
+    // worker's src/pricing.ts rate rows (gpt-realtime-2, -2.1, -2.1-mini, -1.5, -mini).
+    'gpt-realtime-2': Object.freeze({ engine: 'openai', supplier: 'OpenAI', name: 'GPT Realtime', version: '2' }),
+    'gpt-realtime-2.1': Object.freeze({ engine: 'openai', supplier: 'OpenAI', name: 'GPT Realtime', version: '2.1' }),
+    'gpt-realtime-2.1-mini': Object.freeze({ engine: 'openai', supplier: 'OpenAI', name: 'GPT Realtime', version: '2.1 mini' }),
+    'gpt-realtime-1.5': Object.freeze({ engine: 'openai', supplier: 'OpenAI', name: 'GPT Realtime', version: '1.5' }),
+    'gpt-realtime-mini': Object.freeze({ engine: 'openai', supplier: 'OpenAI', name: 'GPT Realtime', version: 'mini' }),
+    // Google. Sources: this module's DEFAULT_GEMINI_LIVE_MODEL (engines.ts), the
+    // web app's REALTIME_PROVIDER_MODEL.gemini, the worker's GEMINI_RATES row.
+    [DEFAULT_GEMINI_LIVE_MODEL]: Object.freeze({ engine: 'gemini', supplier: 'Google', name: 'Gemini Live', version: '3.8' }),
+    // xAI. Sources: this module's DEFAULT_GROK_VOICE_MODEL (engines.ts), the
+    // web app's REALTIME_PROVIDER_MODEL.xai, the worker's per-minute rate comment.
+    [DEFAULT_GROK_VOICE_MODEL]: Object.freeze({ engine: 'xai', supplier: 'xAI', name: 'Grok Voice', version: '3.0' }),
+});
+/**
+ * The public label of a model id: `${supplier} ${name} ${version}` when the
+ * id has an entry; otherwise the raw id ("" for a non-string), `known: false`.
+ */
+export function modelDisplay(modelId) {
+    if (typeof modelId !== 'string')
+        return { label: '', known: false };
+    const d = Object.prototype.hasOwnProperty.call(MODEL_DISPLAY, modelId) ? MODEL_DISPLAY[modelId] : undefined;
+    if (!d)
+        return { label: modelId, known: false };
+    return { label: `${d.supplier} ${d.name} ${d.version}`, known: true };
+}
+/**
+ * Per engine, the model ids offered to a developer, as a LIST (offering
+ * another model is a data change: add its MODEL_DISPLAY row and append it
+ * here). Gemini offers none while it is experimental.
+ */
+export const OFFERED_MODELS = Object.freeze({
+    openai: Object.freeze(['gpt-realtime-2']),
+    gemini: Object.freeze([]),
+    xai: Object.freeze([DEFAULT_GROK_VOICE_MODEL]),
+});
+/** The model ids offered for an engine (a new array; [] for an unknown engine). */
+export function offeredModels(engine) {
+    if (typeof engine !== 'string' || !Object.prototype.hasOwnProperty.call(OFFERED_MODELS, engine))
+        return [];
+    return [...OFFERED_MODELS[engine]];
+}

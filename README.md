@@ -9,7 +9,7 @@ A versioned **library**, not a service: pure functions, plain TypeScript types a
 - `src/profile/`: the **voice contract v1** (`VOICE_CONTRACT_VERSION = 1`), moved verbatim from the web app: the voice ids and genders, styles, paces, engines, `DEFAULT_VOICE`, `parseVoice`, `mergeVoice`, `paceMode`, `VOICE_STYLE_PRESETS`, `voiceContractRules()` and the `contract.json` it produces; and the **voice contract v2** (style sliders, `sampleStyle`, language, the tenant validator: see below).
 - `tamara-voice/public`: the tenant-safe subset (voice ids, genders, order, paces, styles, and v2's slider stops, preset pairs, call languages, `isPresetMode`, `displayedStyle`), with no supplier name in it.
 - `tamara-voice/contract.json`: the shared rules as plain JSON.
-- `tamara-voice/catalogue` (`src/catalogue/`): the engines' voice and model constants, moved verbatim from the call worker (`DEFAULT_GEMINI_LIVE_MODEL`, `DEFAULT_GEMINI_VOICE`, `DEFAULT_GEMINI_MALE_VOICE`, `GEMINI_VOICES`, `OPENAI_TO_GEMINI_VOICE`, `OPENAI_MALE_VOICES`, `DEFAULT_GROK_VOICE_MODEL`, `OPENAI_TO_GROK_VOICE`, `GROK_VOICES`, the `RealtimeProvider` type), and the web app's default engine languages as data (`ANY_MODEL`, `DEFAULT_ENGINE_LANGUAGES`). Server / admin side: it holds the engines' real voice names, so tenant-facing code imports `tamara-voice/public` instead.
+- `tamara-voice/catalogue` (`src/catalogue/`): the engines' voice and model constants, moved verbatim from the call worker (`DEFAULT_GEMINI_LIVE_MODEL`, `DEFAULT_GEMINI_VOICE`, `DEFAULT_GEMINI_MALE_VOICE`, `GEMINI_VOICES`, `OPENAI_TO_GEMINI_VOICE`, `OPENAI_MALE_VOICES`, `DEFAULT_GROK_VOICE_MODEL`, `OPENAI_TO_GROK_VOICE`, `GROK_VOICES`, the `RealtimeProvider` type), and the web app's default engine languages as data (`ANY_MODEL`, `DEFAULT_ENGINE_LANGUAGES`), and the models' public names and the offered models (`MODEL_DISPLAY`, `modelDisplay`, `OFFERED_MODELS`, `offeredModels`: see below). Server / admin side: it holds the engines' real voice names, so tenant-facing code imports `tamara-voice/public` instead.
 - `tamara-voice/engine` (`src/engine/`): the call worker's pure engine maps, moved verbatim: `resolveVoiceProfile` (with `SPEAKING_STYLE_MAX` / `ADMIN_STYLE_MAX`, see below), `mapOpenAI`, `mapGemini`, `mapGrok`, `mapSession`, `profileInstructions` (incl. the `- Style: …` line), `VAD_BY_LEVEL`, `PACE_FACTOR`, `clampSpeed`, the worker's `VoiceProfile` and `DEFAULT_VOICE_PROFILE` mirror, and `resolveRealtimeProvider`, `withKeyFallback`, `openaiReasoning`, `geminiLiveOptions`, `grokOptions`, `providerLanguageWarning`.
 
 - `tamara-voice/ui-core` (`src/ui-core/`): headless logic for the sites' screens. Today the **test microphone's state machine**: `createMicState`, `micReduce(state, event)` (pure, never throws; an event out of place returns the same state), the phases idle → asking → connecting → live (a level 0..1, elapsed / limit) → ended, the errors `refused` / `no_microphone` / `connection_lost` / `limit`, the **2-minute auto-end** (`MIC_SESSION_LIMIT_MS`), `micMessage(state)` → a message **key** + numbers (never a text: each site words the keys, so no supplier name can appear), `micClock(ms)` ("0:42"), `micSessionOpen`, `micCanStart`. No DOM, no SDK, no timer, no clock: the caller passes `now`.
@@ -58,6 +58,23 @@ v2 (`VOICE_CONTRACT_VERSION_V2 = 2`, `VoiceV2`, `DEFAULT_VOICE_V2`) adds, all **
 - `language: { preferred?, adapt? }`: `preferred` is one of `fr`, `en`, `he`, `es`, `ar`, `ru` (`CALL_LANGUAGES`); absent = "auto" (no preferred language). `adapt` is admin-only (adapt = `!languageLock`) and has no effect on the text in v0.3.0: the admin's `languageLock` is the only thing that stops the adaptation.
 
 **The languages a call can start in: `CALL_START_LANGUAGES`** (`fr`, `he`, `en`), with `isCallStartLanguage(x)` and the type `CallStartLanguage`, exported by `tamara-voice/catalogue` (the call worker) and re-exported by `tamara-voice/public` (tenant code: language codes only, no supplier data). It is the ONE set shared by the web app and the worker. **Rule: the select never offers a language the worker refuses; adding one = a worker change + this constant** (`es`, `ar`, `ru` come later, after a worker change and a by-ear check). ui-core's `callLanguages` offers only these (in `CALL_LANGUAGES` order). It restricts the **offer** only: `parseVoiceV2` still accepts every `CALL_LANGUAGES` value, so a stored `es` / `ar` / `ru` stays readable (no data refusal).
+
+
+**The realtime models' public names: `MODEL_DISPLAY`** (model id, exactly as the call sends it → `{ engine, supplier, name, version }`) and `modelDisplay(modelId)` → `{ label, known }`, label = `${supplier} ${name} ${version}`. Exported by `tamara-voice/catalogue` only. **Server-only: never import the catalogue in browser code**; the server computes the label and sends it. **Rule: an id without an entry is shown as its RAW id** (`known: false`; a non-string gives `""`), never under a guessed name.
+
+| Model id | Engine | Label |
+| --- | --- | --- |
+| `gpt-realtime-2` | openai | OpenAI GPT Realtime 2 |
+| `gpt-realtime-2.1` | openai | OpenAI GPT Realtime 2.1 |
+| `gpt-realtime-2.1-mini` | openai | OpenAI GPT Realtime 2.1 mini |
+| `gpt-realtime-1.5` | openai | OpenAI GPT Realtime 1.5 |
+| `gpt-realtime-mini` | openai | OpenAI GPT Realtime mini |
+| `gemini-3.8-live` | gemini | Google Gemini Live 3.8 |
+| `grok-voice-3.0` | xai | xAI Grok Voice 3.0 |
+
+The ids are the ones the module, the web app and the call worker serve (the catalogue's defaults, the web app's engine models and admin options, the worker's rate rows); a test lists them with their source lines.
+
+**The models offered to a developer: `OFFERED_MODELS`** (engine → a LIST of model ids) and `offeredModels(engine)` (a fresh array; `[]` for an unknown engine). Today: openai `["gpt-realtime-2"]`, xai `["grok-voice-3.0"]`, gemini `[]` (hidden while experimental). Callers never assume one entry per engine. **To offer another model: add its `MODEL_DISPLAY` row and append it to `OFFERED_MODELS`** (+ the engine-languages table if its languages differ). A test checks every offered id has an entry for the same engine.
 
 Every other key is v1's, with v1's meaning and validation.
 
@@ -119,6 +136,12 @@ Depend on the **release asset** of an exact version (never the `github:` shortha
 The lock then pins the asset's `integrity`. The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
 
 Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch; each release attaches `npm pack`'s output at the tag, and a released asset is never replaced (a fix is a new version).
+
+## Changes in v0.4.3
+
+- **`MODEL_DISPLAY` / `modelDisplay`** in `tamara-voice/catalogue`: the realtime models' public names and versions (table above); an unknown id is shown raw. Server-only.
+- **`OFFERED_MODELS` / `offeredModels`** in `tamara-voice/catalogue`: per engine, the list of model ids offered to a developer; offering another model is a data change.
+- No other entry changes: `tamara-voice/public`, `tamara-voice/ui-core` and `tamara-voice/ui-core/scale` export none of these, and a test walks their built graphs to check they still name no supplier, model id or display name.
 
 ## Changes in v0.4.2
 
