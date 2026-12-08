@@ -9,7 +9,7 @@ A versioned **library**, not a service: pure functions, plain TypeScript types a
 - `src/profile/`: the **voice contract v1** (`VOICE_CONTRACT_VERSION = 1`), moved verbatim from the web app: the voice ids and genders, styles, paces, engines, `DEFAULT_VOICE`, `parseVoice`, `mergeVoice`, `paceMode`, `VOICE_STYLE_PRESETS`, `voiceContractRules()` and the `contract.json` it produces; and the **voice contract v2** (style sliders, `sampleStyle`, language, the tenant validator: see below).
 - `tamara-voice/public`: the tenant-safe subset (voice ids, genders, order, paces, styles, and v2's slider stops, preset pairs, call languages, `isPresetMode`, `displayedStyle`), with no supplier name in it.
 - `tamara-voice/contract.json`: the shared rules as plain JSON.
-- `tamara-voice/catalogue` (`src/catalogue/`): the engines' voice and model constants, moved verbatim from the call worker (`DEFAULT_GEMINI_LIVE_MODEL`, `DEFAULT_GEMINI_VOICE`, `DEFAULT_GEMINI_MALE_VOICE`, `GEMINI_VOICES`, `OPENAI_TO_GEMINI_VOICE`, `OPENAI_MALE_VOICES`, `DEFAULT_GROK_VOICE_MODEL`, `OPENAI_TO_GROK_VOICE`, `GROK_VOICES`, the `RealtimeProvider` type), and the web app's default engine languages as data (`ANY_MODEL`, `DEFAULT_ENGINE_LANGUAGES`), and the models' public names and the offered models (`MODEL_DISPLAY`, `modelDisplay`, `OFFERED_MODELS`, `offeredModels`: see below). Server / admin side: it holds the engines' real voice names, so tenant-facing code imports `tamara-voice/public` instead.
+- `tamara-voice/catalogue` (`src/catalogue/`): the engines' voice and model constants, moved verbatim from the call worker (`DEFAULT_GEMINI_LIVE_MODEL`, `DEFAULT_GEMINI_VOICE`, `DEFAULT_GEMINI_MALE_VOICE`, `GEMINI_VOICES`, `OPENAI_TO_GEMINI_VOICE`, `OPENAI_MALE_VOICES`, `DEFAULT_GROK_VOICE_MODEL`, `OPENAI_TO_GROK_VOICE`, `GROK_VOICES`, the `RealtimeProvider` type), and the web app's default engine languages as data (`ANY_MODEL`, `DEFAULT_ENGINE_LANGUAGES`), and the models' public names and the offered models (`MODEL_DISPLAY`, `modelDisplay`, `OFFERED_MODELS`, `offeredModels`, and the default OpenAI model rule `LEGACY_DEFAULT_OPENAI_MODEL`, `isDefaultOpenaiModel`, `resolveOpenaiModel`: see below). Server / admin side: it holds the engines' real voice names, so tenant-facing code imports `tamara-voice/public` instead.
 - `tamara-voice/engine` (`src/engine/`): the call worker's pure engine maps, moved verbatim: `resolveVoiceProfile` (with `SPEAKING_STYLE_MAX` / `ADMIN_STYLE_MAX`, see below), `mapOpenAI`, `mapGemini`, `mapGrok`, `mapSession`, `profileInstructions` (incl. the `- Style: …` line), `VAD_BY_LEVEL`, `PACE_FACTOR`, `clampSpeed`, the worker's `VoiceProfile` and `DEFAULT_VOICE_PROFILE` mirror, and `resolveRealtimeProvider`, `withKeyFallback`, `openaiReasoning`, `geminiLiveOptions`, `grokOptions`, `providerLanguageWarning`.
 
 - `tamara-voice/ui-core` (`src/ui-core/`): headless logic for the sites' screens. Today the **test microphone's state machine**: `createMicState`, `micReduce(state, event)` (pure, never throws; an event out of place returns the same state), the phases idle → asking → connecting → live (a level 0..1, elapsed / limit) → ended, the errors `refused` / `no_microphone` / `connection_lost` / `limit`, the **2-minute auto-end** (`MIC_SESSION_LIMIT_MS`), `micMessage(state)` → a message **key** + numbers (never a text: each site words the keys, so no supplier name can appear), `micClock(ms)` ("0:42"), `micSessionOpen`, `micCanStart`. No DOM, no SDK, no timer, no clock: the caller passes `now`.
@@ -76,6 +76,11 @@ The ids are the ones the module, the web app and the call worker serve (the cata
 
 **The models offered to a developer: `OFFERED_MODELS`** (engine → a LIST of model ids) and `offeredModels(engine)` (a fresh array; `[]` for an unknown engine). Today: openai `["gpt-realtime-2.1"]`, xai `["grok-voice-3.0"]`, gemini `[]` (hidden while experimental). Rule: one model per supplier, the supplier's latest model validated on calls, always an explicit id (never a `latest` alias), changed by a release, never by an env. Callers never assume one entry per engine. **To offer another model: add its `MODEL_DISPLAY` row and set it in `OFFERED_MODELS`** (+ the engine-languages table if its languages differ). A test checks every offered id has an entry for the same engine.
 
+**The default OpenAI model: one rule.** A stored OpenAI model value means "the default" when it is null, undefined, empty or whitespace-only, or equal to `LEGACY_DEFAULT_OPENAI_MODEL` (`"gpt-realtime-2"`): a stored value equal to this id means "the default" (it was the column default), so it follows the offered latest. Any other id is an explicit choice and is honoured, even an id without a `MODEL_DISPLAY` row.
+
+- `isDefaultOpenaiModel(id)`: `true` for the default values above, `false` otherwise.
+- `resolveOpenaiModel(id)`: `offeredModels("openai")[0]` when `isDefaultOpenaiModel(id)`, otherwise `id` exactly as given (not trimmed). It **throws** when the default is asked for and no OpenAI model is offered; consumers that must not fail a call catch it and fall back themselves (fail open).
+
 Every other key is v1's, with v1's meaning and validation.
 
 - `parseVoiceV2(raw)`: strict read of a stored voice, **v1 or v2**, as v2 (unknown keys refused; the result is canonical). A v1 shape reads as v2 with `sampleStyle` = its `style`, its pace kept as `pace`, and no style stop or language (`voiceV1ToV2`).
@@ -136,6 +141,11 @@ Depend on the **release asset** of an exact version (never the `github:` shortha
 The lock then pins the asset's `integrity`. The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
 
 Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch; each release attaches `npm pack`'s output at the tag, and a released asset is never replaced (a fix is a new version).
+
+## Changes in v0.4.5
+
+- **`LEGACY_DEFAULT_OPENAI_MODEL`, `isDefaultOpenaiModel`, `resolveOpenaiModel`** in `tamara-voice/catalogue` (server-only, next to `OFFERED_MODELS`): one rule for the default OpenAI model (above). An empty value or the legacy default id follows the offered latest; any other id is kept as is. `resolveOpenaiModel` throws when no OpenAI model is offered.
+- `tamara-voice/catalogue` now lists `models.js`'s exports by name (same names as before, plus the three above). No other entry changes; no data changes.
 
 ## Changes in v0.4.4
 

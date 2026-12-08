@@ -200,8 +200,8 @@ test("the supplier-free entries' built graphs (.js and .d.ts) name no supplier, 
   }
 });
 
-test("MODEL_DISPLAY, modelDisplay, OFFERED_MODELS, offeredModels: exported by tamara-voice/catalogue, by no other entry", async () => {
-  const NAMES = ["MODEL_DISPLAY", "OFFERED_MODELS", "modelDisplay", "offeredModels"];
+test("MODEL_DISPLAY, modelDisplay, OFFERED_MODELS, offeredModels and the default-model helpers: exported by tamara-voice/catalogue, by no other entry", async () => {
+  const NAMES = ["MODEL_DISPLAY", "OFFERED_MODELS", "modelDisplay", "offeredModels", "LEGACY_DEFAULT_OPENAI_MODEL", "isDefaultOpenaiModel", "resolveOpenaiModel"];
   for (const n of NAMES) assert.ok(n in catalogue, `catalogue exports ${n}`);
   const built = (await import(pathToFileURL(resolve(root, "dist/catalogue/index.js")).href)) as Record<string, unknown>;
   for (const n of NAMES) assert.ok(n in built, `dist catalogue exports ${n}`);
