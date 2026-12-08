@@ -74,7 +74,7 @@ v2 (`VOICE_CONTRACT_VERSION_V2 = 2`, `VoiceV2`, `DEFAULT_VOICE_V2`) adds, all **
 
 The ids are the ones the module, the web app and the call worker serve (the catalogue's defaults, the web app's engine models and admin options, the worker's rate rows); a test lists them with their source lines.
 
-**The models offered to a developer: `OFFERED_MODELS`** (engine → a LIST of model ids) and `offeredModels(engine)` (a fresh array; `[]` for an unknown engine). Today: openai `["gpt-realtime-2"]`, xai `["grok-voice-3.0"]`, gemini `[]` (hidden while experimental). Callers never assume one entry per engine. **To offer another model: add its `MODEL_DISPLAY` row and append it to `OFFERED_MODELS`** (+ the engine-languages table if its languages differ). A test checks every offered id has an entry for the same engine.
+**The models offered to a developer: `OFFERED_MODELS`** (engine → a LIST of model ids) and `offeredModels(engine)` (a fresh array; `[]` for an unknown engine). Today: openai `["gpt-realtime-2.1"]`, xai `["grok-voice-3.0"]`, gemini `[]` (hidden while experimental). Rule: one model per supplier, the supplier's latest model validated on calls, always an explicit id (never a `latest` alias), changed by a release, never by an env. Callers never assume one entry per engine. **To offer another model: add its `MODEL_DISPLAY` row and set it in `OFFERED_MODELS`** (+ the engine-languages table if its languages differ). A test checks every offered id has an entry for the same engine.
 
 Every other key is v1's, with v1's meaning and validation.
 
@@ -136,6 +136,12 @@ Depend on the **release asset** of an exact version (never the `github:` shortha
 The lock then pins the asset's `integrity`. The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
 
 Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch; each release attaches `npm pack`'s output at the tag, and a released asset is never replaced (a fix is a new version).
+
+## Changes in v0.4.4
+
+- **`OFFERED_MODELS.openai`** is now `["gpt-realtime-2.1"]` (was `["gpt-realtime-2"]`): the supplier's latest model validated on calls. xai and gemini are unchanged.
+- The rule is written above `OFFERED_MODELS` and tested: one model per supplier, an explicit id with a `MODEL_DISPLAY` row, never a `latest` alias, changed by a release, never by an env.
+- Data only: no other export changes.
 
 ## Changes in v0.4.3
 

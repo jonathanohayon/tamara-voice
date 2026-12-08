@@ -123,7 +123,25 @@ test("OFFERED_MODELS: a list per engine, each offered id has an entry for the sa
       assert.equal(MODEL_DISPLAY[id]!.engine, engine, `${engine}: ${id} is the same engine`);
     }
   }
-  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2"], gemini: [], xai: ["grok-voice-3.0"] });
+  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2.1"], gemini: [], xai: ["grok-voice-3.0"] });
+});
+
+test("offeredModels(\"openai\") is the supplier's latest validated model, an explicit id", () => {
+  assert.deepEqual(offeredModels("openai"), ["gpt-realtime-2.1"]);
+});
+
+test("OFFERED_MODELS rule: at most one id per supplier, every id known, never a 'latest' alias", () => {
+  const perSupplier = new Map<string, string[]>();
+  for (const engine of ENGINES) {
+    for (const id of OFFERED_MODELS[engine]) {
+      assert.equal(modelDisplay(id).known, true, `${engine}: ${id} has a MODEL_DISPLAY row`);
+      assert.doesNotMatch(id, /latest/i, `${engine}: ${id} is an explicit id, not an alias`);
+      const supplier = MODEL_DISPLAY[id]!.supplier;
+      perSupplier.set(supplier, [...(perSupplier.get(supplier) ?? []), id]);
+    }
+    assert.ok(OFFERED_MODELS[engine].length <= 1, `${engine}: at most one offered id`);
+  }
+  for (const [supplier, ids] of perSupplier) assert.ok(ids.length <= 1, `${supplier}: at most one offered id, got ${ids.join(", ")}`);
 });
 
 test("offeredModels returns the list as a fresh array; [] for an unknown engine", () => {

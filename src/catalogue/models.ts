@@ -44,13 +44,16 @@ export function modelDisplay(modelId: unknown): { label: string; known: boolean 
   return { label: `${d.supplier} ${d.name} ${d.version}`, known: true };
 }
 
+// Rule: one model per supplier: the supplier's latest model that we have
+// validated on calls. Always an EXPLICIT id, never a 'latest' alias. Changed
+// by a release, never by an env.
 /**
  * Per engine, the model ids offered to a developer, as a LIST (offering
- * another model is a data change: add its MODEL_DISPLAY row and append it
+ * another model is a data change: add its MODEL_DISPLAY row and set it
  * here). Gemini offers none while it is experimental.
  */
 export const OFFERED_MODELS: Readonly<Record<RealtimeProvider, readonly string[]>> = Object.freeze({
-  openai: Object.freeze(['gpt-realtime-2']),
+  openai: Object.freeze(['gpt-realtime-2.1']),
   gemini: Object.freeze([]),
   xai: Object.freeze([DEFAULT_GROK_VOICE_MODEL]),
 });
