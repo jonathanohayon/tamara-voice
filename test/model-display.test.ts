@@ -123,11 +123,11 @@ test("OFFERED_MODELS: a list per engine, each offered id has an entry for the sa
       assert.equal(MODEL_DISPLAY[id]!.engine, engine, `${engine}: ${id} is the same engine`);
     }
   }
-  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2.1"], gemini: [], xai: ["grok-voice-3.0"] });
+  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2"], gemini: [], xai: ["grok-voice-3.0"] });
 });
 
 test("offeredModels(\"openai\") is the supplier's latest validated model, an explicit id", () => {
-  assert.deepEqual(offeredModels("openai"), ["gpt-realtime-2.1"]);
+  assert.deepEqual(offeredModels("openai"), ["gpt-realtime-2"]);
 });
 
 test("OFFERED_MODELS rule: at most one id per supplier, every id known, never a 'latest' alias", () => {
