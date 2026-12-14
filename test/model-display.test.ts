@@ -20,7 +20,7 @@ import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL, type RealtimeProvi
 import { MODEL_DISPLAY, OFFERED_MODELS, modelDisplay, offeredModels } from "../src/catalogue/models.js";
 import { SUPPLIER_WORDS, catalogueIds, forbiddenIn, graph, root } from "./support/supplier-graph.js";
 
-const ENGINES: RealtimeProvider[] = ["openai", "gemini", "xai"];
+const ENGINES: RealtimeProvider[] = ["openai", "gemini", "xai", "openai_live"];
 
 /**
  * The model ids the apps serve, read from their main branches (read-only).
@@ -37,6 +37,8 @@ const APP_MODEL_IDS: ReadonlyArray<{ id: string; engine: RealtimeProvider; sourc
   { id: "gpt-realtime-2.1-mini", engine: "openai", source: "worker src/pricing.ts:35" },
   { id: "gpt-realtime-1.5", engine: "openai", source: "worker src/pricing.ts:36" },
   { id: "gpt-realtime-mini", engine: "openai", source: "worker src/pricing.ts:37" },
+  // Admin-only engine (#671): this module's DEFAULT_GPT_LIVE_MODEL; the web / worker serve it from their #671 changes.
+  { id: "gpt-live-1.1", engine: "openai_live", source: "tamara-voice src/catalogue/engines.ts DEFAULT_GPT_LIVE_MODEL (OpenAI models/gpt-live-1.1)" },
 ];
 
 // ── (a) coverage ─────────────────────────────────────────────────────────
@@ -74,6 +76,7 @@ test("modelDisplay: a known id gives supplier, name and version", () => {
     "gpt-realtime-mini": "OpenAI GPT Realtime mini",
     "gemini-3.8-live": "Google Gemini Live 3.8",
     "grok-voice-3.0": "xAI Grok Voice 3.0",
+    "gpt-live-1.1": "OpenAI GPT-Live 1.1",
   };
   for (const [id, label] of Object.entries(want)) assert.deepEqual(modelDisplay(id), { label, known: true }, id);
   for (const [id, d] of Object.entries(MODEL_DISPLAY)) assert.equal(modelDisplay(id).label, `${d.supplier} ${d.name} ${d.version}`);
@@ -123,7 +126,8 @@ test("OFFERED_MODELS: a list per engine, each offered id has an entry for the sa
       assert.equal(MODEL_DISPLAY[id]!.engine, engine, `${engine}: ${id} is the same engine`);
     }
   }
-  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2.1"], gemini: [], xai: ["grok-voice-3.0"] });
+  // GPT-Live (#671) is admin-only: offered to no developer.
+  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2.1"], gemini: [], xai: ["grok-voice-3.0"], openai_live: [] });
 });
 
 test("offeredModels(\"openai\") is the supplier's latest validated model, an explicit id", () => {

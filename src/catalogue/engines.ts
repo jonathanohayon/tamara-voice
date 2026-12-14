@@ -2,7 +2,12 @@
 // worker (src/realtime-provider.ts). Values only: the functions that use them
 // live in src/engine/. test/fixtures/engine-golden.json pins every value.
 
-export type RealtimeProvider = 'openai' | 'gemini' | 'xai';
+/**
+ * The speech engines. 'openai_live' = OpenAI GPT-Live (a separate API,
+ * v1/live/sessions, full duplex, not an OpenAI Realtime model id): admin-only,
+ * never a default, offered to no developer (OFFERED_MODELS), fr / en only.
+ */
+export type RealtimeProvider = 'openai' | 'gemini' | 'xai' | 'openai_live';
 
 export const DEFAULT_GEMINI_LIVE_MODEL = 'gemini-3.8-live';
 
@@ -56,3 +61,20 @@ export const GROK_VOICES = new Set([
   'lux', 'naksh', 'orion', 'perseus', 'rex', 'rigel', 'sal', 'sirius', 'ursa',
   'zagan', 'zenith',
 ]);
+
+/**
+ * OpenAI GPT-Live (admin-only engine, issue #671). Model id from OpenAI's model
+ * page (models/gpt-live-1.1). Its voices: @livekit/agents 1.11.0
+ * GPTLiveVoices (gpt_live_model.d.ts:54), the names its typings suggest; OpenAI
+ * documents more, which this list does not offer until they are heard.
+ */
+export const DEFAULT_GPT_LIVE_MODEL = 'gpt-live-1.1';
+export const GPT_LIVE_VOICES = new Set(['beacon', 'cedar', 'cinder', 'marin', 'stone', 'vesper']);
+/** Female by default (the tenant personas are written as a woman): marin, OpenAI's own default. */
+export const DEFAULT_GPT_LIVE_VOICE = 'marin';
+export const DEFAULT_GPT_LIVE_MALE_VOICE = 'cedar';
+/** The tenant's OpenAI voice → GPT-Live: the two names both list keep their voice; others go by gender. */
+export const OPENAI_TO_GPT_LIVE_VOICE: Record<string, string> = {
+  marin: 'marin',
+  cedar: 'cedar',
+};

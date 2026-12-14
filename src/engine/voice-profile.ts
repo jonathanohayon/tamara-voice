@@ -86,7 +86,7 @@ export function resolveVoiceProfile(raw: unknown): VoiceProfile {
     Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string' && s.trim() !== '').slice(0, 50) : [];
   const overrides: Partial<Record<RealtimeProvider, string>> = {};
   const vo = (r['voiceOverrides'] ?? {}) as Record<string, unknown>;
-  for (const p of ['openai', 'gemini', 'xai'] as const) {
+  for (const p of ['openai', 'gemini', 'xai', 'openai_live'] as const) {
     const v = vo[p];
     if (typeof v === 'string' && v.trim()) overrides[p] = v.trim();
   }

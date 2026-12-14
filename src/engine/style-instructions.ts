@@ -62,6 +62,16 @@ export const SPEED_STOP_FACTOR: Record<StyleStop, number> = { 0: 0.8, 1: 0.9, 2:
 type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed' | 'presetTone'>;
 
 /**
+ * The VOICE_STYLE_PRESETS column an engine reads. The presets belong to the
+ * voice contract (one column per tenant-facing engine); GPT-Live (#671), with
+ * no native speed, reads the column of the other speed-in-words engines
+ * (gemini and xai hold the same words), so the contract is unchanged.
+ */
+export function presetColumn(engine: RealtimeProvider): 'openai' | 'gemini' | 'xai' {
+  return engine === 'openai_live' ? 'xai' : engine;
+}
+
+/**
  * An old preset's own speed WORDS on `engine`: what its instruction holds
  * beyond the native-speed engine's (openai) instruction, e.g. dynamic's
  * "Speak at a brisk pace." on gemini / xai. "" on a native-speed engine (the
@@ -70,7 +80,7 @@ type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>
  */
 export function presetSpeedWords(preset: VoiceStyle, engine: RealtimeProvider): string {
   if (NATIVE_SPEED_ENGINES.has(engine)) return '';
-  const full = VOICE_STYLE_PRESETS[preset]?.[engine]?.instruction ?? '';
+  const full = VOICE_STYLE_PRESETS[preset]?.[presetColumn(engine)]?.instruction ?? '';
   const base = VOICE_STYLE_PRESETS[preset]?.openai.instruction ?? '';
   return full.startsWith(base) ? full.slice(base.length).trim() : '';
 }
@@ -82,7 +92,7 @@ export function presetSpeedWords(preset: VoiceStyle, engine: RealtimeProvider): 
  * VOICE_STYLE_PRESETS: no second table.
  */
 export function presetToneWords(preset: VoiceStyle, engine: RealtimeProvider): string {
-  const full = VOICE_STYLE_PRESETS[preset]?.[engine]?.instruction ?? '';
+  const full = VOICE_STYLE_PRESETS[preset]?.[presetColumn(engine)]?.instruction ?? '';
   const speed = presetSpeedWords(preset, engine);
   return (speed && full.endsWith(speed) ? full.slice(0, full.length - speed.length) : full).trim();
 }
@@ -111,7 +121,7 @@ export function styleInstructions(p: StyleInput, engine: RealtimeProvider): stri
     if (kept) parts.push(kept);
   }
   if (isPresetMode(p)) {
-    const text = VOICE_STYLE_PRESETS[p.sampleStyle]?.[engine]?.instruction ?? '';
+    const text = VOICE_STYLE_PRESETS[p.sampleStyle]?.[presetColumn(engine)]?.instruction ?? '';
     if (text) parts.push(text);
   } else if (p.presetTone) {
     const text = presetToneWords(p.presetTone, engine);
@@ -137,7 +147,7 @@ export function styleSpeedFactor(p: StyleInput, engine: RealtimeProvider): numbe
   const stop = p.style?.speed ?? STYLE_MIDDLE_STOP;
   const pace = SPEED_STOP_FACTOR[stop] ?? 1;
   const from = isPresetMode(p) ? p.sampleStyle : p.presetSpeed;
-  const preset = from ? (VOICE_STYLE_PRESETS[from]?.[engine]?.speedFactor ?? 1) : 1;
+  const preset = from ? (VOICE_STYLE_PRESETS[from]?.[presetColumn(engine)]?.speedFactor ?? 1) : 1;
   const f = pace * preset;
   return f === 1 ? 1 : Math.round(f * 1000) / 1000;
 }
@@ -174,7 +184,7 @@ export function languageInstructions(p: LanguageInput): string {
 // ── Longest module text (computed, never typed by hand) ────────────────
 
 /** The engines the module writes style text for. */
-export const STYLE_ENGINES: readonly RealtimeProvider[] = ['openai', 'gemini', 'xai'];
+export const STYLE_ENGINES: readonly RealtimeProvider[] = ['openai', 'gemini', 'xai', 'openai_live'];
 
 const longest = (texts: readonly string[]): number => texts.reduce((m, t) => Math.max(m, t.length), 0);
 /** Length of the non-empty parts joined by one space (styleInstructions' join). */
@@ -200,7 +210,7 @@ export function maxStyleInstructionsLength(engine: RealtimeProvider): number {
   }
   parts.push(
     Math.max(
-      longest(VOICE_STYLES.map((s) => VOICE_STYLE_PRESETS[s]?.[engine]?.instruction ?? '')),
+      longest(VOICE_STYLES.map((s) => VOICE_STYLE_PRESETS[s]?.[presetColumn(engine)]?.instruction ?? '')),
       longest(VOICE_STYLES.map((s) => presetToneWords(s, engine))),
       joinedLength([longest(Object.values(STYLE_SENTENCES.warmth)), longest(Object.values(STYLE_SENTENCES.emotion))]),
     ),

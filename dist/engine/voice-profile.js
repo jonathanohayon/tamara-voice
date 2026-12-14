@@ -56,7 +56,7 @@ export function resolveVoiceProfile(raw) {
     const strings = (v) => Array.isArray(v) ? v.filter((s) => typeof s === 'string' && s.trim() !== '').slice(0, 50) : [];
     const overrides = {};
     const vo = (r['voiceOverrides'] ?? {});
-    for (const p of ['openai', 'gemini', 'xai']) {
+    for (const p of ['openai', 'gemini', 'xai', 'openai_live']) {
         const v = vo[p];
         if (typeof v === 'string' && v.trim())
             overrides[p] = v.trim();
