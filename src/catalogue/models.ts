@@ -6,7 +6,7 @@
 // Rule: an id without an entry is shown as its RAW id (`known: false`), never
 // under a guessed name.
 
-import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL, type RealtimeProvider } from './engines.js';
+import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GPT_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL, type RealtimeProvider } from './engines.js';
 
 export type ModelDisplay = {
   engine: RealtimeProvider;
@@ -31,6 +31,8 @@ export const MODEL_DISPLAY: Readonly<Record<string, Readonly<ModelDisplay>>> = O
   // xAI. Sources: this module's DEFAULT_GROK_VOICE_MODEL (engines.ts), the
   // web app's REALTIME_PROVIDER_MODEL.xai, the worker's per-minute rate comment.
   [DEFAULT_GROK_VOICE_MODEL]: Object.freeze({ engine: 'xai', supplier: 'xAI', name: 'Grok Voice', version: '3.0' }),
+  // OpenAI GPT-Live (admin-only engine, #671). Source: OpenAI's models/gpt-live-1.1 page.
+  [DEFAULT_GPT_LIVE_MODEL]: Object.freeze({ engine: 'openai_live', supplier: 'OpenAI', name: 'GPT-Live', version: '1.1' }),
 });
 
 /**
@@ -56,6 +58,8 @@ export const OFFERED_MODELS: Readonly<Record<RealtimeProvider, readonly string[]
   openai: Object.freeze(['gpt-realtime-2.1']),
   gemini: Object.freeze([]),
   xai: Object.freeze([DEFAULT_GROK_VOICE_MODEL]),
+  // GPT-Live is admin-only: offered to no developer.
+  openai_live: Object.freeze([]),
 });
 
 /** The model ids offered for an engine (a new array; [] for an unknown engine). */

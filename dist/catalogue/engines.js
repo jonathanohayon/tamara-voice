@@ -48,3 +48,19 @@ export const GROK_VOICES = new Set([
     'lux', 'naksh', 'orion', 'perseus', 'rex', 'rigel', 'sal', 'sirius', 'ursa',
     'zagan', 'zenith',
 ]);
+/**
+ * OpenAI GPT-Live (admin-only engine, issue #671). Model id from OpenAI's model
+ * page (models/gpt-live-1.1). Its voices: @livekit/agents 1.11.0
+ * GPTLiveVoices (gpt_live_model.d.ts:54), the names its typings suggest; OpenAI
+ * documents more, which this list does not offer until they are heard.
+ */
+export const DEFAULT_GPT_LIVE_MODEL = 'gpt-live-1.1';
+export const GPT_LIVE_VOICES = new Set(['beacon', 'cedar', 'cinder', 'marin', 'stone', 'vesper']);
+/** Female by default (the tenant personas are written as a woman): marin, OpenAI's own default. */
+export const DEFAULT_GPT_LIVE_VOICE = 'marin';
+export const DEFAULT_GPT_LIVE_MALE_VOICE = 'cedar';
+/** The tenant's OpenAI voice → GPT-Live: the two names both list keep their voice; others go by gender. */
+export const OPENAI_TO_GPT_LIVE_VOICE = {
+    marin: 'marin',
+    cedar: 'cedar',
+};

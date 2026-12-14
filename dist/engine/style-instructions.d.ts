@@ -29,6 +29,13 @@ export declare const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider>;
 export declare const SPEED_STOP_FACTOR: Record<StyleStop, number>;
 type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed' | 'presetTone'>;
 /**
+ * The VOICE_STYLE_PRESETS column an engine reads. The presets belong to the
+ * voice contract (one column per tenant-facing engine); GPT-Live (#671), with
+ * no native speed, reads the column of the other speed-in-words engines
+ * (gemini and xai hold the same words), so the contract is unchanged.
+ */
+export declare function presetColumn(engine: RealtimeProvider): 'openai' | 'gemini' | 'xai';
+/**
  * An old preset's own speed WORDS on `engine`: what its instruction holds
  * beyond the native-speed engine's (openai) instruction, e.g. dynamic's
  * "Speak at a brisk pace." on gemini / xai. "" on a native-speed engine (the

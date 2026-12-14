@@ -79,6 +79,21 @@ test("golden: the web and the worker agree on every value the catalogue holds", 
   for (const c of golden.webWorkerAgreement) assert.equal(c.agree, true, c.check);
 });
 
+/**
+ * The ONE intentional ADDITION to the captured catalogue (v0.5.0, #671): the
+ * admin-only GPT-Live engine's row in DEFAULT_ENGINE_LANGUAGES. The fixture
+ * is kept as captured; this gives the value the capture must equal: the live
+ * table WITHOUT that row, after checking the row is exactly the addition and
+ * that every captured engine's entry is untouched.
+ */
+const GPT_LIVE_LANGUAGES_ROW = { "*": ["fr", "en"] };
+const capturedPart = (name: string, value: unknown): unknown => {
+  if (name !== "DEFAULT_ENGINE_LANGUAGES") return value;
+  const { openai_live, ...rest } = value as Record<string, unknown>;
+  assert.equal(ser(openai_live), ser(GPT_LIVE_LANGUAGES_ROW), "the GPT-Live row is exactly the addition");
+  return rest;
+};
+
 test("golden: catalogue constants", () => {
   for (const [name, expected] of Object.entries(golden.constants)) {
     assert.ok(name in cat, `${name} is exported by tamara-voice/catalogue`);
@@ -86,8 +101,17 @@ test("golden: catalogue constants", () => {
   }
   for (const [name, expected] of Object.entries(golden.engineLanguages)) {
     assert.ok(name in cat, `${name} is exported by tamara-voice/catalogue`);
-    same(cat[name], expected, name);
+    same(capturedPart(name, cat[name]), expected, name);
   }
+});
+
+test("golden: the v0.5.0 addition is ONE row (GPT-Live in DEFAULT_ENGINE_LANGUAGES); every captured engine is unchanged", () => {
+  const live = cat["DEFAULT_ENGINE_LANGUAGES"] as Record<string, unknown>;
+  const captured = golden.engineLanguages["DEFAULT_ENGINE_LANGUAGES"] as Record<string, unknown>;
+  assert.deepEqual(Object.keys(live).sort(), [...Object.keys(captured), "openai_live"].sort());
+  for (const k of Object.keys(captured)) same(live[k], captured[k], `DEFAULT_ENGINE_LANGUAGES.${k}`);
+  // Sensor: the helper does see a changed captured row.
+  assert.throws(() => same(capturedPart("DEFAULT_ENGINE_LANGUAGES", { ...live, xai: { "*": ["fr"] } }), captured, "mutant"));
 });
 
 test("golden: the Gemini enums equal @google/genai's", () => {
@@ -162,7 +186,7 @@ test("golden: the whole fixture re-serialises byte-identically", () => {
         return { ...r, output: ser(out) === ser(expectedOutput(key, r)) ? r.output : out };
       });
     } else if (key === "constants" || key === "engineLanguages") {
-      rebuilt[key] = Object.fromEntries(Object.keys(value as object).map((k) => [k, cat[k]]));
+      rebuilt[key] = Object.fromEntries(Object.keys(value as object).map((k) => [k, capturedPart(k, cat[k])]));
     } else if (key === "geminiEnums") {
       rebuilt[key] = Object.fromEntries(Object.keys(value as object).map((k) => [k, eng[k]]));
     } else if (key === "DEFAULT_VOICE_PROFILE") {

@@ -68,7 +68,7 @@ test("the constants: ADMIN_STYLE_MAX is 300 and SPEAKING_STYLE_MAX = 300 + 1 + t
     Math.max(...STYLE_ENGINES.map(maxStyleInstructionsLength)) + 1 + MAX_LANGUAGE_INSTRUCTIONS_LENGTH,
   );
   assert.equal(SPEAKING_STYLE_MAX, ADMIN_STYLE_MAX + 1 + MAX_MODULE_STYLE_LENGTH);
-  assert.deepEqual([...STYLE_ENGINES].sort(), ["gemini", "openai", "xai"]);
+  assert.deepEqual([...STYLE_ENGINES].sort(), ["gemini", "openai", "openai_live", "xai"]);
 });
 
 test("ADMIN_STYLE_MAX equals the contract's limit on the admin's speakingStyle", () => {

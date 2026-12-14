@@ -11,11 +11,11 @@
  * `process.env`; this module never reads process.env, so a consumer passes
  * `process.env` explicitly at its call site (same behaviour as the default).
  */
-import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GEMINI_MALE_VOICE, DEFAULT_GEMINI_VOICE, DEFAULT_GROK_VOICE_MODEL, GEMINI_VOICES, GROK_VOICES, OPENAI_MALE_VOICES, OPENAI_TO_GEMINI_VOICE, OPENAI_TO_GROK_VOICE, } from '../catalogue/engines.js';
+import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GEMINI_MALE_VOICE, DEFAULT_GEMINI_VOICE, DEFAULT_GPT_LIVE_MALE_VOICE, DEFAULT_GPT_LIVE_MODEL, DEFAULT_GPT_LIVE_VOICE, DEFAULT_GROK_VOICE_MODEL, GEMINI_VOICES, GPT_LIVE_VOICES, GROK_VOICES, OPENAI_MALE_VOICES, OPENAI_TO_GEMINI_VOICE, OPENAI_TO_GPT_LIVE_VOICE, OPENAI_TO_GROK_VOICE, } from '../catalogue/engines.js';
 import { EndSensitivity, StartSensitivity } from './gemini-enums.js';
 function asProvider(v) {
     const p = v?.trim().toLowerCase();
-    return p === 'openai' || p === 'gemini' || p === 'xai' ? p : null;
+    return p === 'openai' || p === 'gemini' || p === 'xai' || p === 'openai_live' ? p : null;
 }
 /** Env override (staging) wins over the tenant setting; default OpenAI. */
 export function resolveRealtimeProvider(configProvider, env) {
@@ -25,6 +25,8 @@ const KEY_ENV = {
     openai: 'OPENAI_API_KEY',
     gemini: 'GOOGLE_API_KEY',
     xai: 'XAI_API_KEY',
+    // GPT-Live bills on the same OpenAI account.
+    openai_live: 'OPENAI_API_KEY',
 };
 /**
  * A provider whose key is not configured can't take the call: fall back to
@@ -101,9 +103,36 @@ export function grokOptions(cfg, env) {
         ...(apiKey ? { apiKey } : {}),
     };
 }
-/** xAI's voice agent doesn't list Hebrew (doc above): worth a warning. */
+/**
+ * GPT-Live's session options (#671): the model and a voice. Nothing else is
+ * tunable: no turn detection, no speed, no temperature (full duplex; speed and
+ * style go in the instructions, as on Gemini / Grok).
+ * - voice: a GPT-Live voice name is kept; GPT_LIVE_VOICE overrides; otherwise
+ *   OPENAI_TO_GPT_LIVE_VOICE, then marin (female) / cedar (male).
+ */
+export function gptLiveOptions(cfg, env) {
+    const tenantVoice = cfg.voice?.trim().toLowerCase() ?? '';
+    const override = env['GPT_LIVE_VOICE']?.trim();
+    const voice = GPT_LIVE_VOICES.has(tenantVoice)
+        ? tenantVoice
+        : override
+            ? override
+            : OPENAI_TO_GPT_LIVE_VOICE[tenantVoice] ??
+                (OPENAI_MALE_VOICES.has(tenantVoice) ? DEFAULT_GPT_LIVE_MALE_VOICE : DEFAULT_GPT_LIVE_VOICE);
+    const apiKey = env['OPENAI_API_KEY']?.trim();
+    return {
+        model: env['GPT_LIVE_MODEL']?.trim() || DEFAULT_GPT_LIVE_MODEL,
+        voice,
+        ...(apiKey ? { apiKey } : {}),
+    };
+}
+/** xAI's voice agent doesn't list Hebrew (doc above): worth a warning. GPT-Live: OpenAI does not state Hebrew. */
 export function providerLanguageWarning(provider, primaryLanguage) {
-    return provider === 'xai' && primaryLanguage === 'he'
-        ? 'Grok Voice does not list Hebrew as a supported language; quality may be poor'
-        : null;
+    if (provider === 'xai' && primaryLanguage === 'he') {
+        return 'Grok Voice does not list Hebrew as a supported language; quality may be poor';
+    }
+    if (provider === 'openai_live' && primaryLanguage === 'he') {
+        return 'GPT-Live does not state Hebrew as a supported language; this engine is not offered for Hebrew';
+    }
+    return null;
 }

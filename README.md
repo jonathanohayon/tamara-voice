@@ -71,10 +71,11 @@ v2 (`VOICE_CONTRACT_VERSION_V2 = 2`, `VoiceV2`, `DEFAULT_VOICE_V2`) adds, all **
 | `gpt-realtime-mini` | openai | OpenAI GPT Realtime mini |
 | `gemini-3.8-live` | gemini | Google Gemini Live 3.8 |
 | `grok-voice-3.0` | xai | xAI Grok Voice 3.0 |
+| `gpt-live-1.1` | openai_live | OpenAI GPT-Live 1.1 |
 
 The ids are the ones the module, the web app and the call worker serve (the catalogue's defaults, the web app's engine models and admin options, the worker's rate rows); a test lists them with their source lines.
 
-**The models offered to a developer: `OFFERED_MODELS`** (engine → a LIST of model ids) and `offeredModels(engine)` (a fresh array; `[]` for an unknown engine). Today: openai `["gpt-realtime-2.1"]`, xai `["grok-voice-3.0"]`, gemini `[]` (hidden while experimental). Rule: one model per supplier, the supplier's latest model validated on calls, always an explicit id (never a `latest` alias), changed by a release, never by an env. Callers never assume one entry per engine. **To offer another model: add its `MODEL_DISPLAY` row and set it in `OFFERED_MODELS`** (+ the engine-languages table if its languages differ). A test checks every offered id has an entry for the same engine.
+**The models offered to a developer: `OFFERED_MODELS`** (engine → a LIST of model ids) and `offeredModels(engine)` (a fresh array; `[]` for an unknown engine). Today: openai `["gpt-realtime-2.1"]`, xai `["grok-voice-3.0"]`, gemini `[]` (hidden while experimental), openai_live `[]` (admin-only). Rule: one model per supplier, the supplier's latest model validated on calls, always an explicit id (never a `latest` alias), changed by a release, never by an env. Callers never assume one entry per engine. **To offer another model: add its `MODEL_DISPLAY` row and set it in `OFFERED_MODELS`** (+ the engine-languages table if its languages differ). A test checks every offered id has an entry for the same engine.
 
 **The default OpenAI model: one rule.** A stored OpenAI model value means "the default" when it is null, undefined, empty or whitespace-only, or equal to `LEGACY_DEFAULT_OPENAI_MODEL` (`"gpt-realtime-2"`): a stored value equal to this id means "the default" (it was the column default), so it follows the offered latest. Any other id is an explicit choice and is honoured, even an id without a `MODEL_DISPLAY` row.
 
@@ -141,6 +142,14 @@ Depend on the **release asset** of an exact version (never the `github:` shortha
 The lock then pins the asset's `integrity`. The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
 
 Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch; each release attaches `npm pack`'s output at the tag, and a released asset is never replaced (a fix is a new version).
+
+## Changes in v0.5.0
+
+- **A fourth engine, `openai_live`: OpenAI GPT-Live** (a separate API from the Realtime models, full duplex). ADMIN-ONLY and never a default: `OFFERED_MODELS.openai_live` is `[]`; its languages are fr / en only (`DEFAULT_ENGINE_LANGUAGES.openai_live`), so a Hebrew account falls back through the caller's language guard; `providerLanguageWarning("openai_live", "he")` warns.
+- **`tamara-voice/catalogue`:** `DEFAULT_GPT_LIVE_MODEL` (`gpt-live-1.1`, with its `MODEL_DISPLAY` row), `GPT_LIVE_VOICES` (the names LiveKit's GPT-Live typings suggest: beacon, cedar, cinder, marin, stone, vesper), `DEFAULT_GPT_LIVE_VOICE` (marin), `DEFAULT_GPT_LIVE_MALE_VOICE` (cedar), `OPENAI_TO_GPT_LIVE_VOICE` (marin and cedar keep their voice; other OpenAI voices go by gender).
+- **`tamara-voice/engine`:** `resolveRealtimeProvider` parses `openai_live`; `withKeyFallback` needs `OPENAI_API_KEY` for it (missing → OpenAI); `gptLiveOptions(cfg, env)` → `{ model, voice, apiKey? }` (env overrides `GPT_LIVE_MODEL`, `GPT_LIVE_VOICE`); `resolveVoiceProfile` reads `voiceOverrides.openai_live`; `presetColumn(engine)`: GPT-Live has no native speed and reads the speed-in-words column of `VOICE_STYLE_PRESETS` (xai's; gemini's holds the same words), so its style text equals Grok's.
+- **Nothing changes for the other engines.** The voice contract (v1 / v2, `contract.json`, its presets) is unchanged: GPT-Live is not a tenant voice engine. Every captured golden case replays byte-identically; the one addition to the captured catalogue is the GPT-Live row of `DEFAULT_ENGINE_LANGUAGES` (a test checks it is exactly that row). `SPEAKING_STYLE_MAX` is unchanged (678).
+- **For consumers:** `RealtimeProvider` gains `'openai_live'`, so an exhaustive `Record<RealtimeProvider, …>` or `switch` in your code fails to compile until it handles it. That is on purpose: decide what GPT-Live does there.
 
 ## Changes in v0.4.5
 

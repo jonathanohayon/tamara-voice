@@ -74,5 +74,19 @@ export declare function grokOptions(cfg: {
     voice: string;
     apiKey?: string;
 };
-/** xAI's voice agent doesn't list Hebrew (doc above): worth a warning. */
+/**
+ * GPT-Live's session options (#671): the model and a voice. Nothing else is
+ * tunable: no turn detection, no speed, no temperature (full duplex; speed and
+ * style go in the instructions, as on Gemini / Grok).
+ * - voice: a GPT-Live voice name is kept; GPT_LIVE_VOICE overrides; otherwise
+ *   OPENAI_TO_GPT_LIVE_VOICE, then marin (female) / cedar (male).
+ */
+export declare function gptLiveOptions(cfg: {
+    voice?: string | null;
+}, env: Env): {
+    model: string;
+    voice: string;
+    apiKey?: string;
+};
+/** xAI's voice agent doesn't list Hebrew (doc above): worth a warning. GPT-Live: OpenAI does not state Hebrew. */
 export declare function providerLanguageWarning(provider: RealtimeProvider, primaryLanguage?: string | null): string | null;

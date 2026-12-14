@@ -1,4 +1,9 @@
-export type RealtimeProvider = 'openai' | 'gemini' | 'xai';
+/**
+ * The speech engines. 'openai_live' = OpenAI GPT-Live (a separate API,
+ * v1/live/sessions, full duplex, not an OpenAI Realtime model id): admin-only,
+ * never a default, offered to no developer (OFFERED_MODELS), fr / en only.
+ */
+export type RealtimeProvider = 'openai' | 'gemini' | 'xai' | 'openai_live';
 export declare const DEFAULT_GEMINI_LIVE_MODEL = "gemini-3.8-live";
 /** Female voice by default: the tenant personas are written as a woman. */
 export declare const DEFAULT_GEMINI_VOICE = "Kore";
@@ -27,3 +32,16 @@ export declare const DEFAULT_GROK_VOICE_MODEL = "grok-voice-3.0";
 /** Closest Grok voice by gender (GET /v1/tts/voices gives the genders). */
 export declare const OPENAI_TO_GROK_VOICE: Record<string, string>;
 export declare const GROK_VOICES: Set<string>;
+/**
+ * OpenAI GPT-Live (admin-only engine, issue #671). Model id from OpenAI's model
+ * page (models/gpt-live-1.1). Its voices: @livekit/agents 1.11.0
+ * GPTLiveVoices (gpt_live_model.d.ts:54), the names its typings suggest; OpenAI
+ * documents more, which this list does not offer until they are heard.
+ */
+export declare const DEFAULT_GPT_LIVE_MODEL = "gpt-live-1.1";
+export declare const GPT_LIVE_VOICES: Set<string>;
+/** Female by default (the tenant personas are written as a woman): marin, OpenAI's own default. */
+export declare const DEFAULT_GPT_LIVE_VOICE = "marin";
+export declare const DEFAULT_GPT_LIVE_MALE_VOICE = "cedar";
+/** The tenant's OpenAI voice → GPT-Live: the two names both list keep their voice; others go by gender. */
+export declare const OPENAI_TO_GPT_LIVE_VOICE: Record<string, string>;

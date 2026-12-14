@@ -21,4 +21,7 @@ export const DEFAULT_ENGINE_LANGUAGES: EngineLanguages = {
   openai: { [ANY_MODEL]: ["fr", "en", "he"] },
   gemini: { [ANY_MODEL]: ["fr", "en"] },
   xai: { [ANY_MODEL]: ["fr", "en"] },
+  // GPT-Live (#671): only the languages we have proven on it; OpenAI does not
+  // state Hebrew, so a Hebrew account falls back through the language guard.
+  openai_live: { [ANY_MODEL]: ["fr", "en"] },
 };
