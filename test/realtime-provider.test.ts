@@ -54,7 +54,7 @@ assert.equal(he.model, DEFAULT_GEMINI_LIVE_MODEL);
 assert.equal(he.voice, 'Sulafat'); // marin (default, female) -> closest Gemini voice
 assert.equal(he.language, 'he-IL');
 assert.equal(he.apiKey, undefined); // plugin then reads GOOGLE_API_KEY itself
-assert.equal(he.realtimeInputConfig.automaticActivityDetection.silenceDurationMs, 350);
+assert.equal(he.realtimeInputConfig.automaticActivityDetection.silenceDurationMs, 600); // v0.6.0 (declared edit): Gemini level 3, was 350
 assert.equal(he.realtimeInputConfig.automaticActivityDetection.prefixPaddingMs, 150);
 
 assert.equal(geminiLiveOptions({ voice: 'Aoede', primaryLanguage: 'fr' }, {}).voice, 'Aoede');

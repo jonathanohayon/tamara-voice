@@ -9,7 +9,14 @@
  */
 export type RealtimeProvider = 'openai' | 'gemini' | 'xai' | 'openai_live';
 
-export const DEFAULT_GEMINI_LIVE_MODEL = 'gemini-3.8-live';
+/**
+ * Gemini 4 Live (v0.6.0): « replaces both Gemini 3.8 Live and Gemini 3.8 Live
+ * Extended Thinking »; « Token pricing stays the same ». No thinking level is
+ * sent (fast mode). The 3.8 id keeps its MODEL_DISPLAY row for old logs.
+ */
+export const DEFAULT_GEMINI_LIVE_MODEL = 'gemini-4-live';
+/** The previous default (v0.5.0), kept so old logs still label. */
+export const PREVIOUS_GEMINI_LIVE_MODEL = 'gemini-3.8-live';
 
 /** Female voice by default: the tenant personas are written as a woman. */
 export const DEFAULT_GEMINI_VOICE = 'Kore';
@@ -69,7 +76,7 @@ export const GROK_VOICES = new Set([
  * documents more, which this list does not offer until they are heard.
  */
 export const DEFAULT_GPT_LIVE_MODEL = 'gpt-live-1.1';
-export const GPT_LIVE_VOICES = new Set(['beacon', 'cedar', 'cinder', 'marin', 'stone', 'vesper']);
+export const GPT_LIVE_VOICES = new Set(['beacon', 'cedar', 'cinder', 'marin', 'stone', 'vesper', 'brise', 'sillage']);
 /** Female by default (the tenant personas are written as a woman): marin, OpenAI's own default. */
 export const DEFAULT_GPT_LIVE_VOICE = 'marin';
 export const DEFAULT_GPT_LIVE_MALE_VOICE = 'cedar';

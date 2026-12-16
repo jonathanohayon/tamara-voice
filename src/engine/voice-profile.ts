@@ -8,13 +8,24 @@
  * default profile it returns exactly the options the worker used before the
  * voice profile existed, for every engine (test/voice-profile.test.ts).
  *
- * `VoiceProfile` here is the WORKER's view: `pace` has three values (the web
- * folds its two extra ends into fields the worker reads before serving).
+ * `VoiceProfile` here is the WORKER's view. v0.6.0 (voice v2): `pace` has the
+ * five values (very_slow … very_fast = speed stops 0..4), mapped per engine by
+ * speedFor() (./speed.ts): a native speed and / or a pacing sentence.
  */
 import { ActivityHandling, EndSensitivity, StartSensitivity } from './gemini-enums.js';
 
 import type { RealtimeProvider } from '../catalogue/engines.js';
+import type { VoicePace } from '../profile/public.js';
+import { clampOpenaiSpeed, paceStop, SPEED_BY_ENGINE, speedFor, type PromptLanguage } from './speed.js';
 import { MAX_MODULE_STYLE_LENGTH } from './style-instructions.js';
+import {
+  FILLERS_OFF,
+  FILLERS_OFF_WITH_HOLDING,
+  geminiLockLine,
+  holdingLine,
+  languageRule,
+  type VoiceGender,
+} from './wording.js';
 
 export interface VoiceProfile {
   turnSensitivity: number; // 1..5, 3 = today
@@ -25,7 +36,7 @@ export interface VoiceProfile {
   minInterruptionMs: number;
   idleHangupSec: number;
   maxDurationMin: number;
-  pace: 'slow' | 'normal' | 'fast';
+  pace: VoicePace;
   pronunciations: Array<{ term: string; sayAs: string }>;
   fillers: boolean;
   speakingStyle: string;
@@ -72,7 +83,9 @@ export const ADMIN_STYLE_MAX = 300;
  * here is the admin's cap + 1 + the module's own longest text
  * (MAX_MODULE_STYLE_LENGTH, computed): the module's sentences are never cut.
  */
-export const SPEAKING_STYLE_MAX: number = ADMIN_STYLE_MAX + 1 + MAX_MODULE_STYLE_LENGTH;
+/** v0.5.0's SPEAKING_STYLE_MAX: the cap never shrinks (an old web + a new worker never cut text). */
+export const V050_SPEAKING_STYLE_MAX = 678;
+export const SPEAKING_STYLE_MAX: number = Math.max(ADMIN_STYLE_MAX + 1 + MAX_MODULE_STYLE_LENGTH, V050_SPEAKING_STYLE_MAX);
 
 /** Profile from the agent config; anything missing or invalid -> default. */
 export function resolveVoiceProfile(raw: unknown): VoiceProfile {
@@ -99,7 +112,7 @@ export function resolveVoiceProfile(raw: unknown): VoiceProfile {
     minInterruptionMs: int(r['minInterruptionMs'], 0, 2000, d.minInterruptionMs),
     idleHangupSec: int(r['idleHangupSec'], 10, 120, d.idleHangupSec),
     maxDurationMin: int(r['maxDurationMin'], 1, 60, d.maxDurationMin),
-    pace: pick(r['pace'], ['slow', 'normal', 'fast'] as const, d.pace),
+    pace: pick(r['pace'], ['very_slow', 'slow', 'normal', 'fast', 'very_fast'] as const, d.pace),
     pronunciations: Array.isArray(r['pronunciations'])
       ? (r['pronunciations'] as Array<Record<string, unknown>>)
           .filter((p) => typeof p?.['term'] === 'string' && typeof p?.['sayAs'] === 'string')
@@ -118,13 +131,14 @@ export function resolveVoiceProfile(raw: unknown): VoiceProfile {
 }
 
 /**
- * Turn sensitivity 1..5 -> server VAD. 3 is today's tuning (threshold 0.75,
- * 350 ms of silence). Lower = waits longer before answering (fewer cut-offs);
- * higher = answers sooner after a pause.
+ * Turn sensitivity (patience) 1..5 -> server VAD. 3 is the default (threshold
+ * 0.75, 350 ms of silence). Lower = waits longer before answering (fewer
+ * cut-offs); higher = answers sooner after a pause.
+ *
+ * LEGACY_VAD_BY_LEVEL: the v0.5.0 table, unchanged. Grok reads it (its calls
+ * stay byte-identical), and Gemini reads its prefix padding.
  */
-// Threshold and silence: patient (1) = higher threshold (less triggered by
-// noise) and longer silence. Prefix padding per the tuning table.
-export const VAD_BY_LEVEL: Record<number, { threshold: number; silenceMs: number; prefixMs: number }> = {
+export const LEGACY_VAD_BY_LEVEL: Record<number, { threshold: number; silenceMs: number; prefixMs: number }> = {
   1: { threshold: 0.85, silenceMs: 800, prefixMs: 300 },
   2: { threshold: 0.8, silenceMs: 550, prefixMs: 200 },
   3: { threshold: 0.75, silenceMs: 350, prefixMs: 150 },
@@ -132,6 +146,34 @@ export const VAD_BY_LEVEL: Record<number, { threshold: number; silenceMs: number
   5: { threshold: 0.6, silenceMs: 180, prefixMs: 100 },
 };
 
+/** @deprecated v0.5.0 name of LEGACY_VAD_BY_LEVEL (kept for consumers). */
+export const VAD_BY_LEVEL = LEGACY_VAD_BY_LEVEL;
+
+/** OpenAI's prefix padding at EVERY patience level (OpenAI's schema default; VP Q1). */
+export const OPENAI_PREFIX_PADDING_MS = 300;
+
+/** OpenAI server VAD per level: v0.5.0's thresholds and silences, the prefix 300 everywhere. */
+export const OPENAI_VAD_BY_LEVEL: Record<number, { threshold: number; silenceMs: number; prefixMs: number }> = {
+  1: { threshold: 0.85, silenceMs: 800, prefixMs: OPENAI_PREFIX_PADDING_MS },
+  2: { threshold: 0.8, silenceMs: 550, prefixMs: OPENAI_PREFIX_PADDING_MS },
+  3: { threshold: 0.75, silenceMs: 350, prefixMs: OPENAI_PREFIX_PADDING_MS },
+  4: { threshold: 0.7, silenceMs: 250, prefixMs: OPENAI_PREFIX_PADDING_MS },
+  5: { threshold: 0.6, silenceMs: 180, prefixMs: OPENAI_PREFIX_PADDING_MS },
+};
+
+/**
+ * Gemini's own silence curve (Google: « Recommended (500ms–800ms) », its
+ * internal default ≈ 800 ms); the prefix padding stays v0.5.0's.
+ */
+export const GEMINI_VAD_BY_LEVEL: Record<number, { silenceMs: number; prefixMs: number }> = {
+  1: { silenceMs: 800, prefixMs: 300 },
+  2: { silenceMs: 700, prefixMs: 200 },
+  3: { silenceMs: 600, prefixMs: 150 },
+  4: { silenceMs: 550, prefixMs: 120 },
+  5: { silenceMs: 500, prefixMs: 100 },
+};
+
+/** @deprecated v0.5.0's pace factor; the OpenAI speed now comes from SPEED_BY_ENGINE.openai. */
 export const PACE_FACTOR = { slow: 0.9, normal: 1, fast: 1.15 } as const;
 
 export interface MapContext {
@@ -142,6 +184,18 @@ export interface MapContext {
   primaryLanguage: string | null | undefined;
   /** BYO external brain: the model must not answer on its own. */
   webhookMode: boolean;
+  /**
+   * v0.6.0: the slow lookup tools are registered (calendar or orders): the
+   * holding sentence is added. Absent = false (no line: today's prompt).
+   */
+  slowTools?: boolean;
+  /** v0.6.0: the served voice's gender (the Hebrew holding phrase). Absent = 'f'. */
+  voiceGender?: VoiceGender;
+  /**
+   * v0.6.0: the language the lock line is written in (VP Q10: the prompt's
+   * language). Absent = the call language.
+   */
+  promptLanguage?: PromptLanguage;
 }
 
 export interface OpenAIMapped {
@@ -153,7 +207,7 @@ export interface OpenAIMapped {
 }
 
 export function mapOpenAI(p: VoiceProfile, ctx: MapContext): OpenAIMapped {
-  const level = VAD_BY_LEVEL[p.turnSensitivity] ?? VAD_BY_LEVEL[3]!;
+  const level = OPENAI_VAD_BY_LEVEL[p.turnSensitivity] ?? OPENAI_VAD_BY_LEVEL[3]!;
   const turnDetection: Record<string, unknown> =
     p.openaiTurnMode === 'semantic_vad'
       ? { type: 'semantic_vad', eagerness: p.openaiEagerness, create_response: !ctx.webhookMode }
@@ -167,7 +221,9 @@ export function mapOpenAI(p: VoiceProfile, ctx: MapContext): OpenAIMapped {
   // Only sent when barge-in is turned off: the default payload stays exactly
   // as before.
   if (!p.bargeIn) turnDetection['interrupt_response'] = false;
-  const speed = clampSpeed(ctx.speed * PACE_FACTOR[p.pace]);
+  // The base (a legacy admin custom speed, else 1) × the stop's speed, clamped
+  // into OPENAI_SPEED_BAND (the stored base is kept; only the served number is clamped).
+  const speed = clampOpenaiSpeed(ctx.speed * SPEED_BY_ENGINE.openai![paceStop(p.pace)]);
   const reasoning =
     p.openaiReasoning === 'default'
       ? ctx.model.startsWith('gpt-realtime-2.1')
@@ -198,7 +254,7 @@ export interface GeminiMapped {
 }
 
 export function mapGemini(p: VoiceProfile, ctx: MapContext): GeminiMapped {
-  const level = VAD_BY_LEVEL[p.turnSensitivity] ?? VAD_BY_LEVEL[3]!;
+  const level = GEMINI_VAD_BY_LEVEL[p.turnSensitivity] ?? GEMINI_VAD_BY_LEVEL[3]!;
   return {
     automaticActivityDetection: {
       // Tuning table: start HIGH only at 5 (most eager); end HIGH from 3.
@@ -222,11 +278,13 @@ export interface GrokMapped {
   turnDetection?: Record<string, unknown>;
   /** undefined = xAI default ("high"), nothing sent (today). */
   reasoningEffort?: 'none';
+  /** v0.6.0: the native `audio.output.speed`, sent always (1.0 at the middle stop = xAI's default). */
+  speed: number;
 }
 
 export function mapGrok(p: VoiceProfile, ctx: MapContext): GrokMapped {
   const changed = p.turnSensitivity !== 3 || !p.bargeIn;
-  const level = VAD_BY_LEVEL[p.turnSensitivity] ?? VAD_BY_LEVEL[3]!;
+  const level = LEGACY_VAD_BY_LEVEL[p.turnSensitivity] ?? LEGACY_VAD_BY_LEVEL[3]!;
   return {
     ...(changed
       ? {
@@ -241,6 +299,8 @@ export function mapGrok(p: VoiceProfile, ctx: MapContext): GrokMapped {
         }
       : {}),
     ...(p.grokReasoning === 'none' ? { reasoningEffort: 'none' as const } : {}),
+    // Not multiplied by ctx.speed: a legacy custom speed was dead on Grok and stays dead.
+    speed: SPEED_BY_ENGINE.xai![paceStop(p.pace)],
   };
 }
 
@@ -262,26 +322,101 @@ export function mapSession(p: VoiceProfile): SessionMapped {
 }
 
 /**
- * Instructions block from our layer (pace on non-OpenAI engines, fillers,
- * style, pronunciations, key terms, language lock). Empty for the default
- * profile, so the prompt is unchanged.
+ * Instructions block from our layer (pace, holding sentence, fillers, style,
+ * language lock, key terms, pronunciations). Empty for the default profile
+ * without slow tools, so the prompt is unchanged.
+ * - pace: speedFor(provider, stop, call language).sentence (none on Grok,
+ *   none at the middle stop);
+ * - holding sentence: only with ctx.slowTools (block C, the voice's gender);
+ * - lock: block B's lock text in ctx.promptLanguage ?? the call language,
+ *   plus Google's capitals line on Gemini;
+ * - Grok: only the pronunciations grokNative() could not send natively.
  */
 export function profileInstructions(p: VoiceProfile, provider: RealtimeProvider, ctx: MapContext): string {
   const lines: string[] = [];
-  if (provider !== 'openai' && p.pace !== 'normal') {
-    lines.push(p.pace === 'slow' ? '- Speak slowly and clearly.' : '- Speak at a brisk, efficient pace.');
-  }
-  if (!p.fillers) lines.push('- Never use filler phrases ("let me check", "one moment"): answer directly.');
+  const lang = language(p, ctx);
+  const pace = speedFor(provider, paceStop(p.pace), lang).sentence;
+  if (pace) lines.push(`- ${pace}`);
+  const holding = ctx.slowTools === true;
+  if (holding) lines.push(holdingLine(provider, lang, ctx.voiceGender));
+  if (!p.fillers) lines.push(holding ? FILLERS_OFF_WITH_HOLDING : FILLERS_OFF);
   if (p.speakingStyle.trim()) lines.push(`- Style: ${p.speakingStyle.trim()}`);
   if (p.languageLock) {
-    lines.push(`- Always answer in ${LANG_NAME[language(p, ctx)] ?? language(p, ctx)}, even if the caller switches language.`);
+    const rule = languageRule({ call: lang, supported: [lang], lock: true, lang: ctx.promptLanguage ?? lang });
+    if (rule) {
+      rule.split('\n').forEach((l, i) => lines.push(i === 0 ? `- ${l}` : `  ${l}`));
+      if (provider === 'gemini') lines.push(`- ${geminiLockLine(lang)}`);
+    } else {
+      // A call language outside fr / en / he: v0.5.0's line.
+      lines.push(`- Always answer in ${LANG_NAME[lang] ?? lang}, even if the caller switches language.`);
+    }
   }
   if (p.keyTerms.length) lines.push(`- Key terms (recognise and spell exactly): ${p.keyTerms.join(', ')}`);
-  if (p.pronunciations.length) {
+  const pron = provider === 'xai' ? grokNative(p, ctx).promptPronunciations : p.pronunciations;
+  if (pron.length) {
     lines.push('- Pronunciation:');
-    for (const x of p.pronunciations) lines.push(`  - "${x.term}" is pronounced "${x.sayAs}"`);
+    for (const x of pron) lines.push(`  - "${x.term}" is pronounced "${x.sayAs}"`);
   }
   return lines.length ? `### Voice profile\n${lines.join('\n')}` : '';
+}
+
+// ── Grok native settings (v0.6.0) ───────────────────────────────────────
+
+/** xAI `session.replace` limits (ours; xAI's key rule: letters, digits, apostrophes, spaces). */
+export const GROK_REPLACE_MAX_ENTRIES = 200;
+export const GROK_REPLACE_TERM_MAX = 100;
+export const GROK_REPLACE_SAY_AS_MAX = 128;
+export const GROK_REPLACE_KEY = /^[\p{L}\p{N}' ]+$/u;
+/** xAI `keyterms`: « Max 100 terms, each up to 50 characters ». */
+export const GROK_KEYTERMS_MAX = 100;
+export const GROK_KEYTERM_MAX_LENGTH = 50;
+/** The call languages xAI's language_hint gets (never Hebrew: not supported). */
+export const GROK_LANGUAGE_HINTS: readonly string[] = ['fr', 'en'];
+
+export interface GrokNative {
+  /** `session.replace`: phrase → spoken substitution. Absent when there is none. */
+  replace?: Record<string, string>;
+  /** `audio.input.transcription` (replaces the plugin's inherited OpenAI transcription model). */
+  transcription: { language_hint?: string; keyterms?: string[] };
+  /** The pronunciations xAI cannot take natively: they stay as prompt lines. */
+  promptPronunciations: Array<{ term: string; sayAs: string }>;
+}
+
+/**
+ * The Grok-native payload of a profile. A pronunciation goes to `replace`
+ * when its term fits GROK_REPLACE_KEY and the length limits, up to
+ * GROK_REPLACE_MAX_ENTRIES (a repeated term, case-insensitive, is kept once);
+ * every other one stays a prompt line. Key terms ≤ 50 characters go to
+ * `keyterms` (the prompt's key-term line is kept). language_hint: fr / en only.
+ */
+export function grokNative(p: VoiceProfile, ctx: MapContext): GrokNative {
+  const replace: Record<string, string> = {};
+  const seen = new Set<string>();
+  const promptPronunciations: Array<{ term: string; sayAs: string }> = [];
+  for (const x of p.pronunciations) {
+    const ok =
+      x.term.length <= GROK_REPLACE_TERM_MAX &&
+      x.sayAs.length <= GROK_REPLACE_SAY_AS_MAX &&
+      x.sayAs.trim() !== '' &&
+      GROK_REPLACE_KEY.test(x.term) &&
+      x.term.trim() !== '' &&
+      !seen.has(x.term.toLowerCase()) &&
+      seen.size < GROK_REPLACE_MAX_ENTRIES;
+    if (ok) {
+      seen.add(x.term.toLowerCase());
+      replace[x.term] = x.sayAs;
+    } else promptPronunciations.push(x);
+  }
+  const keyterms = p.keyTerms.filter((t) => t.length <= GROK_KEYTERM_MAX_LENGTH).slice(0, GROK_KEYTERMS_MAX);
+  const lang = language(p, ctx);
+  return {
+    ...(seen.size ? { replace } : {}),
+    transcription: {
+      ...(GROK_LANGUAGE_HINTS.includes(lang) ? { language_hint: lang } : {}),
+      ...(keyterms.length ? { keyterms } : {}),
+    },
+    promptPronunciations,
+  };
 }
 
 const LANG_NAME: Record<string, string> = { fr: 'French', he: 'Hebrew', en: 'English' };
@@ -290,6 +425,7 @@ function language(p: VoiceProfile, ctx: MapContext): string {
   return p.languageHint !== 'auto' ? p.languageHint : ctx.primaryLanguage || 'fr';
 }
 
+/** @deprecated v0.5.0's [0.5, 1.5] clamp; mapOpenAI now uses clampOpenaiSpeed (OPENAI_SPEED_BAND). */
 export function clampSpeed(s: number): number {
   return Math.min(1.5, Math.max(0.5, Math.round(s * 100) / 100));
 }

@@ -32,6 +32,15 @@ import { EndSensitivity, StartSensitivity } from './gemini-enums.js';
 
 export type Env = Record<string, string | undefined>;
 
+/**
+ * v0.6.0: GPT-Live's voice by CALL language, by gender. OpenAI's GPT-Live
+ * voice table lists brise and sillage as French voices. en keeps marin /
+ * cedar (byte-identical); Hebrew is never served on GPT-Live.
+ */
+export const GPT_LIVE_VOICE_BY_LANGUAGE: Readonly<Record<string, Readonly<{ f: string; m: string }>>> = Object.freeze({
+  fr: Object.freeze({ f: 'brise', m: 'sillage' }),
+});
+
 function asProvider(v: string | null | undefined): RealtimeProvider | null {
   const p = v?.trim().toLowerCase();
   return p === 'openai' || p === 'gemini' || p === 'xai' || p === 'openai_live' ? p : null;
@@ -94,7 +103,13 @@ export interface GeminiLiveOptions {
       silenceDurationMs: number;
     };
   };
+  /** v0.6.0: lifts Google's 15-minute audio-only session limit. */
+  contextWindowCompression: { triggerTokens: number; slidingWindow: { targetTokens: number } };
 }
+
+/** Gemini's context window compression (v0.6.0, VP Q9). */
+export const GEMINI_CONTEXT_COMPRESSION: Readonly<{ triggerTokens: number; slidingWindow: Readonly<{ targetTokens: number }> }> =
+  Object.freeze({ triggerTokens: 25000, slidingWindow: Object.freeze({ targetTokens: 8000 }) });
 
 /**
  * Maps the tenant config to Gemini Live options.
@@ -103,9 +118,11 @@ export interface GeminiLiveOptions {
  *   OPENAI_TO_GEMINI_VOICE, then Kore (female) / Charon (male).
  * - language: BCP-47 hint from primaryLanguage. It only seeds the session:
  *   the prompt still tells the model to follow the caller's language.
- * - turn detection: closest to our OpenAI server_vad tuning (threshold 0.75,
- *   prefix 150 ms, silence 350 ms): low start sensitivity ignores short
- *   noises, high end sensitivity ends the turn sooner.
+ * - turn detection: low start sensitivity ignores short noises, high end
+ *   sensitivity ends the turn sooner; prefix 150 ms, silence 600 ms = level 3
+ *   of GEMINI_VAD_BY_LEVEL (v0.6.0: Gemini's own curve). The worker
+ *   overrides these with mapGemini.
+ * - context window compression (v0.6.0): GEMINI_CONTEXT_COMPRESSION.
  * - no temperature (we don't send one to OpenAI either), no speed (Gemini
  *   Live has no speaking-rate setting).
  */
@@ -134,9 +151,10 @@ export function geminiLiveOptions(
         startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
         endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
         prefixPaddingMs: 150,
-        silenceDurationMs: 350,
+        silenceDurationMs: 600,
       },
     },
+    contextWindowCompression: { triggerTokens: GEMINI_CONTEXT_COMPRESSION.triggerTokens, slidingWindow: { ...GEMINI_CONTEXT_COMPRESSION.slidingWindow } },
   };
 }
 
@@ -159,20 +177,40 @@ export function grokOptions(
   };
 }
 
+/** A tenant voice's gender, as the engine maps read it: cedar and OPENAI_MALE_VOICES are male, anything else female. */
+export function openaiVoiceGender(voice: string | null | undefined): 'f' | 'm' {
+  const v = voice?.trim().toLowerCase() ?? '';
+  return v === DEFAULT_GPT_LIVE_MALE_VOICE || OPENAI_MALE_VOICES.has(v) ? 'm' : 'f';
+}
+
 /**
  * GPT-Live's session options (#671): the model and a voice. Nothing else is
  * tunable: no turn detection, no speed, no temperature (full duplex; speed and
  * style go in the instructions, as on Gemini / Grok).
- * - voice: a GPT-Live voice name is kept; GPT_LIVE_VOICE overrides; otherwise
+ * - voice, a call in a language of GPT_LIVE_VOICE_BY_LANGUAGE (fr, v0.6.0):
+ *   1. the tenant voice is already that language's voice → kept;
+ *   2. GPT_LIVE_VOICE overrides;
+ *   3. the language's voice by gender (openaiVoiceGender).
+ * - voice, any other call (en…): v0.5.0's chain, byte-identical: a GPT-Live
+ *   voice name is kept; GPT_LIVE_VOICE overrides; otherwise
  *   OPENAI_TO_GPT_LIVE_VOICE, then marin (female) / cedar (male).
  */
 export function gptLiveOptions(
-  cfg: { voice?: string | null },
+  cfg: { voice?: string | null; primaryLanguage?: string | null },
   env: Env,
 ): { model: string; voice: string; apiKey?: string } {
   const tenantVoice = cfg.voice?.trim().toLowerCase() ?? '';
   const override = env['GPT_LIVE_VOICE']?.trim();
-  const voice = GPT_LIVE_VOICES.has(tenantVoice)
+  const own = Object.prototype.hasOwnProperty.call(GPT_LIVE_VOICE_BY_LANGUAGE, cfg.primaryLanguage ?? '')
+    ? GPT_LIVE_VOICE_BY_LANGUAGE[cfg.primaryLanguage!]
+    : undefined;
+  const voice = own
+    ? tenantVoice === own.f || tenantVoice === own.m
+      ? tenantVoice
+      : override
+        ? override
+        : own[openaiVoiceGender(tenantVoice)]
+    : GPT_LIVE_VOICES.has(tenantVoice)
     ? tenantVoice
     : override
       ? override
