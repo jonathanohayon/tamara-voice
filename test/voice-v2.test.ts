@@ -112,7 +112,7 @@ test("speed: mapOpenAI = clamp(base × the stop's speed) into [0.9, 1.1]; mapGro
     for (const base of [0.5, 0.9, 1, 1.1, 1.3, 1.5]) {
       const want = Math.min(1.1, Math.max(0.9, Math.round(base * OPENAI[i as 0] * 100) / 100));
       assert.equal(mapOpenAI(prof({ pace }), ctx({ speed: base })).speed, want, `${pace} × ${base}`);
-      assert.equal(mapGrok(prof({ pace }), ctx({ speed: base })).speed, GROK[i as 0], `grok ${pace} × ${base}: the base is ignored`);
+      assert.equal(mapGrok(prof({ pace }), ctx({ speed: base })).speed, i === 2 ? undefined : GROK[i as 0], `grok ${pace} × ${base}: the base is ignored`);
     }
   }
   // Q8: a legacy 1.3 base at the middle stop is clamped to 1.1 (the stored value is untouched).
@@ -137,8 +137,17 @@ test("speed: STOP 2 is byte-identical to v0.5.0 on every engine (the call-path p
       assert.equal(other, `### Voice profile\n${FILLERS_OFF}`, `${engine} ${lang}: only the fillers line`);
     }
   }
-  // Grok's 1.0 is xAI's documented default: the payload adds a field, not a change in sound.
-  assert.equal(mapGrok(prof(), ctx()).speed, 1);
+  // Grok at the middle stop: v0.5.0's payload byte for byte (NO speed key), for every base and lock / barge-in shape.
+  for (const base of [0.5, 1, 1.3]) {
+    for (const o of [{}, { bargeIn: false }, { turnSensitivity: 1 }, { grokReasoning: "none" as const }]) {
+      const g = mapGrok(prof(o), ctx({ speed: base }));
+      assert.ok(!("speed" in g), `stop 2 ${JSON.stringify(o)} × ${base}: no speed key`);
+    }
+  }
+  assert.equal(JSON.stringify(mapGrok(prof(), ctx())), "{}", "the default Grok payload is v0.5.0's {}");
+  // Presence control: off the middle the key IS there (stop 4 = 1.2, stop 0 = 0.85).
+  assert.equal(mapGrok(prof({ pace: "very_fast" }), ctx()).speed, 1.2);
+  assert.equal(mapGrok(prof({ pace: "very_slow" }), ctx()).speed, 0.85);
   // Presence control: off the middle the sentence IS emitted (the sensor sees one).
   assert.match(profileInstructions(prof({ pace: "fast" }), "gemini", ctx()), /Parle un peu plus vite/);
 });
@@ -307,8 +316,8 @@ test("turn timing: Grok byte-identical to v0.5.0 for levels 1..5 (with and witho
   assert.equal(VAD_BY_LEVEL, LEGACY_VAD_BY_LEVEL, "the v0.5.0 name still exported");
   for (const t of [1, 2, 3, 4, 5] as const) {
     for (const bargeIn of [true, false]) {
-      const { speed, ...rest } = mapGrok(prof({ turnSensitivity: t, bargeIn }), ctx());
-      assert.equal(speed, 1);
+      const rest = mapGrok(prof({ turnSensitivity: t, bargeIn }), ctx());
+      assert.ok(!("speed" in rest), "no speed key at the middle stop");
       const v = V050_TABLE[t];
       const want = t === 3 && bargeIn ? {} : {
         turnDetection: {

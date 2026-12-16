@@ -33,9 +33,8 @@ const g = mapGemini(D, ctx);
 assert.deepEqual(g.automaticActivityDetection, today.realtimeInputConfig.automaticActivityDetection);
 assert.equal(g.language, today.language);
 assert.equal(g.activityHandling, undefined);
-// Grok: nothing overridden (plugin's xAI-tuned VAD, xAI default reasoning); v0.6.0 (declared
-// edit): the native speed is sent always, 1.0 (= xAI's default) at the middle stop.
-assert.deepEqual(mapGrok(D, ctx), { speed: 1 });
+// Grok: nothing overridden (plugin's xAI-tuned VAD, xAI default reasoning, no speed at the middle stop)
+assert.deepEqual(mapGrok(D, ctx), {});
 // Session: SDK interruption defaults untouched, 30 s idle, 30 min max
 assert.deepEqual(mapSession(D), { idleHangupMs: 30_000, maxDurationMs: 30 * 60_000 });
 // Prompt unchanged

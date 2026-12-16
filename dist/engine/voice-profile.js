@@ -13,6 +13,7 @@
  * speedFor() (./speed.ts): a native speed and / or a pacing sentence.
  */
 import { ActivityHandling, EndSensitivity, StartSensitivity } from './gemini-enums.js';
+import { STYLE_MIDDLE_STOP } from '../profile/style.js';
 import { clampOpenaiSpeed, paceStop, SPEED_BY_ENGINE, speedFor } from './speed.js';
 import { MAX_MODULE_STYLE_LENGTH } from './style-instructions.js';
 import { FILLERS_OFF, FILLERS_OFF_WITH_HOLDING, geminiLockLine, holdingLine, languageRule, } from './wording.js';
@@ -199,7 +200,8 @@ export function mapGrok(p, ctx) {
             : {}),
         ...(p.grokReasoning === 'none' ? { reasoningEffort: 'none' } : {}),
         // Not multiplied by ctx.speed: a legacy custom speed was dead on Grok and stays dead.
-        speed: SPEED_BY_ENGINE.xai[paceStop(p.pace)],
+        // Omitted at the middle stop (byte-identical to v0.5.0).
+        ...(paceStop(p.pace) !== STYLE_MIDDLE_STOP ? { speed: SPEED_BY_ENGINE.xai[paceStop(p.pace)] } : {}),
     };
 }
 export function mapSession(p) {

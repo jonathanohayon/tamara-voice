@@ -150,8 +150,12 @@ export interface GrokMapped {
     turnDetection?: Record<string, unknown>;
     /** undefined = xAI default ("high"), nothing sent (today). */
     reasoningEffort?: 'none';
-    /** v0.6.0: the native `audio.output.speed`, sent always (1.0 at the middle stop = xAI's default). */
-    speed: number;
+    /**
+     * v0.6.0: the native `audio.output.speed`, sent at stops 0 / 1 / 3 / 4 only.
+     * Absent at the middle stop: the payload stays byte-identical to v0.5.0
+     * (xAI's default, 1.0, applies).
+     */
+    speed?: number;
 }
 export declare function mapGrok(p: VoiceProfile, ctx: MapContext): GrokMapped;
 /** Session-level settings, same for every engine. */

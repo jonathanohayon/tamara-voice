@@ -64,7 +64,8 @@ export function v060Expected(name: string, row: Obj, captured: unknown): unknown
     if (td["type"] === "server_vad") td["prefix_padding_ms"] = 300;
     const aad = (out["mapGemini"] as Obj)["automaticActivityDetection"] as Obj;
     aad["silenceDurationMs"] = GEMINI_SILENCE[p["turnSensitivity"] as number] ?? 600;
-    out["mapGrok"] = { ...(out["mapGrok"] as Obj), speed: GROK_SPEED[stop] };
+    // Grok: the speed key only off the middle stop (stop 2 = v0.5.0's payload, byte for byte).
+    if (stop !== 2) out["mapGrok"] = { ...(out["mapGrok"] as Obj), speed: GROK_SPEED[stop] };
     const pi = out["profileInstructions"] as Record<string, string>;
     for (const e of Object.keys(pi)) pi[e] = profileBlock(pi[e]!, e, p, ctx);
     return out;
