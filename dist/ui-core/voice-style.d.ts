@@ -68,3 +68,20 @@ export type CallLanguageChoice = {
  * (CALL_START_LANGUAGES) is offered: the select never offers one the worker refuses.
  */
 export declare function callLanguages(engine: unknown, voiceId: unknown, catalogue: VoiceLanguageCatalogue, accountLanguage?: unknown): CallLanguageChoice;
+/** Which turn controls an engine honours (a hidden control keeps its stored value). */
+export type TurnControls = {
+    readonly patience: boolean;
+    readonly bargeIn: boolean;
+    readonly minInterruption: boolean;
+};
+/**
+ * Per engine, the turn controls shown. Grok documents no threshold / silence /
+ * prefix field (patience hidden; barge-in works at the session layer).
+ * GPT-Live owns turn-taking: patience, barge-in and min interruption hidden.
+ */
+export declare const TURN_CONTROLS: Readonly<Record<RealtimeProvider, TurnControls>>;
+/**
+ * The turn controls to show for the engine the calls run on. Unknown engine
+ * or "auto" → all shown (fail-open: never hide a control by mistake).
+ */
+export declare function turnControls(engine: unknown): TurnControls;

@@ -9,7 +9,7 @@ import { test } from "node:test";
 
 import {
   ADMIN_STYLE_MAX,
-  CALL_LANGUAGE_NAMES,
+  V050_SPEAKING_STYLE_MAX,
   languageInstructions,
   MAX_LANGUAGE_INSTRUCTIONS_LENGTH,
   MAX_MODULE_STYLE_LENGTH,
@@ -61,13 +61,17 @@ const served = (...parts: string[]) => parts.filter((p) => p !== "").join(" ");
 /** v0.4.0's reading of speakingStyle. */
 const v040 = (v: unknown) => (typeof v === "string" ? v.slice(0, 300) : "");
 
-test("the constants: ADMIN_STYLE_MAX is 300 and SPEAKING_STYLE_MAX = 300 + 1 + the module's computed maximum", () => {
+test("the constants: ADMIN_STYLE_MAX is 300; SPEAKING_STYLE_MAX = max(300 + 1 + the module's computed maximum, v0.5.0's 678): caps never shrink", () => {
+  // v0.6.0 (declared edit): the cap never goes below its v0.5.0 value (an old web + a new worker never cut text).
   assert.equal(ADMIN_STYLE_MAX, 300);
   assert.equal(
     MAX_MODULE_STYLE_LENGTH,
     Math.max(...STYLE_ENGINES.map(maxStyleInstructionsLength)) + 1 + MAX_LANGUAGE_INSTRUCTIONS_LENGTH,
   );
-  assert.equal(SPEAKING_STYLE_MAX, ADMIN_STYLE_MAX + 1 + MAX_MODULE_STYLE_LENGTH);
+  assert.equal(V050_SPEAKING_STYLE_MAX, 678);
+  assert.equal(SPEAKING_STYLE_MAX, Math.max(ADMIN_STYLE_MAX + 1 + MAX_MODULE_STYLE_LENGTH, 678));
+  assert.ok(SPEAKING_STYLE_MAX >= 678, "never below v0.5.0");
+  assert.equal(MAX_LANGUAGE_INSTRUCTIONS_LENGTH, 113, "pinned at its v0.5.0 value");
   assert.deepEqual([...STYLE_ENGINES].sort(), ["gemini", "openai", "openai_live", "xai"]);
 });
 
@@ -83,18 +87,15 @@ test("(d) the computed maximum is the real maximum: no input exceeds it, one rea
     const longest = bruteLongest(engine);
     assert.equal(longest.length, max, `${engine}: the brute-force longest text reaches the computed maximum`);
   }
-  // The language sentence: every call language, and the lock / no language give "".
+  // v0.6.0 (declared edit): languageInstructions is "" for every input (the rule is in the prompt's block).
   for (const l of CALL_LANGUAGES) {
-    const t = languageInstructions({ language: { preferred: l }, languageLock: false });
-    assert.ok(t.includes(CALL_LANGUAGE_NAMES[l]));
-    assert.ok(t.length <= MAX_LANGUAGE_INSTRUCTIONS_LENGTH);
+    for (const lock of [false, true]) assert.equal(languageInstructions({ language: { preferred: l }, languageLock: lock }), "");
   }
-  assert.equal(longestLanguage.length, MAX_LANGUAGE_INSTRUCTIONS_LENGTH);
-  assert.equal(languageInstructions({ language: { preferred: "fr" }, languageLock: true }), "");
+  assert.equal(longestLanguage, "");
   assert.equal(languageInstructions({ language: {}, languageLock: false }), "");
 });
 
-test("(a) the maximum served text is kept WHOLE on every engine, every module sentence present", () => {
+test("(a) the maximum served text is kept WHOLE on every engine, every module sentence present; an old web's 678 too", () => {
   const admin = "a".repeat(ADMIN_STYLE_MAX);
   for (const engine of STYLE_ENGINES) {
     const style = bruteLongest(engine);
@@ -103,19 +104,15 @@ test("(a) the maximum served text is kept WHOLE on every engine, every module se
     const out = resolveVoiceProfile({ speakingStyle: text }).speakingStyle;
     assert.equal(out, text, `${engine}: kept whole`);
     assert.ok(out.startsWith(style), `${engine}: the style sentences`);
-    assert.ok(out.includes(longestLanguage), `${engine}: the language sentence`);
     assert.ok(out.endsWith(admin), `${engine}: the admin's whole text`);
   }
-  // The worst case over engines reaches the cap exactly.
-  const worst = STYLE_ENGINES.map((e) => served(bruteLongest(e), longestLanguage, admin)).reduce((a, b) =>
-    b.length > a.length ? b : a,
-  );
-  assert.equal(worst.length, SPEAKING_STYLE_MAX);
-  assert.equal(resolveVoiceProfile({ speakingStyle: worst }).speakingStyle, worst);
+  // v0.6.0 (declared edit): an OLD web's longest served text (v0.5.0's cap, 678) is kept whole by a new worker.
+  const old = "o".repeat(678);
+  assert.equal(resolveVoiceProfile({ speakingStyle: old }).speakingStyle, old);
 });
 
-test("(a) three sliders off the middle + a language: every sentence survives on gemini and xai", () => {
-  // The case v0.4.0 cut: speed + warmth + emotion sentences + the language sentence.
+test("(a) three sliders off the middle: every tone sentence survives on gemini and xai; no speed sentence in the text (v0.6.0)", () => {
+  // v0.6.0 (declared edit): the speed and language sentences are no longer in the served style.
   const admin = "b".repeat(ADMIN_STYLE_MAX);
   for (const engine of ["gemini", "xai"] as const) {
     for (const lang of CALL_LANGUAGES) {
@@ -124,8 +121,8 @@ test("(a) three sliders off the middle + a language: every sentence survives on 
       const text = served(style, language, admin);
       const out = resolveVoiceProfile({ speakingStyle: text }).speakingStyle;
       assert.equal(out, text);
-      for (const s of [STYLE_SENTENCES.speed[3], STYLE_SENTENCES.warmth[0], STYLE_SENTENCES.emotion[0], language])
-        assert.ok(out.includes(s), `${engine}/${lang}: ${s}`);
+      for (const s of [STYLE_SENTENCES.warmth[0], STYLE_SENTENCES.emotion[0]]) assert.ok(out.includes(s), `${engine}/${lang}: ${s}`);
+      assert.ok(!out.includes(STYLE_SENTENCES.speed[3]), `${engine}/${lang}: no speed sentence`);
     }
   }
 });

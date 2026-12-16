@@ -36,25 +36,25 @@ const v2 = (o: Partial<VoiceV2>): VoiceV2 => {
 
 // ── 1. Which controls show ──────────────────────────────────────────────
 
-test("speed shows only on the engine that honours it; never disabled elsewhere", () => {
-  assert.deepEqual(keysOf(styleControls("openai", "tenant", {})), ["speed"]);
+test("speed shows on every engine (v0.6.0: native speed and / or a pacing sentence); auto shows nothing", () => {
+  // v0.6.0 edit: gemini / xai now show the speed (was: absent).
+  for (const engine of ["openai", "gemini", "xai"] as const) assert.deepEqual(keysOf(styleControls(engine, "tenant", {})), ["speed"], engine);
   assert.deepEqual(styleControls("auto", "tenant", {}), [], "auto is never resolved here: the caller resolves it");
   assert.deepEqual(styleControls("auto", "admin", { openai: ["warmth", "emotion"] }), []);
-  assert.deepEqual(keysOf(styleControls("gemini", "tenant", {})), []);
-  assert.deepEqual(keysOf(styleControls("xai", "tenant", {})), []);
-  // Opening speed on an engine without a native speed changes nothing.
-  assert.deepEqual(keysOf(styleControls("gemini", "tenant", { gemini: ["speed"] })), []);
+  // Opening speed changes nothing (it is not gated).
+  assert.deepEqual(keysOf(styleControls("gemini", "tenant", { gemini: ["speed"] })), ["speed"]);
 });
 
 test("warmth / emotion: hidden from tenants until opened; an admin sees them « en test »", () => {
+  // v0.6.0 edit: gemini / xai lists now start with the speed.
   assert.deepEqual(keysOf(styleControls("openai", "admin", {})), ["speed", "warmth*", "emotion*"]);
-  assert.deepEqual(keysOf(styleControls("gemini", "admin", {})), ["warmth*", "emotion*"]);
+  assert.deepEqual(keysOf(styleControls("gemini", "admin", {})), ["speed", "warmth*", "emotion*"]);
   const opened = { openai: ["warmth"] as const };
   assert.deepEqual(keysOf(styleControls("openai", "tenant", opened)), ["speed", "warmth"]);
   assert.deepEqual(keysOf(styleControls("openai", "admin", opened)), ["speed", "warmth", "emotion*"]);
   // Opened per engine: openai's opening does not open gemini.
-  assert.deepEqual(keysOf(styleControls("gemini", "tenant", opened)), []);
-  assert.deepEqual(keysOf(styleControls("xai", "tenant", { xai: ["warmth", "emotion"] })), ["warmth", "emotion"]);
+  assert.deepEqual(keysOf(styleControls("gemini", "tenant", opened)), ["speed"]);
+  assert.deepEqual(keysOf(styleControls("xai", "tenant", { xai: ["warmth", "emotion"] })), ["speed", "warmth", "emotion"]);
   // Every control carries its message keys.
   for (const c of styleControls("openai", "admin", {})) assert.deepEqual(c.messages, STYLE_SCALE_KEYS[c.key]);
 });
@@ -112,17 +112,18 @@ test("a marker: a dynamic / calm / professional preset dropped by a SPEED edit o
   }
 });
 
-test("a marker: a dynamic / calm preset dropped by a WARMTH edit on gemini (speed hidden) shows the preset's speed", () => {
+test("a marker: a dynamic / calm preset dropped by a WARMTH edit on gemini writes the preset's speed as its own stop (v0.6.0: speed shown)", () => {
+  // v0.6.0 edit: gemini shows the speed, so the first edit writes all three stops (no presetSpeed marker).
   for (const viewer of ["tenant", "admin"] as const) {
     for (const style of ["dynamic", "calm"] as const) {
       const stop = STYLE_PRESET_STOPS[style].warmth === 4 ? 0 : 4;
       const r = editScale(v1(style), "warmth", stop, viewer, "gemini", { gemini: ["warmth", "emotion"] });
       assert.ok(r, `${style} ${viewer}`);
-      assert.equal(r.presetSpeed, style);
+      assert.equal(r.presetSpeed, undefined);
       assert.equal(r.presetTone, undefined);
-      assert.deepEqual(scaleState(r, "speed"), { stop: STYLE_PRESET_STOPS[style].speed, isDefault: false, fromPreset: true }, `${style} speed`);
+      assert.equal(r.style?.speed, STYLE_PRESET_STOPS[style].speed);
+      assert.deepEqual(scaleState(r, "speed"), { stop: STYLE_PRESET_STOPS[style].speed, isDefault: false, fromPreset: false }, `${style} speed`);
       assert.deepEqual(scaleState(r, "warmth"), { stop, isDefault: false, fromPreset: false });
-      // The tone rule: a warmth edit writes both tone stops, so the emotion has its own (the value it showed).
       const emotion = STYLE_PRESET_STOPS[style].emotion;
       assert.deepEqual(scaleState(r, "emotion"), { stop: emotion, isDefault: emotion === 2, fromPreset: false });
     }
@@ -257,7 +258,8 @@ test("editScale equals the contract's own write for every stored shape × key ×
   assert.equal(editScale(DEFAULT_VOICE_V2, "warmth", 3, "tenant", "whisper-9" as never), null, "unknown engine: nothing to write");
 });
 
-test("editScale: a hidden control stays absent (a dynamic / calm preset on gemini / xai, a warmth edit)", () => {
+test("editScale: a hidden control stays absent (the rollout gate); gemini / xai now write the speed (v0.6.0)", () => {
+  // v0.6.0 edit: on gemini / xai the speed is shown, so a warmth edit on a preset writes the triple.
   for (const engine of ["gemini", "xai"] as const) {
     for (const viewer of ["tenant", "admin"] as const) {
       for (const style of ["dynamic", "calm"] as const) {
@@ -265,13 +267,10 @@ test("editScale: a hidden control stays absent (a dynamic / calm preset on gemin
         const r = editScale(v1(style), "warmth", stop, viewer, engine, { [engine]: ["warmth", "emotion"] });
         assert.ok(r, `${style} ${engine} ${viewer}`);
         assert.equal(r.sampleStyle, "warm", "the preset is dropped");
-        assert.equal(r.style?.speed, undefined, "the hidden speed is not written");
-        assert.equal(r.presetSpeed, style, "the preset's own speed is kept");
-        assert.deepEqual(r.style, { warmth: stop, emotion: STYLE_PRESET_STOPS[style].emotion });
-        // The speed scale (shown on another engine) still reads the preset's speed.
-        assert.equal(scaleState(r, "speed")?.stop, STYLE_PRESET_STOPS[style].speed);
-        // The hidden speed itself cannot be edited here.
-        assert.equal(editScale(r, "speed", 0, viewer, engine), null);
+        assert.equal(r.presetSpeed, undefined, "no marker: the speed is shown");
+        assert.deepEqual(r.style, { speed: STYLE_PRESET_STOPS[style].speed, warmth: stop, emotion: STYLE_PRESET_STOPS[style].emotion });
+        // The speed itself can be edited here now.
+        assert.equal(editScale(r, "speed", 0, viewer, engine)?.style?.speed, 0);
       }
     }
   }
