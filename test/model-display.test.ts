@@ -37,8 +37,6 @@ const APP_MODEL_IDS: ReadonlyArray<{ id: string; engine: RealtimeProvider; sourc
   { id: "gpt-realtime-2.1-mini", engine: "openai", source: "worker src/pricing.ts:35" },
   { id: "gpt-realtime-1.5", engine: "openai", source: "worker src/pricing.ts:36" },
   { id: "gpt-realtime-mini", engine: "openai", source: "worker src/pricing.ts:37" },
-  // v0.6.0 (declared edit): the new Gemini default; the web / worker add it with their v0.6.0 pin bump.
-  { id: "gemini-4-live", engine: "gemini", source: "tamara-voice src/catalogue/engines.ts DEFAULT_GEMINI_LIVE_MODEL (Google's Gemini 4 Live page)" },
   // Admin-only engine (#671): this module's DEFAULT_GPT_LIVE_MODEL; the web / worker serve it from their #671 changes.
   { id: "gpt-live-1.1", engine: "openai_live", source: "tamara-voice src/catalogue/engines.ts DEFAULT_GPT_LIVE_MODEL (OpenAI models/gpt-live-1.1)" },
 ];
@@ -77,7 +75,6 @@ test("modelDisplay: a known id gives supplier, name and version", () => {
     "gpt-realtime-1.5": "OpenAI GPT Realtime 1.5",
     "gpt-realtime-mini": "OpenAI GPT Realtime mini",
     "gemini-3.8-live": "Google Gemini Live 3.8",
-    "gemini-4-live": "Google Gemini Live 4", // v0.6.0 (declared edit)
     "grok-voice-3.0": "xAI Grok Voice 3.0",
     "gpt-live-1.1": "OpenAI GPT-Live 1.1",
   };

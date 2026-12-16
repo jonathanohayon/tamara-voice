@@ -4,11 +4,6 @@
  * today's value: the preset's text ("" for the default), a speed factor of
  * 1, and no language text.
  *
- * v0.6.0 (voice v2): the SPEED is never in this text any more. It travels as
- * the pace (5 values, CallStyle.pace) and the worker maps it per engine
- * (speedFor, ./speed.ts). The language rule lives in the prompt's language
- * block (languageRule, ./wording.ts): languageInstructions() returns "".
- *
  * Where the text goes: styleInstructions() is the text today's style preset
  * holds (VOICE_STYLE_PRESETS[style][engine].instruction), i.e. what is
  * prepended to the speaking-style line of the voice profile.
@@ -24,13 +19,9 @@ type OffMiddleStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
  * by engines without a native speed setting.
  */
 export declare const STYLE_SENTENCES: Record<StyleSetting, Record<OffMiddleStop, string>>;
-/**
- * @deprecated v0.6.0: no longer read (speed is never in the text; see speedFor).
- * Engines with a native speed setting in v0.5.0.
- */
+/** Engines with a native speed setting: speed goes to the factor, never to the text. */
 export declare const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider>;
 /**
- * @deprecated v0.6.0: no longer read (see SPEED_BY_ENGINE in ./speed.ts).
  * Native speed factor of each speed stop. Stops 1 / 2 / 3 = today's
  * PACE_FACTOR (slow / normal / fast); the two ends = the five-notch pace's
  * ends (PACE_SPEED very_slow / very_fast).
@@ -38,11 +29,12 @@ export declare const NATIVE_SPEED_ENGINES: ReadonlySet<RealtimeProvider>;
 export declare const SPEED_STOP_FACTOR: Record<StyleStop, number>;
 type StyleInput = Pick<VoiceV2, 'sampleStyle' | 'style'> & Pick<Partial<VoiceV2>, 'presetSpeed' | 'presetTone'>;
 /**
- * The VOICE_STYLE_PRESETS column an engine reads. v0.6.0: 'openai' for EVERY
- * engine, the column without speed words (a preset's speed is its stop, served
- * as the pace and mapped per engine by the worker). The contract is unchanged.
+ * The VOICE_STYLE_PRESETS column an engine reads. The presets belong to the
+ * voice contract (one column per tenant-facing engine); GPT-Live (#671), with
+ * no native speed, reads the column of the other speed-in-words engines
+ * (gemini and xai hold the same words), so the contract is unchanged.
  */
-export declare function presetColumn(_engine: RealtimeProvider): 'openai' | 'gemini' | 'xai';
+export declare function presetColumn(engine: RealtimeProvider): 'openai' | 'gemini' | 'xai';
 /**
  * An old preset's own speed WORDS on `engine`: what its instruction holds
  * beyond the native-speed engine's (openai) instruction, e.g. dynamic's
@@ -76,7 +68,7 @@ export declare function styleInstructions(p: StyleInput, engine: RealtimeProvide
  * VOICE_STYLE_PRESETS speedFactor) or of a kept preset speed (`presetSpeed`).
  * Rounded to 3 decimals.
  */
-export declare function styleSpeedFactor(_p: StyleInput, _engine: RealtimeProvider): number;
+export declare function styleSpeedFactor(p: StyleInput, engine: RealtimeProvider): number;
 /** English names of the call languages, for the instruction text. */
 export declare const CALL_LANGUAGE_NAMES: Record<CallLanguage, string>;
 type LanguageInput = Pick<VoiceV2, 'language' | 'languageLock'>;
@@ -89,7 +81,7 @@ type LanguageInput = Pick<VoiceV2, 'language' | 'languageLock'>;
  * today's profileInstructions) stays the only language rule. A stored
  * `language.adapt` (admin-only) has no effect on the text in v0.3.0.
  */
-export declare function languageInstructions(_p: LanguageInput): string;
+export declare function languageInstructions(p: LanguageInput): string;
 /** The engines the module writes style text for. */
 export declare const STYLE_ENGINES: readonly RealtimeProvider[];
 /**
@@ -102,11 +94,8 @@ export declare const STYLE_ENGINES: readonly RealtimeProvider[];
  * brute-forces every input combination and checks none exceeds it.
  */
 export declare function maxStyleInstructionsLength(engine: RealtimeProvider): number;
-/**
- * Pinned at its v0.5.0 value (the longest v0.5.0 language sentence): caps
- * never shrink, so an old web's sentence is never cut by a new worker.
- */
-export declare const MAX_LANGUAGE_INSTRUCTIONS_LENGTH = 113;
+/** The longest text languageInstructions() can return (over CALL_LANGUAGES). */
+export declare const MAX_LANGUAGE_INSTRUCTIONS_LENGTH: number;
 /**
  * The longest text the module itself puts in the served speakingStyle: the
  * longest styleInstructions() over every engine, a space, the longest
@@ -119,13 +108,14 @@ export interface CallStyle {
     version: 0 | 1 | 2;
     /** The diction text (what today's preset instruction holds). */
     instruction: string;
-    /** v0.6.0: always 1 (the speed is the pace). */
+    /** Factor on the engine's native speed (1 on an engine without one). */
     speedFactor: number;
     /**
-     * v0.6.0: the pace to serve in the worker's voice profile, the ONE speed
-     * carrier (5 values = stops 0..4): the slider's stop, else a kept v1 pace,
-     * else a kept preset speed, else (preset mode) the preset's stop. The worker
-     * maps it per engine (speedFor).
+     * The pace to serve in the worker's voice profile: a v1 pace (a v1 voice's,
+     * or the one a v2 voice kept), so today's pace words and factor apply
+     * exactly as today; "normal" once the speed slider was edited, since that
+     * speed is then in `instruction` (gemini / xai) or `speedFactor` (openai).
+     * So the two speed forms never meet.
      */
     pace: VoicePace;
 }

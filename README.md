@@ -110,12 +110,12 @@ An account still on an old preset (`sampleStyle` other than the default `"warm"`
 
 ### The instruction builder (`tamara-voice/engine`)
 
-- `styleInstructions(profile, engine)`: the diction text, one fixed sentence per set warmth / emotion stop (`STYLE_SENTENCES`), joined by a space; in preset mode the preset's text (the `openai` column of `VOICE_STYLE_PRESETS`, on every engine since v0.6.0); a kept `presetTone` is that preset's tone words. **Since v0.6.0 the speed is never in this text.** Nothing set = `""` (today).
-- `styleSpeedFactor(profile, engine)`: since v0.6.0, always 1 (kept exported).
-- `languageInstructions(profile)`: since v0.6.0, always `""` (kept exported); the rule is `languageRule()` in the prompt's language block.
-- `callStyle(stored, engine)`: the style of a call from a **stored** voice: the text, a factor of 1, and the **pace** = the ONE speed carrier (5 values = speed stops 0..4): the slider's stop, else a kept v1 pace, else a kept `presetSpeed`, else (preset mode) the preset's stop. The worker maps it per engine with `speedFor()`. Unreadable = today's default (fail-open).
+- `styleInstructions(profile, engine)`: the diction text, one fixed sentence per set setting (`STYLE_SENTENCES`), in the order speed, warmth, emotion, joined by a space. It is the text today's preset holds, i.e. what goes before the speaking-style line. Speed is a sentence only for engines without a native speed (gemini, xai); a kept `presetSpeed` adds that preset's own speed words to the speed part (e.g. « Speak at a brisk pace. »); a kept `presetTone` is that preset's tone words in place of the warmth / emotion sentences. In preset mode the warmth / emotion part is the preset's text. Nothing set = `""` (today).
+- `styleSpeedFactor(profile, engine)`: on openai, the speed stop's factor (`SPEED_STOP_FACTOR`: 0.8 / 0.9 / 1 / 1.15 / 1.3; stops 1 / 2 / 3 = today's `PACE_FACTOR`), times the preset's factor in preset mode or a kept `presetSpeed`'s factor; 1 on the other engines.
+- `languageInstructions(profile)`: with a preferred language, ONE sentence: "Start the call in <Language> and keep to it. If the caller speaks another language, switch to the caller's language." No preferred language = `""` (today). With `languageLock` on (admin), `""`: the admin's lock line stays the only language rule.
+- `callStyle(stored, engine)`: the style of a call from a **stored** voice, with **one speed form only**: `styleInstructions`, `styleSpeedFactor`, and the pace to serve. A v1 voice, or a v2 voice that still keeps its v1 pace, gets today's text and factor, with that pace served as is (today's pace words and factors; the web folds the two ends as today). Once the speed slider was edited, the pace served is `"normal"`, and the v2 speed sentence (gemini / xai) or factor (openai) applies instead. Unreadable = today's default (fail-open). A test builds the worker's prompt with `profileInstructions` and checks that no prompt holds both forms.
 
-The v2 golden (`test/fixtures/v2-golden.json`, from `scripts/capture-v2-golden.mjs`; v0.5.0's kept as `v2-golden-v050.json`, and a test bounds the diff to the documented paths) pins every stop × setting × engine, the presets (untouched, the first edit writing all three stops, and the same edits with the speed hidden and with warmth / emotion hidden), the tenant-validator cases, the languages and `callStyle` for v1, the same voice stored as v2, and after a speed edit; `test/voice-contract-v2.test.ts` checks the properties it must hold.
+The v2 golden (`test/fixtures/v2-golden.json`, from `scripts/capture-v2-golden.mjs`) pins every stop × setting × engine, the presets (untouched, the first edit writing all three stops, and the same edits with the speed hidden and with warmth / emotion hidden), the tenant-validator cases, the languages and `callStyle` for v1, the same voice stored as v2, and after a speed edit; `test/voice-contract-v2.test.ts` checks the properties it must hold.
 
 ## The contract version rule
 
@@ -142,22 +142,6 @@ Depend on the **release asset** of an exact version (never the `github:` shortha
 The lock then pins the asset's `integrity`. The built `dist/` is committed, so consumers need no build step. CI proves the committed `dist/` equals a fresh build.
 
 Tags (`vX.Y.Z`) are cut by the maintainer on `main` after a merge, never from a branch; each release attaches `npm pack`'s output at the tag, and a released asset is never replaced (a fix is a new version).
-
-## Changes in v0.6.0 (voice v2)
-
-**Call path.** Release order: tamara-voice → worker → web (a new web with an old worker is never shipped: the old worker reads a 5-value pace's ends as `normal`).
-
-- **Speed, per engine** (`./speed.ts`, the bands as named constants in ONE place): `SPEED_BY_ENGINE` (Grok `GROK_SPEED_BY_STOP` 0.85 / 0.93 / 1.0 / 1.10 / 1.20; OpenAI `OPENAI_SPEED_BY_STOP` 0.90 / 0.95 / 1.0 / 1.05 / 1.10 inside `OPENAI_SPEED_BAND` [0.90, 1.10]; gemini / openai_live `null`), `PACING_SENTENCES` (block A, fr / en / he, stops 0 / 1 / 3 / 4), `PACING_WORD_ENGINES`, `speedFor(engine, stop, lang)`, `clampOpenaiSpeed`, `paceStop`. `VoiceProfile.pace` takes the 5 values. `mapOpenAI`: `clampOpenaiSpeed(base × the stop's speed)`; `mapGrok` sends `speed` always (1.0 at the middle stop, xAI's default; never × the base); `profileInstructions` writes the pacing sentence in the call language on openai / gemini / openai_live. **Stop 2 sends no sentence and the neutral speed: byte-identical** (tests replay v0.5.0's capture).
-- **Legacy custom speeds (audible change):** an OpenAI account with an admin custom speed outside [0.90, 1.10] is now served the clamped value (the stored value is kept). Number of affected accounts: **unknown** (this package cannot count accounts without a production read).
-- **Language rule** (`./wording.ts`): `languageRule({ call, supported, lock, lang })` = block B rendered in `lang` (the prompt's language), naming the supported languages; the lock variant carries the « tell them once » sentence; `LANGUAGE_NAMES`, `geminiLockLine(call)`. The worker's lock line is block B's lock (+ Google's capitals line on Gemini only), in `ctx.promptLanguage` ?? the call language. `languageInstructions()` returns `""`; `MAX_LANGUAGE_INSTRUCTIONS_LENGTH` pinned at 113.
-- **Holding phrase** (block C): `HOLDING_PHRASES`, `holdingPhrase(lang, gender)` (Hebrew by the voice's gender), `holdingLine(engine, lang, gender)` (GPT-Live: a delegation policy), `SLOW_TOOLS`, `FILLERS_OFF(_WITH_HOLDING)`. Emitted only with `MapContext.slowTools` (new, optional; plus `voiceGender`, `promptLanguage`). `openaiVoiceGender(voice)`.
-- **Turn timing:** `OPENAI_VAD_BY_LEVEL` (prefix 300 at every level), `GEMINI_VAD_BY_LEVEL` (silence 800 / 700 / 600 / 550 / 500), `LEGACY_VAD_BY_LEVEL` (v0.5.0's table, Grok only; `VAD_BY_LEVEL` kept as its deprecated alias).
-- **Turn controls** (`tamara-voice/ui-core/voice-style`): `turnControls(engine)` / `TURN_CONTROLS`: Grok hides patience; GPT-Live hides patience, barge-in and min interruption; unknown → all shown. The speed control now shows on openai, gemini and xai.
-- **Grok native:** `grokNative(p, ctx)` → `{ replace?, transcription: { language_hint?, keyterms? }, promptPronunciations }`; on xai, `profileInstructions` lists only the pronunciations `replace` cannot carry. **The worker must send `replace`** (else those pronunciations are lost on Grok).
-- **GPT-Live voices by language:** `GPT_LIVE_VOICES` += brise, sillage; `GPT_LIVE_VOICE_BY_LANGUAGE` (fr → brise / sillage by gender); `gptLiveOptions(cfg: { voice, primaryLanguage }, env)`; en byte-identical.
-- **Gemini 4 Live:** `DEFAULT_GEMINI_LIVE_MODEL = 'gemini-4-live'` (`PREVIOUS_GEMINI_LIVE_MODEL` keeps 3.8's display row); `geminiLiveOptions` adds `contextWindowCompression` (`GEMINI_CONTEXT_COMPRESSION`) and defaults to 150 / 600.
-- **Style:** `presetColumn()` is `'openai'` on every engine; `styleSpeedFactor` 1; `NATIVE_SPEED_ENGINES`, `SPEED_STOP_FACTOR`, `PACE_FACTOR`, `clampSpeed` kept, deprecated.
-- **Caps never shrink:** `SPEAKING_STYLE_MAX = max(computed, 678)` (`V050_SPEAKING_STYLE_MAX`).
 
 ## Changes in v0.5.0
 

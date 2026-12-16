@@ -15,12 +15,8 @@ import { isStyleKey, scaleStateOf, STYLE_SCALE_KEYS } from "./scale.js";
 // Defined in ./scale.ts (the supplier-free browser entry), re-exported here.
 export { STYLE_SCALE_KEYS, VOICE_STYLE_MESSAGE_KEYS, } from "./scale.js";
 // ── Which controls show ──────────────────────────────────────────────────
-/**
- * Engines where the speed scale is honoured. v0.6.0: all three (a native
- * speed and / or a pacing sentence, mapped by the worker per engine; GPT-Live
- * is read as openai by the web).
- */
-const SPEED_ENGINES = ["openai", "gemini", "xai"];
+/** Engines with a native speed setting (the speed scale is honoured). Today: one. */
+const SPEED_ENGINES = ["openai"];
 const ENGINES = ["openai", "gemini", "xai"];
 /** Settings gated by the by-ear test (hidden from tenants until opened). */
 const GATED = ["warmth", "emotion"];
@@ -133,23 +129,4 @@ export function callLanguages(engine, voiceId, catalogue, accountLanguage) {
     const offered = CALL_LANGUAGES.filter((l) => isCallStartLanguage(l) && byEngine.includes(l) && byVoice.includes(l));
     const account = offered.find((l) => l === accountLanguage);
     return { offered, defaultLanguage: account ?? offered[0] ?? null };
-}
-const ALL_TURN_CONTROLS = Object.freeze({ patience: true, bargeIn: true, minInterruption: true });
-/**
- * Per engine, the turn controls shown. Grok documents no threshold / silence /
- * prefix field (patience hidden; barge-in works at the session layer).
- * GPT-Live owns turn-taking: patience, barge-in and min interruption hidden.
- */
-export const TURN_CONTROLS = Object.freeze({
-    openai: ALL_TURN_CONTROLS,
-    gemini: ALL_TURN_CONTROLS,
-    xai: Object.freeze({ patience: false, bargeIn: true, minInterruption: true }),
-    openai_live: Object.freeze({ patience: false, bargeIn: false, minInterruption: false }),
-});
-/**
- * The turn controls to show for the engine the calls run on. Unknown engine
- * or "auto" → all shown (fail-open: never hide a control by mistake).
- */
-export function turnControls(engine) {
-    return typeof engine === "string" && own(TURN_CONTROLS, engine) ? TURN_CONTROLS[engine] : ALL_TURN_CONTROLS;
 }

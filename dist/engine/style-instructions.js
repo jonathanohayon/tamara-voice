@@ -1,7 +1,7 @@
 import { VOICE_STYLE_PRESETS } from '../profile/contract.js';
 import { parseVoiceV2 } from '../profile/contract-v2.js';
 import { VOICE_STYLES } from '../profile/public.js';
-import { displayedStyle, isPresetMode, SPEED_STOP_TO_PACE, STYLE_MIDDLE_STOP, } from '../profile/style.js';
+import { CALL_LANGUAGES, isPresetMode, STYLE_MIDDLE_STOP, } from '../profile/style.js';
 /**
  * The fixed sentence of each stop (English, about diction only). The middle
  * stop has none: absent = today's behaviour. Speed's sentences are used only
@@ -27,25 +27,22 @@ export const STYLE_SENTENCES = {
         4: 'Be clearly expressive: vary pitch, rhythm and emphasis to match what is being said.',
     },
 };
-/**
- * @deprecated v0.6.0: no longer read (speed is never in the text; see speedFor).
- * Engines with a native speed setting in v0.5.0.
- */
+/** Engines with a native speed setting: speed goes to the factor, never to the text. */
 export const NATIVE_SPEED_ENGINES = new Set(['openai']);
 /**
- * @deprecated v0.6.0: no longer read (see SPEED_BY_ENGINE in ./speed.ts).
  * Native speed factor of each speed stop. Stops 1 / 2 / 3 = today's
  * PACE_FACTOR (slow / normal / fast); the two ends = the five-notch pace's
  * ends (PACE_SPEED very_slow / very_fast).
  */
 export const SPEED_STOP_FACTOR = { 0: 0.8, 1: 0.9, 2: 1, 3: 1.15, 4: 1.3 };
 /**
- * The VOICE_STYLE_PRESETS column an engine reads. v0.6.0: 'openai' for EVERY
- * engine, the column without speed words (a preset's speed is its stop, served
- * as the pace and mapped per engine by the worker). The contract is unchanged.
+ * The VOICE_STYLE_PRESETS column an engine reads. The presets belong to the
+ * voice contract (one column per tenant-facing engine); GPT-Live (#671), with
+ * no native speed, reads the column of the other speed-in-words engines
+ * (gemini and xai hold the same words), so the contract is unchanged.
  */
-export function presetColumn(_engine) {
-    return 'openai';
+export function presetColumn(engine) {
+    return engine === 'openai_live' ? 'xai' : engine;
 }
 /**
  * An old preset's own speed WORDS on `engine`: what its instruction holds
@@ -55,7 +52,8 @@ export function presetColumn(_engine) {
  * Derived from VOICE_STYLE_PRESETS: no second table.
  */
 export function presetSpeedWords(preset, engine) {
-    // v0.6.0: presetColumn() is 'openai' everywhere, so this is "" for every preset.
+    if (NATIVE_SPEED_ENGINES.has(engine))
+        return '';
     const full = VOICE_STYLE_PRESETS[preset]?.[presetColumn(engine)]?.instruction ?? '';
     const base = VOICE_STYLE_PRESETS[preset]?.openai.instruction ?? '';
     return full.startsWith(base) ? full.slice(base.length).trim() : '';
@@ -85,8 +83,15 @@ const sentence = (setting, stop) => typeof stop === 'number' && stop !== STYLE_M
  * the warmth / emotion sentences. Nothing set -> today's text ("" for the default style).
  */
 export function styleInstructions(p, engine) {
-    // v0.6.0: no speed part (speed is the pace, mapped by the worker).
     const parts = [];
+    if (!NATIVE_SPEED_ENGINES.has(engine)) {
+        const s = sentence('speed', p.style?.speed);
+        if (s)
+            parts.push(s);
+        const kept = p.presetSpeed ? presetSpeedWords(p.presetSpeed, engine) : '';
+        if (kept)
+            parts.push(kept);
+    }
     if (isPresetMode(p)) {
         const text = VOICE_STYLE_PRESETS[p.sampleStyle]?.[presetColumn(engine)]?.instruction ?? '';
         if (text)
@@ -113,9 +118,15 @@ export function styleInstructions(p, engine) {
  * VOICE_STYLE_PRESETS speedFactor) or of a kept preset speed (`presetSpeed`).
  * Rounded to 3 decimals.
  */
-export function styleSpeedFactor(_p, _engine) {
-    // v0.6.0: always 1. The speed is the pace (CallStyle.pace), mapped per engine by the worker.
-    return 1;
+export function styleSpeedFactor(p, engine) {
+    if (!NATIVE_SPEED_ENGINES.has(engine))
+        return 1;
+    const stop = p.style?.speed ?? STYLE_MIDDLE_STOP;
+    const pace = SPEED_STOP_FACTOR[stop] ?? 1;
+    const from = isPresetMode(p) ? p.sampleStyle : p.presetSpeed;
+    const preset = from ? (VOICE_STYLE_PRESETS[from]?.[presetColumn(engine)]?.speedFactor ?? 1) : 1;
+    const f = pace * preset;
+    return f === 1 ? 1 : Math.round(f * 1000) / 1000;
 }
 /** English names of the call languages, for the instruction text. */
 export const CALL_LANGUAGE_NAMES = {
@@ -135,10 +146,14 @@ export const CALL_LANGUAGE_NAMES = {
  * today's profileInstructions) stays the only language rule. A stored
  * `language.adapt` (admin-only) has no effect on the text in v0.3.0.
  */
-export function languageInstructions(_p) {
-    // v0.6.0: "" for every input. The rule now lives in the prompt's language
-    // block (languageRule, ./wording.ts); kept exported for the consumers.
-    return '';
+export function languageInstructions(p) {
+    if (p.languageLock)
+        return '';
+    const preferred = p.language?.preferred;
+    const name = preferred ? CALL_LANGUAGE_NAMES[preferred] : undefined;
+    if (!name)
+        return '';
+    return `Start the call in ${name} and keep to it. If the caller speaks another language, switch to the caller's language.`;
 }
 // ── Longest module text (computed, never typed by hand) ────────────────
 /** The engines the module writes style text for. */
@@ -160,14 +175,15 @@ const joinedLength = (lengths) => {
  */
 export function maxStyleInstructionsLength(engine) {
     const parts = [];
+    if (!NATIVE_SPEED_ENGINES.has(engine)) {
+        parts.push(longest(Object.values(STYLE_SENTENCES.speed)));
+        parts.push(longest(VOICE_STYLES.map((s) => presetSpeedWords(s, engine))));
+    }
     parts.push(Math.max(longest(VOICE_STYLES.map((s) => VOICE_STYLE_PRESETS[s]?.[presetColumn(engine)]?.instruction ?? '')), longest(VOICE_STYLES.map((s) => presetToneWords(s, engine))), joinedLength([longest(Object.values(STYLE_SENTENCES.warmth)), longest(Object.values(STYLE_SENTENCES.emotion))])));
     return joinedLength(parts);
 }
-/**
- * Pinned at its v0.5.0 value (the longest v0.5.0 language sentence): caps
- * never shrink, so an old web's sentence is never cut by a new worker.
- */
-export const MAX_LANGUAGE_INSTRUCTIONS_LENGTH = 113;
+/** The longest text languageInstructions() can return (over CALL_LANGUAGES). */
+export const MAX_LANGUAGE_INSTRUCTIONS_LENGTH = longest(CALL_LANGUAGES.map((l) => languageInstructions({ language: { preferred: l }, languageLock: false })));
 /**
  * The longest text the module itself puts in the served speakingStyle: the
  * longest styleInstructions() over every engine, a space, the longest
@@ -189,8 +205,6 @@ export function callStyle(stored, engine) {
         version: stored.version === 1 ? 1 : 2,
         instruction: styleInstructions(v, engine),
         speedFactor: styleSpeedFactor(v, engine),
-        // The slider's stop, else a kept v1 pace, else a kept preset speed, else
-        // (preset mode) the preset's stop: the speed the sliders show.
-        pace: SPEED_STOP_TO_PACE[displayedStyle(v).speed],
+        pace: v.pace ?? 'normal',
     };
 }

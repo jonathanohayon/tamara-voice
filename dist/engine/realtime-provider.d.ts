@@ -14,15 +14,6 @@
 import { type RealtimeProvider } from '../catalogue/engines.js';
 import { EndSensitivity, StartSensitivity } from './gemini-enums.js';
 export type Env = Record<string, string | undefined>;
-/**
- * v0.6.0: GPT-Live's voice by CALL language, by gender. OpenAI's GPT-Live
- * voice table lists brise and sillage as French voices. en keeps marin /
- * cedar (byte-identical); Hebrew is never served on GPT-Live.
- */
-export declare const GPT_LIVE_VOICE_BY_LANGUAGE: Readonly<Record<string, Readonly<{
-    f: string;
-    m: string;
-}>>>;
 /** Env override (staging) wins over the tenant setting; default OpenAI. */
 export declare function resolveRealtimeProvider(configProvider: string | null | undefined, env: Env): RealtimeProvider;
 /**
@@ -58,21 +49,7 @@ export interface GeminiLiveOptions {
             silenceDurationMs: number;
         };
     };
-    /** v0.6.0: lifts Google's 15-minute audio-only session limit. */
-    contextWindowCompression: {
-        triggerTokens: number;
-        slidingWindow: {
-            targetTokens: number;
-        };
-    };
 }
-/** Gemini's context window compression (v0.6.0, decision Q9). */
-export declare const GEMINI_CONTEXT_COMPRESSION: Readonly<{
-    triggerTokens: number;
-    slidingWindow: Readonly<{
-        targetTokens: number;
-    }>;
-}>;
 /**
  * Maps the tenant config to Gemini Live options.
  * - voice: tenant voices are OpenAI names (marin, cedar…), which Gemini does
@@ -80,11 +57,9 @@ export declare const GEMINI_CONTEXT_COMPRESSION: Readonly<{
  *   OPENAI_TO_GEMINI_VOICE, then Kore (female) / Charon (male).
  * - language: BCP-47 hint from primaryLanguage. It only seeds the session:
  *   the prompt still tells the model to follow the caller's language.
- * - turn detection: low start sensitivity ignores short noises, high end
- *   sensitivity ends the turn sooner; prefix 150 ms, silence 600 ms = level 3
- *   of GEMINI_VAD_BY_LEVEL (v0.6.0: Gemini's own curve). The worker
- *   overrides these with mapGemini.
- * - context window compression (v0.6.0): GEMINI_CONTEXT_COMPRESSION.
+ * - turn detection: closest to our OpenAI server_vad tuning (threshold 0.75,
+ *   prefix 150 ms, silence 350 ms): low start sensitivity ignores short
+ *   noises, high end sensitivity ends the turn sooner.
  * - no temperature (we don't send one to OpenAI either), no speed (Gemini
  *   Live has no speaking-rate setting).
  */
@@ -99,23 +74,15 @@ export declare function grokOptions(cfg: {
     voice: string;
     apiKey?: string;
 };
-/** A tenant voice's gender, as the engine maps read it: cedar and OPENAI_MALE_VOICES are male, anything else female. */
-export declare function openaiVoiceGender(voice: string | null | undefined): 'f' | 'm';
 /**
  * GPT-Live's session options (#671): the model and a voice. Nothing else is
  * tunable: no turn detection, no speed, no temperature (full duplex; speed and
  * style go in the instructions, as on Gemini / Grok).
- * - voice, a call in a language of GPT_LIVE_VOICE_BY_LANGUAGE (fr, v0.6.0):
- *   1. the tenant voice is already that language's voice → kept;
- *   2. GPT_LIVE_VOICE overrides;
- *   3. the language's voice by gender (openaiVoiceGender).
- * - voice, any other call (en…): v0.5.0's chain, byte-identical: a GPT-Live
- *   voice name is kept; GPT_LIVE_VOICE overrides; otherwise
+ * - voice: a GPT-Live voice name is kept; GPT_LIVE_VOICE overrides; otherwise
  *   OPENAI_TO_GPT_LIVE_VOICE, then marin (female) / cedar (male).
  */
 export declare function gptLiveOptions(cfg: {
     voice?: string | null;
-    primaryLanguage?: string | null;
 }, env: Env): {
     model: string;
     voice: string;

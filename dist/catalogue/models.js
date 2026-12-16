@@ -5,7 +5,7 @@
 //
 // Rule: an id without an entry is shown as its RAW id (`known: false`), never
 // under a guessed name.
-import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GPT_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL, PREVIOUS_GEMINI_LIVE_MODEL, } from './engines.js';
+import { DEFAULT_GEMINI_LIVE_MODEL, DEFAULT_GPT_LIVE_MODEL, DEFAULT_GROK_VOICE_MODEL } from './engines.js';
 /** Model id, exactly as the call sends it → its public name and version. */
 export const MODEL_DISPLAY = Object.freeze({
     // OpenAI. Sources: the web app's lib/realtime-provider.ts (REALTIME_PROVIDER_MODEL.openai,
@@ -18,9 +18,7 @@ export const MODEL_DISPLAY = Object.freeze({
     'gpt-realtime-mini': Object.freeze({ engine: 'openai', supplier: 'OpenAI', name: 'GPT Realtime', version: 'mini' }),
     // Google. Sources: this module's DEFAULT_GEMINI_LIVE_MODEL (engines.ts), the
     // web app's REALTIME_PROVIDER_MODEL.gemini, the worker's GEMINI_RATES row.
-    [DEFAULT_GEMINI_LIVE_MODEL]: Object.freeze({ engine: 'gemini', supplier: 'Google', name: 'Gemini Live', version: '4' }),
-    // The v0.5.0 default, kept so old logs still label.
-    [PREVIOUS_GEMINI_LIVE_MODEL]: Object.freeze({ engine: 'gemini', supplier: 'Google', name: 'Gemini Live', version: '3.8' }),
+    [DEFAULT_GEMINI_LIVE_MODEL]: Object.freeze({ engine: 'gemini', supplier: 'Google', name: 'Gemini Live', version: '3.8' }),
     // xAI. Sources: this module's DEFAULT_GROK_VOICE_MODEL (engines.ts), the
     // web app's REALTIME_PROVIDER_MODEL.xai, the worker's per-minute rate comment.
     [DEFAULT_GROK_VOICE_MODEL]: Object.freeze({ engine: 'xai', supplier: 'xAI', name: 'Grok Voice', version: '3.0' }),

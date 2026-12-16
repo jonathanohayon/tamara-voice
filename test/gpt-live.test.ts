@@ -104,31 +104,30 @@ test("catalogue: one model row, offered to nobody, fr / en only", () => {
   assert.deepEqual(offeredModels("openai"), ["gpt-realtime-2.1"]);
 });
 
-test("style: v0.6.0: every engine reads the openai preset column (no speed words); the contract has no GPT-Live column", () => {
-  // v0.6.0 edit: was « GPT-Live reads xai's preset column ».
-  for (const e of ["openai", "gemini", "xai", "openai_live"] as const) assert.equal(presetColumn(e), "openai");
+test("style: GPT-Live reads xai's preset column; its text equals Grok's; the contract has no GPT-Live column", () => {
+  assert.equal(presetColumn("openai_live"), "xai");
+  for (const e of ["openai", "gemini", "xai"] as const) assert.equal(presetColumn(e), e);
   for (const presets of Object.values(VOICE_STYLE_PRESETS)) assert.deepEqual(Object.keys(presets).sort(), ["gemini", "openai", "xai"]);
   for (const s of Object.keys(VOICE_STYLE_PRESETS) as (keyof typeof VOICE_STYLE_PRESETS)[]) {
-    assert.equal(presetSpeedWords(s, "openai_live"), "", s);
-    assert.equal(presetToneWords(s, "openai_live"), VOICE_STYLE_PRESETS[s].openai.instruction, s);
+    assert.equal(presetSpeedWords(s, "openai_live"), presetSpeedWords(s, "xai"), s);
+    assert.equal(presetToneWords(s, "openai_live"), presetToneWords(s, "xai"), s);
   }
+  // Speed is in the words (no native speed): factor 1, words present for a non-default speed.
   const fast = { sampleStyle: "dynamic" as const };
   assert.equal(styleSpeedFactor(fast as never, "openai_live"), 1);
-  assert.equal(styleInstructions(fast as never, "openai_live"), styleInstructions(fast as never, "openai"));
-  assert.doesNotMatch(styleInstructions(fast as never, "openai_live"), /brisk/);
-  // Presence control: the contract's own xai column does hold the speed words the text no longer carries.
-  assert.match(VOICE_STYLE_PRESETS.dynamic.xai.instruction, /brisk/);
+  assert.equal(styleInstructions(fast as never, "openai_live"), styleInstructions(fast as never, "xai"));
+  assert.match(styleInstructions(fast as never, "openai_live"), /brisk/);
+  // Presence: OpenAI's text differs (its speed is the factor), so the comparison can see a difference.
+  assert.notEqual(styleInstructions(fast as never, "openai"), styleInstructions(fast as never, "openai_live"));
   assert.equal(maxStyleInstructionsLength("openai_live"), maxStyleInstructionsLength("xai"));
 });
 
-test("profile: the pace goes in the words on GPT-Live (as on Gemini; not on Grok, native speed); a GPT-Live voice override is read", () => {
-  // v0.6.0 edit: the v2 pacing sentence in the call language; Grok gets none (native speed); OpenAI gets it too.
+test("profile: the pace goes in the words on GPT-Live (as on Gemini / Grok); a GPT-Live voice override is read", () => {
   const p = resolveVoiceProfile({ pace: "slow" });
   const ctx = { primaryLanguage: "fr" } as never;
-  assert.equal(profileInstructions(p, "openai_live", ctx), profileInstructions(p, "gemini", ctx));
-  assert.match(profileInstructions(p, "openai_live", ctx), /Parle un peu plus lentement/);
-  assert.equal(profileInstructions(p, "xai", ctx), "", "Grok: native speed, no sentence");
-  assert.match(profileInstructions(p, "openai", ctx), /Parle un peu plus lentement/, "OpenAI: the narrow factor + the sentence");
+  assert.equal(profileInstructions(p, "openai_live", ctx), profileInstructions(p, "xai", ctx));
+  assert.match(profileInstructions(p, "openai_live", ctx), /Speak slowly/);
+  assert.doesNotMatch(profileInstructions(p, "openai", ctx), /Speak slowly/, "presence: OpenAI's speed is native");
   assert.deepEqual(resolveVoiceProfile({ voiceOverrides: { openai_live: " stone " } }).voiceOverrides, { openai_live: "stone" });
   assert.deepEqual(resolveVoiceProfile({}).voiceOverrides, {}, "nothing added when absent");
 });

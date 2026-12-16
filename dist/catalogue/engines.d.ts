@@ -4,14 +4,7 @@
  * never a default, offered to no developer (OFFERED_MODELS), fr / en only.
  */
 export type RealtimeProvider = 'openai' | 'gemini' | 'xai' | 'openai_live';
-/**
- * Gemini 4 Live (v0.6.0): « replaces both Gemini 3.8 Live and Gemini 3.8 Live
- * Extended Thinking »; « Token pricing stays the same ». No thinking level is
- * sent (fast mode). The 3.8 id keeps its MODEL_DISPLAY row for old logs.
- */
-export declare const DEFAULT_GEMINI_LIVE_MODEL = "gemini-4-live";
-/** The previous default (v0.5.0), kept so old logs still label. */
-export declare const PREVIOUS_GEMINI_LIVE_MODEL = "gemini-3.8-live";
+export declare const DEFAULT_GEMINI_LIVE_MODEL = "gemini-3.8-live";
 /** Female voice by default: the tenant personas are written as a woman. */
 export declare const DEFAULT_GEMINI_VOICE = "Kore";
 /** The 30 Gemini Live prebuilt voices (plugin api_proto Voice type). */

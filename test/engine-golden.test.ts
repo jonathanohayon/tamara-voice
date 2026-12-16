@@ -4,24 +4,14 @@
 // scripts/capture-engine-golden.mjs; this module must reproduce every output
 // byte for byte, with the same serialisation ("[undefined]" for undefined,
 // { "[Set]": [...] } for a Set).
-//
-// v0.6.0 (voice v2, declared edit): the fixture is KEPT as captured (it is
-// v0.5.0's worker truth). Every replayed output must equal the captured one
-// except on the documented v0.6.0 paths (V060_PATHS), and each of those must
-// hold its documented value (v060Expected). The middle speed stop is the
-// call-path proof: at pace normal, a base speed inside the band, no lock and
-// no native-able pronunciation, the speed and the voice-profile block are
-// byte-identical to v0.5.0 on every engine.
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import * as catalogue from "../src/catalogue/index.js";
 import * as engine from "../src/engine/index.js";
 import { DEFAULT_VOICE_PROFILE as WEB_DEFAULT_VOICE_PROFILE } from "../src/index.js";
-import { V050_FIXTURE_SHA256, v060Expected } from "./support/v060-engine-delta.js";
 
 type Row = Record<string, unknown> & { output: unknown };
 
@@ -104,15 +94,9 @@ const capturedPart = (name: string, value: unknown): unknown => {
   return rest;
 };
 
-test("golden: catalogue constants (v0.6.0: only DEFAULT_GEMINI_LIVE_MODEL moved, 3.8 -> 4)", () => {
+test("golden: catalogue constants", () => {
   for (const [name, expected] of Object.entries(golden.constants)) {
     assert.ok(name in cat, `${name} is exported by tamara-voice/catalogue`);
-    if (name === "DEFAULT_GEMINI_LIVE_MODEL") {
-      assert.equal(expected, "gemini-3.8-live", "the captured value");
-      assert.equal(cat[name], "gemini-4-live", "v0.6.0");
-      assert.equal(cat["PREVIOUS_GEMINI_LIVE_MODEL"], expected, "the old id is kept");
-      continue;
-    }
     same(cat[name], expected, name);
   }
   for (const [name, expected] of Object.entries(golden.engineLanguages)) {
@@ -164,14 +148,12 @@ test("golden: the v0.4.1 speakingStyle cap diverges from the capture on exactly 
 });
 
 for (const [name, fn] of Object.entries(replay)) {
-  test(`golden: ${name} on every captured input (v0.6.0: only the documented paths differ)`, () => {
+  test(`golden: ${name} on every captured input`, () => {
     const rows = golden[name] as Row[];
     assert.ok(rows.length > 0);
-    rows.forEach((r, i) => {
-      const label = `${name}[${i}]${r["name"] ? ` (${r["name"]})` : ""}`;
-      const expected = v060Expected(name, r, expectedOutput(name, r));
-      same((fn as (r: Row) => unknown)(r), expected, label);
-    });
+    rows.forEach((r, i) =>
+      same((fn as (r: Row) => unknown)(r), expectedOutput(name, r), `${name}[${i}]${r["name"] ? ` (${r["name"]})` : ""}`),
+    );
   });
 }
 
@@ -192,6 +174,26 @@ test("golden: the capture covers every enumerated setting", () => {
   assert.ok(golden.grokOptions.some((r) => Object.keys(r["env"] as object).length > 0), "env overrides");
 });
 
-test("golden: the fixture is the v0.5.0 capture, unchanged (sha-256 pinned)", () => {
-  assert.equal(createHash("sha256").update(raw).digest("hex"), V050_FIXTURE_SHA256);
+test("golden: the whole fixture re-serialises byte-identically", () => {
+  const rebuilt: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(golden)) {
+    if (key in replay) {
+      const fn = replay[key as keyof typeof replay] as (r: Row) => unknown;
+      // A row on the documented v0.4.1 divergence keeps its captured output
+      // when the replay equals the expected v0.4.1 output (see expectedOutput).
+      rebuilt[key] = (value as Row[]).map((r) => {
+        const out = fn(r);
+        return { ...r, output: ser(out) === ser(expectedOutput(key, r)) ? r.output : out };
+      });
+    } else if (key === "constants" || key === "engineLanguages") {
+      rebuilt[key] = Object.fromEntries(Object.keys(value as object).map((k) => [k, capturedPart(k, cat[k])]));
+    } else if (key === "geminiEnums") {
+      rebuilt[key] = Object.fromEntries(Object.keys(value as object).map((k) => [k, eng[k]]));
+    } else if (key === "DEFAULT_VOICE_PROFILE") {
+      rebuilt[key] = engine.DEFAULT_VOICE_PROFILE;
+    } else {
+      rebuilt[key] = value; // capturedFrom, webWorkerAgreement: provenance, checked above
+    }
+  }
+  assert.equal(ser(rebuilt) + "\n", raw);
 });
