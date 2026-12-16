@@ -56,7 +56,7 @@ export function openaiReasoning(model) {
     return model.startsWith('gpt-realtime-2.1') ? { effort: 'low' } : undefined;
 }
 const BCP47 = { he: 'he-IL', fr: 'fr-FR', en: 'en-US' };
-/** Gemini's context window compression (v0.6.0, VP Q9). */
+/** Gemini's context window compression (v0.6.0, decision Q9). */
 export const GEMINI_CONTEXT_COMPRESSION = Object.freeze({ triggerTokens: 25000, slidingWindow: Object.freeze({ targetTokens: 8000 }) });
 /**
  * Maps the tenant config to Gemini Live options.

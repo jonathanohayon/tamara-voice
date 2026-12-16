@@ -107,7 +107,7 @@ export interface GeminiLiveOptions {
   contextWindowCompression: { triggerTokens: number; slidingWindow: { targetTokens: number } };
 }
 
-/** Gemini's context window compression (v0.6.0, VP Q9). */
+/** Gemini's context window compression (v0.6.0, decision Q9). */
 export const GEMINI_CONTEXT_COMPRESSION: Readonly<{ triggerTokens: number; slidingWindow: Readonly<{ targetTokens: number }> }> =
   Object.freeze({ triggerTokens: 25000, slidingWindow: Object.freeze({ targetTokens: 8000 }) });
 

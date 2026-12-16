@@ -30,7 +30,7 @@ export declare const SPEED_BY_ENGINE: Readonly<Record<RealtimeProvider, Readonly
 export declare const PACING_WORD_ENGINES: ReadonlySet<RealtimeProvider>;
 /** The stops that carry a sentence: every stop but the middle one. */
 export type PacingStop = Exclude<StyleStop, typeof STYLE_MIDDLE_STOP>;
-/** Block A, as approved (stop 0 = the VP's 2026-12-16 text). Stop 2 sends nothing. */
+/** Block A, as approved (stop 0 = the approved 2026-12-16 text). Stop 2 sends nothing. */
 export declare const PACING_SENTENCES: Readonly<Record<PromptLanguage, Readonly<Record<PacingStop, string>>>>;
 /** A 5-value pace (or anything) → its stop; unknown → the middle stop. */
 export declare function paceStop(pace: unknown): StyleStop;

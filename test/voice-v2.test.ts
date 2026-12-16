@@ -58,7 +58,7 @@ const LANGS = ["fr", "en", "he"] as const;
 const ctx = (o: Partial<MapContext> = {}): MapContext => ({ model: "gpt-realtime-2", speed: 1, primaryLanguage: "fr", webhookMode: false, ...o });
 const prof = (o: Partial<VoiceProfile> = {}): VoiceProfile => ({ ...D, ...o });
 
-// Expected bands (spec § (1), VP « Bands »), written out.
+// Expected bands (spec § (1), « Bands »), written out.
 const GROK = { 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.1, 4: 1.2 } as const;
 const OPENAI = { 0: 0.9, 1: 0.95, 2: 1.0, 3: 1.05, 4: 1.1 } as const;
 
@@ -95,7 +95,7 @@ test("speed: speedFor on every stop × engine × language (+ an unknown language
   assert.deepEqual(speedFor("openai", 7 as never, "fr"), { factor: 1, sentence: "" });
 });
 
-test("speed: the wording is block A verbatim, stop 0 = the VP's text; the replaced stop 0 and stop 2 are never emitted", () => {
+test("speed: the wording is block A verbatim, stop 0 = the approved text; the replaced stop 0 and stop 2 are never emitted", () => {
   for (const l of LANGS) {
     assert.deepEqual({ ...PACING_SENTENCES[l] }, SPEC_PACING[l], l);
     assert.deepEqual(Object.keys(PACING_SENTENCES[l]), ["0", "1", "3", "4"], `${l}: no stop 2`);
@@ -164,7 +164,7 @@ test("language rule: block B verbatim, 3 prompt languages × (switch, lock) × (
   assert.deepEqual(LANGUAGE_NAMES, SPEC_NAMES);
 });
 
-test("language rule: the Hebrew lock sentence is EXACTLY the VP's (pinned verbatim)", () => {
+test("language rule: the Hebrew lock sentence is EXACTLY the approved one (pinned verbatim)", () => {
   assert.equal(
     languageRule({ call: "he", supported: ["he"], lock: true, lang: "he" }).split("\n")[1],
     "- אם המתקשר/ת מדבר/ת בשפה אחרת או מבקש/ת לעבור שפה, יש לומר פעם אחת, בנימוס, שאפשר לענות רק בעברית, ולהמשיך בעברית.",
@@ -204,7 +204,7 @@ test("language rule: the worker's lock line = block B's lock in the call languag
     }
   }
   assert.equal(geminiLockLine("fr"), "RESPOND IN FRENCH. YOU MUST RESPOND UNMISTAKABLY IN FRENCH.");
-  // The prompt's language (VP Q10) when the worker passes it.
+  // The prompt's language (decision Q10) when the worker passes it.
   assert.match(profileInstructions(prof({ languageLock: true }), "openai", ctx({ primaryLanguage: "he", promptLanguage: "fr" })), /Langue : parle uniquement en hébreu/);
   // A call language outside fr / en / he: v0.5.0's line.
   assert.equal(profileInstructions(prof({ languageLock: true }), "openai", ctx({ primaryLanguage: "es" })), "### Voice profile\n- Always answer in es, even if the caller switches language.");
@@ -237,7 +237,7 @@ test("holding phrase: the line only with slow tools, per engine wording (GPT-Liv
       assert.equal(text, `### Voice profile\n${holdingLine(engine, lang, "m")}`);
       assert.ok(text.includes(`« ${hold} »`), `${engine} ${lang}`);
       assert.ok(text.includes(engine === "openai_live" ? "- Delegation policy: before you delegate" : "- Before a slow lookup"), engine);
-      assert.ok(text.includes("never twice in a row"), "the VP's once-per-lookup rule");
+      assert.ok(text.includes("never twice in a row"), "the approved once-per-lookup rule");
       // No slow tools: no line (byte-identical), sensor = the line above.
       assert.equal(profileInstructions(prof(), engine, ctx({ primaryLanguage: lang })), "");
       assert.equal(profileInstructions(prof(), engine, ctx({ primaryLanguage: lang, slowTools: false })), "");

@@ -1,5 +1,5 @@
 // The approved v0.6.0 wording, copied by hand from the spec (voice v2,
-// 2026-12-16: blocks A-C with the VP's binding decisions, and the VP's later
+// 2026-12-16: blocks A-C with the binding review decisions, and the approved later
 // Hebrew lock sentence). Written out here, NOT imported from src/, so a typo
 // in the module is caught. {CALL} / {LIST} are filled by the tests.
 
@@ -24,7 +24,7 @@ export const SPEC_PACING: Record<"fr" | "en" | "he", Record<0 | 1 | 3 | 4, strin
   },
 };
 
-/** Block A's stop 0 as first drafted (REPLACED by the VP): must never be emitted. */
+/** Block A's stop 0 as first drafted (replaced at review): must never be emitted. */
 export const SPEC_REPLACED_STOP0 = {
   fr: "Parle lentement et posément : allonge un peu les syllabes et articule chaque mot, sans laisser de longs silences.",
   en: "Speak slowly and deliberately: stretch the syllables a little and say every word clearly, without leaving long silences.",
@@ -69,7 +69,7 @@ export const SPEC_SWITCH = {
   ],
 };
 
-/** Block B, lock: the lock line, then the VP's added sentence (as a "- " line). */
+/** Block B, lock: the lock line, then the approved added sentence (as a "- " line). */
 export const SPEC_LOCK = {
   fr: [
     "Langue : parle uniquement en {CALL} pendant tout l'appel, même si ton interlocuteur parle une autre langue ou te demande de changer.",

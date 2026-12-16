@@ -109,7 +109,7 @@ export const LEGACY_VAD_BY_LEVEL = {
 };
 /** @deprecated v0.5.0 name of LEGACY_VAD_BY_LEVEL (kept for consumers). */
 export const VAD_BY_LEVEL = LEGACY_VAD_BY_LEVEL;
-/** OpenAI's prefix padding at EVERY patience level (OpenAI's schema default; VP Q1). */
+/** OpenAI's prefix padding at EVERY patience level (OpenAI's schema default; decision Q1). */
 export const OPENAI_PREFIX_PADDING_MS = 300;
 /** OpenAI server VAD per level: v0.5.0's thresholds and silences, the prefix 300 everywhere. */
 export const OPENAI_VAD_BY_LEVEL = {

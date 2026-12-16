@@ -32,7 +32,7 @@ export const LANGUAGE_RULE_SWITCH = Object.freeze({
         '- אם המתקשר/ת מדבר/ת בשפה שאינה ברשימה, יש להמשיך בנימוס בשפה הנוכחית.',
     ].join('\n'),
 });
-/** Block B, language lock (+ the VP's added sentence), per block language. */
+/** Block B, language lock (+ the approved added sentence), per block language. */
 export const LANGUAGE_RULE_LOCK = Object.freeze({
     fr: (call) => [
         `Langue : parle uniquement en ${call} pendant tout l'appel, même si ton interlocuteur parle une autre langue ou te demande de changer.`,
@@ -50,8 +50,8 @@ export const LANGUAGE_RULE_LOCK = Object.freeze({
 const isPromptLanguage = (l) => typeof l === 'string' && PROMPT_LANGUAGES.includes(l);
 /**
  * The language block (block B), written in `lang` = the PROMPT's language
- * (VP Q10; outside fr / en / he → en):
- * - lock: the lock sentence + the VP's « tell them once » sentence;
+ * (decision Q10; outside fr / en / he → en):
+ * - lock: the lock sentence + the approved « tell them once » sentence;
  * - else: start in `call`, switch only on a full sentence, only to `supported`.
  * `supported` is filtered to fr / en / he, de-duplicated, in the given order;
  * empty → the call language alone. A `call` outside fr / en / he → "" (no
@@ -101,7 +101,7 @@ export const SLOW_TOOLS = Object.freeze([
     'reschedule_appointment',
     'record_order',
 ]);
-/** The VP's rule (2026-12-16): once per lookup, never twice in a row, never before a fast tool. */
+/** The approved rule (2026-12-16): once per lookup, never twice in a row, never before a fast tool. */
 const ONCE = 'Say it only once per lookup, never twice in a row, and never before any other tool.';
 /**
  * The holding instruction line for `engine` (a "- " line of the voice

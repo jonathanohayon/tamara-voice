@@ -149,7 +149,7 @@ export const LEGACY_VAD_BY_LEVEL: Record<number, { threshold: number; silenceMs:
 /** @deprecated v0.5.0 name of LEGACY_VAD_BY_LEVEL (kept for consumers). */
 export const VAD_BY_LEVEL = LEGACY_VAD_BY_LEVEL;
 
-/** OpenAI's prefix padding at EVERY patience level (OpenAI's schema default; VP Q1). */
+/** OpenAI's prefix padding at EVERY patience level (OpenAI's schema default; decision Q1). */
 export const OPENAI_PREFIX_PADDING_MS = 300;
 
 /** OpenAI server VAD per level: v0.5.0's thresholds and silences, the prefix 300 everywhere. */
@@ -192,7 +192,7 @@ export interface MapContext {
   /** v0.6.0: the served voice's gender (the Hebrew holding phrase). Absent = 'f'. */
   voiceGender?: VoiceGender;
   /**
-   * v0.6.0: the language the lock line is written in (VP Q10: the prompt's
+   * v0.6.0: the language the lock line is written in (decision Q10: the prompt's
    * language). Absent = the call language.
    */
   promptLanguage?: PromptLanguage;

@@ -1,6 +1,6 @@
 /**
  * Voice v2 (v0.6.0): the approved wording, verbatim (spec 2026-12-16, blocks
- * B and C, with the VP's binding decisions). Pure text builders, no I/O.
+ * B and C, with the binding review decisions). Pure text builders, no I/O.
  *
  * - languageRule(): the language block (block B), rendered in the PROMPT's
  *   language (`lang`), naming the call language and the supported languages.
@@ -17,12 +17,12 @@ export declare const LANGUAGE_LIST_SEPARATOR = ", ";
 type Fill = (call: string, list: string) => string;
 /** Block B, switch allowed, per block language. */
 export declare const LANGUAGE_RULE_SWITCH: Readonly<Record<PromptLanguage, Fill>>;
-/** Block B, language lock (+ the VP's added sentence), per block language. */
+/** Block B, language lock (+ the approved added sentence), per block language. */
 export declare const LANGUAGE_RULE_LOCK: Readonly<Record<PromptLanguage, (call: string) => string>>;
 /**
  * The language block (block B), written in `lang` = the PROMPT's language
- * (VP Q10; outside fr / en / he → en):
- * - lock: the lock sentence + the VP's « tell them once » sentence;
+ * (decision Q10; outside fr / en / he → en):
+ * - lock: the lock sentence + the approved « tell them once » sentence;
  * - else: start in `call`, switch only on a full sentence, only to `supported`.
  * `supported` is filtered to fr / en / he, de-duplicated, in the given order;
  * empty → the call language alone. A `call` outside fr / en / he → "" (no

@@ -66,7 +66,7 @@ export interface GeminiLiveOptions {
         };
     };
 }
-/** Gemini's context window compression (v0.6.0, VP Q9). */
+/** Gemini's context window compression (v0.6.0, decision Q9). */
 export declare const GEMINI_CONTEXT_COMPRESSION: Readonly<{
     triggerTokens: number;
     slidingWindow: Readonly<{

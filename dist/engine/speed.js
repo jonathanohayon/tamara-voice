@@ -20,7 +20,7 @@ export const SPEED_BY_ENGINE = Object.freeze({
 });
 /** The engines that get the pacing sentence (all but Grok). */
 export const PACING_WORD_ENGINES = new Set(['openai', 'gemini', 'openai_live']);
-/** Block A, as approved (stop 0 = the VP's 2026-12-16 text). Stop 2 sends nothing. */
+/** Block A, as approved (stop 0 = the approved 2026-12-16 text). Stop 2 sends nothing. */
 export const PACING_SENTENCES = Object.freeze({
     fr: Object.freeze({
         0: 'Parle lentement et posément : prends ton temps, articule chaque mot et marque de courtes pauses entre les idées, sans laisser de longs silences.',
