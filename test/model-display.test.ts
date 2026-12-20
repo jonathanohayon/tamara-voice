@@ -130,7 +130,7 @@ test("OFFERED_MODELS: a list per engine, each offered id has an entry for the sa
     }
   }
   // GPT-Live (#671) is admin-only: offered to no developer.
-  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2.1"], gemini: [], xai: ["grok-voice-3.0"], openai_live: [] });
+  assert.deepEqual(OFFERED_MODELS, { openai: ["gpt-realtime-2.1"], gemini: ["gemini-4-live"], xai: ["grok-voice-3.0"], openai_live: [] });
 });
 
 test("offeredModels(\"openai\") is the supplier's latest validated model, an explicit id", () => {
