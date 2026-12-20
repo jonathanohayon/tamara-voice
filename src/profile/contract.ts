@@ -101,7 +101,7 @@ export const VOICE_STYLE_PRESETS: Record<VoiceStyle, Record<PresetEngine, StyleP
 
 // ── Engine ──────────────────────────────────────────────────────────────
 
-export const VOICE_ENGINES = ["auto", "openai", "gemini", "xai"] as const;
+export const VOICE_ENGINES = ["auto", "openai", "gemini", "xai", "openai_live"] as const;
 export type VoiceEngine = (typeof VOICE_ENGINES)[number];
 
 // ── Limits ──────────────────────────────────────────────────────────────
