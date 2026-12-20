@@ -60,11 +60,12 @@ export function modelDisplay(modelId: unknown): { label: string; known: boolean 
 /**
  * Per engine, the model ids offered to a developer, as a LIST (offering
  * another model is a data change: add its MODEL_DISPLAY row and set it
- * here). Gemini offers none while it is experimental.
+ * here). Gemini offers its validated Live model (VP / Jonathan 20/12: vox
+ * shows the four engines).
  */
 export const OFFERED_MODELS: Readonly<Record<RealtimeProvider, readonly string[]>> = Object.freeze({
   openai: Object.freeze(['gpt-realtime-2.1']),
-  gemini: Object.freeze([]),
+  gemini: Object.freeze([DEFAULT_GEMINI_LIVE_MODEL]),
   xai: Object.freeze([DEFAULT_GROK_VOICE_MODEL]),
   // GPT-Live is admin-only: offered to no developer.
   openai_live: Object.freeze([]),
