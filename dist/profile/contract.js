@@ -54,7 +54,7 @@ export const VOICE_STYLE_PRESETS = {
     },
 };
 // ── Engine ──────────────────────────────────────────────────────────────
-export const VOICE_ENGINES = ["auto", "openai", "gemini", "xai"];
+export const VOICE_ENGINES = ["auto", "openai", "gemini", "xai", "openai_live"];
 // ── Limits ──────────────────────────────────────────────────────────────
 const L = {
     voiceId: 40,

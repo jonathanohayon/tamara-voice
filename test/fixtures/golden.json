@@ -87,7 +87,8 @@
       "auto",
       "openai",
       "gemini",
-      "xai"
+      "xai",
+      "openai_live"
     ],
     "VOICE_FIELD_LEVEL": {
       "voiceId": 1,
@@ -281,7 +282,8 @@
       "auto",
       "openai",
       "gemini",
-      "xai"
+      "xai",
+      "openai_live"
     ],
     "fieldLevel": {
       "voiceId": 1,
@@ -948,7 +950,7 @@
       },
       "output": {
         "ok": false,
-        "error": "voice.engine: Invalid option: expected one of \"auto\"|\"openai\"|\"gemini\"|\"xai\""
+        "error": "voice.engine: Invalid option: expected one of \"auto\"|\"openai\"|\"gemini\"|\"xai\"|\"openai_live\""
       }
     },
     {

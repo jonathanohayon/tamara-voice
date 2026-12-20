@@ -16,7 +16,7 @@ export interface StylePreset {
 }
 type PresetEngine = "openai" | "gemini" | "xai";
 export declare const VOICE_STYLE_PRESETS: Record<VoiceStyle, Record<PresetEngine, StylePreset>>;
-export declare const VOICE_ENGINES: readonly ["auto", "openai", "gemini", "xai"];
+export declare const VOICE_ENGINES: readonly ["auto", "openai", "gemini", "xai", "openai_live"];
 export type VoiceEngine = (typeof VOICE_ENGINES)[number];
 /** A full voice (what is stored). Written out; checked equal to the schema at compile time. */
 export type Voice = {
@@ -90,7 +90,7 @@ export declare function voiceContractRules(): {
     defaultVoiceId: string;
     styles: ("warm" | "professional" | "dynamic" | "calm")[];
     defaultStyle: "warm" | "professional" | "dynamic" | "calm";
-    engines: ("auto" | "openai" | "gemini" | "xai")[];
+    engines: ("auto" | "openai" | "gemini" | "xai" | "openai_live")[];
     fieldLevel: Record<"advanced" | "voiceId" | "style" | "pace" | "patience" | "bargeIn" | "keyTerms" | "pronunciations" | "noiseReduction" | "languageLock" | "engine", VoiceLevel>;
     defaultVoice: Voice;
     stylePresets: Record<"warm" | "professional" | "dynamic" | "calm", Record<PresetEngine, StylePreset>>;
