@@ -18,7 +18,8 @@ export declare function modelDisplay(modelId: unknown): {
 /**
  * Per engine, the model ids offered to a developer, as a LIST (offering
  * another model is a data change: add its MODEL_DISPLAY row and set it
- * here). Gemini offers none while it is experimental.
+ * here). Gemini offers its validated Live model (VP / Jonathan 20/12: vox
+ * shows the four engines).
  */
 export declare const OFFERED_MODELS: Readonly<Record<RealtimeProvider, readonly string[]>>;
 /** The model ids offered for an engine (a new array; [] for an unknown engine). */
