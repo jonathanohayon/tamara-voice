@@ -18,7 +18,7 @@ export declare const PROMPT_LANGUAGES: readonly ["fr", "en", "he"];
 export type PromptLanguage = (typeof PROMPT_LANGUAGES)[number];
 /** fr / en / he as is; any other value (es, '', null…) → 'en'. */
 export declare function promptLanguage(lang: unknown): PromptLanguage;
-/** Grok native speed per stop (xAI documents 0.7–1.5; the extremes are avoided). */
+/** Grok native speed per stop. xAI documents 0.7–1.5; the extremes are avoided. Stops 3 and 4 widened in 0.7.1 (were 1.1 and 1.2), so that the choice is heard. */
 export declare const GROK_SPEED_BY_STOP: Readonly<Record<StyleStop, number>>;
 /** OpenAI Realtime's speed band [min, max]: ±10 %, the pacing sentence does the rest. */
 export declare const OPENAI_SPEED_BAND: readonly [number, number];

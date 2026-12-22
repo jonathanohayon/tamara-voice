@@ -12,7 +12,7 @@ export const V050_FIXTURE_SHA256 = "160ef6961fb1b31156da5c45fde06cb5afdb62f3f433
 
 const STOP: Record<string, 0 | 1 | 2 | 3 | 4> = { very_slow: 0, slow: 1, normal: 2, fast: 3, very_fast: 4 };
 const OPENAI_SPEED = { 0: 0.9, 1: 0.95, 2: 1, 3: 1.05, 4: 1.1 } as const;
-const GROK_SPEED = { 0: 0.85, 1: 0.93, 2: 1, 3: 1.1, 4: 1.2 } as const;
+const GROK_SPEED = { 0: 0.85, 1: 0.93, 2: 1, 3: 1.15, 4: 1.35 } as const;
 const GEMINI_SILENCE: Record<number, number> = { 1: 800, 2: 700, 3: 600, 4: 550, 5: 500 };
 const V050_PACE_LINES = ["- Speak slowly and clearly.", "- Speak at a brisk, efficient pace."];
 

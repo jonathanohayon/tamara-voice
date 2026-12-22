@@ -5,8 +5,8 @@ export const PROMPT_LANGUAGES = ['fr', 'en', 'he'];
 export function promptLanguage(lang) {
     return typeof lang === 'string' && PROMPT_LANGUAGES.includes(lang) ? lang : 'en';
 }
-/** Grok native speed per stop (xAI documents 0.7–1.5; the extremes are avoided). */
-export const GROK_SPEED_BY_STOP = Object.freeze({ 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.1, 4: 1.2 });
+/** Grok native speed per stop. xAI documents 0.7–1.5; the extremes are avoided. Stops 3 and 4 widened in 0.7.1 (were 1.1 and 1.2), so that the choice is heard. */
+export const GROK_SPEED_BY_STOP = Object.freeze({ 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.15, 4: 1.35 });
 /** OpenAI Realtime's speed band [min, max]: ±10 %, the pacing sentence does the rest. */
 export const OPENAI_SPEED_BAND = Object.freeze([0.9, 1.1]);
 /** OpenAI Realtime native speed per stop, inside OPENAI_SPEED_BAND. */
