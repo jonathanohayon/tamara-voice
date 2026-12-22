@@ -59,7 +59,7 @@ const ctx = (o: Partial<MapContext> = {}): MapContext => ({ model: "gpt-realtime
 const prof = (o: Partial<VoiceProfile> = {}): VoiceProfile => ({ ...D, ...o });
 
 // Expected bands (spec § (1), « Bands »), written out.
-const GROK = { 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.15, 4: 1.35 } as const;
+const GROK = { 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.1, 4: 1.2 } as const;
 const OPENAI = { 0: 0.9, 1: 0.95, 2: 1.0, 3: 1.05, 4: 1.1 } as const;
 
 // ── (1) speed ────────────────────────────────────────────────────────────
@@ -145,8 +145,8 @@ test("speed: STOP 2 is byte-identical to v0.5.0 on every engine (the call-path p
     }
   }
   assert.equal(JSON.stringify(mapGrok(prof(), ctx())), "{}", "the default Grok payload is v0.5.0's {}");
-  // Presence control: off the middle the key IS there (stop 4 = 1.35, stop 0 = 0.85).
-  assert.equal(mapGrok(prof({ pace: "very_fast" }), ctx()).speed, 1.35);
+  // Presence control: off the middle the key IS there (stop 4 = 1.2, stop 0 = 0.85).
+  assert.equal(mapGrok(prof({ pace: "very_fast" }), ctx()).speed, 1.2);
   assert.equal(mapGrok(prof({ pace: "very_slow" }), ctx()).speed, 0.85);
   // Presence control: off the middle the sentence IS emitted (the sensor sees one).
   assert.match(profileInstructions(prof({ pace: "fast" }), "gemini", ctx()), /Parle un peu plus vite/);

@@ -23,8 +23,8 @@ export function promptLanguage(lang: unknown): PromptLanguage {
   return typeof lang === 'string' && (PROMPT_LANGUAGES as readonly string[]).includes(lang) ? (lang as PromptLanguage) : 'en';
 }
 
-/** Grok native speed per stop. xAI documents 0.7–1.5; the extremes are avoided. Stops 3 and 4 widened in 0.7.1 (were 1.1 and 1.2), so that the choice is heard. */
-export const GROK_SPEED_BY_STOP: Readonly<Record<StyleStop, number>> = Object.freeze({ 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.15, 4: 1.35 });
+/** Grok native speed per stop (xAI documents 0.7–1.5; the extremes are avoided). */
+export const GROK_SPEED_BY_STOP: Readonly<Record<StyleStop, number>> = Object.freeze({ 0: 0.85, 1: 0.93, 2: 1.0, 3: 1.1, 4: 1.2 });
 
 /** OpenAI Realtime's speed band [min, max]: ±10 %, the pacing sentence does the rest. */
 export const OPENAI_SPEED_BAND: readonly [number, number] = Object.freeze([0.9, 1.1]) as readonly [number, number];
